@@ -75,3 +75,18 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 - [ ] Search Console 소유확인 + sitemap 제출
 - [ ] 네이버 소유확인 + sitemap 제출
 - [ ] AdSense 신청(승인 후 `assets/js/ads.js` CONFIG 채우기)
+
+---
+
+## 배포 기록 (2026-12-13)
+
+| 항목 | 결과 |
+|---|---|
+| 저장소 | https://github.com/Prize7777777/Prize (public, main) |
+| 배포 URL | https://prize7777777.github.io/Prize/ |
+| Pages | 사용자가 Settings → Pages에서 main / (root) 활성화 |
+| 검증 | index·cbt·회차 3·과목 6·sitemap·robots·data.js·CSS·OG 이미지 모두 200 |
+| Google Search Console | URL 접두어 속성 등록 + HTML 태그 소유권 확인 완료, `sitemap.xml` 제출, 홈 URL 색인 생성 요청 |
+| 네이버 서치어드바이저 | 로그인 보안문자(영수증 퀴즈)에서 대기 — 사용자 통과 후 등록 필요 |
+
+`google-site-verification` 값은 `build.py`의 `VERIFY["google"]`에, 네이버 토큰은 발급 후 `VERIFY["naver"]`에 넣고 `python3 build.py && git push` 하면 된다.
