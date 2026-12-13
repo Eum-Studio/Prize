@@ -452,7 +452,12 @@ def index_page(exams):
   <p><b>모바일에서도 되나요?</b> 네. 화면 폭에 맞춰 OMR과 문제 영역이 재배치되며, 오답노트는 같은 브라우저에 저장됩니다.</p>
 </div></section>
 </main>"""
-    write("index.html", page(title, desc, body, rel="", active="", jsonld=jsonld, canonical="", exams=exams))
+    verify_meta = (
+        '<meta name="google-site-verification" content="-vf8beqqq_z0qIx0wGO8GoXndQF-ZUNi3xJti7qgkY8">\n'
+        '<meta name="naver-site-verification" content="NAVER_TOKEN_PLACEHOLDER">\n'
+    )
+    write("index.html", page(title, desc, body, rel="", active="", jsonld=jsonld, canonical="", exams=exams,
+                             extra_head=verify_meta.replace('\n<meta name="naver-site-verification" content="NAVER_TOKEN_PLACEHOLDER">', '')))
 
 
 def cbt_page(exams):
