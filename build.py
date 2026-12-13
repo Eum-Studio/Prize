@@ -13,6 +13,11 @@ BASE_URL = "https://prize7777777.github.io/Prize"
 DATA_DIR = os.path.join(ROOT, "data")
 CIRC = ["①", "②", "③", "④", "⑤"]
 SITE = "중개사 CBT"
+# 검색엔진 소유확인 토큰 (발급 후 여기에 넣고 build.py 재실행)
+VERIFY = {
+    "google": "-vf8beqqq_z0qIx0wGO8GoXndQF-ZUNi3xJti7qgkY8",
+    "naver": "",
+}
 
 
 def esc(s):
@@ -452,12 +457,12 @@ def index_page(exams):
   <p><b>모바일에서도 되나요?</b> 네. 화면 폭에 맞춰 OMR과 문제 영역이 재배치되며, 오답노트는 같은 브라우저에 저장됩니다.</p>
 </div></section>
 </main>"""
-    verify_meta = (
-        '<meta name="google-site-verification" content="-vf8beqqq_z0qIx0wGO8GoXndQF-ZUNi3xJti7qgkY8">\n'
-        '<meta name="naver-site-verification" content="NAVER_TOKEN_PLACEHOLDER">\n'
-    )
+    verify_head = "".join(
+        f'<meta name="{k}" content="{v}">\n'
+        for k, v in (("google-site-verification", VERIFY["google"]),
+                     ("naver-site-verification", VERIFY["naver"])) if v)
     write("index.html", page(title, desc, body, rel="", active="", jsonld=jsonld, canonical="", exams=exams,
-                             extra_head=verify_meta.replace('\n<meta name="naver-site-verification" content="NAVER_TOKEN_PLACEHOLDER">', '')))
+                             extra_head=verify_head))
 
 
 def cbt_page(exams):
