@@ -55,7 +55,7 @@ def answer_label(q):
 
 HEAD_COMMON = """<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="{rel}assets/css/style.css">
+<link rel="stylesheet" href="{rel}assets/css/site.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3E%E4%B8%AD%3C/text%3E%3C/svg%3E">
 {extra}"""
 
