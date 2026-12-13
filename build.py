@@ -14,7 +14,7 @@ DATA_DIR = os.path.join(ROOT, "data")
 CIRC = ["①", "②", "③", "④", "⑤"]
 SITE = "중개사 CBT"
 # 검색엔진 소유확인 토큰 (발급 후 여기에 넣고 build.py 재실행)
-ASSET_VER = "20261213b"
+ASSET_VER = "20261213c"
 VERIFY = {
     "google": "-vf8beqqq_z0qIx0wGO8GoXndQF-ZUNi3xJti7qgkY8",
     "naver": "cbdb818aa2982820022f46deac7fc4cd27b72416",
@@ -57,9 +57,14 @@ def answer_label(q):
 HEAD_COMMON_T = """<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="{rel}assets/css/site.css?v={ASSET_VER}">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3E%E4%B8%AD%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="{rel}assets/favicon.svg">
+<link rel="apple-touch-icon" href="{rel}assets/img/apple-touch-icon.png">
 {extra}"""
 HEAD_COMMON = HEAD_COMMON_T.replace("{ASSET_VER}", ASSET_VER)
+
+# 브랜드 로고(인라인 SVG) — 지붕/아치 라인 + OMR 체크를 결합한 미니멀 심볼
+# 아치 안쪽 체크는 마스크로 파내어 타일 그라데이션이 그대로 비치게 한다.
+LOGO_MARK = """<svg class="lm" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="lmGrad" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" class="lm-s1"/><stop offset="1" class="lm-s2"/></linearGradient><mask id="lmMask" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><rect width="32" height="32" fill="#000"/><path d="M8.6 23.4V15A7.4 7.4 0 0 1 23.4 15v8.4z" fill="#fff"/><path d="M12.4 18.2 15 20.7l4.8-4.9" fill="none" stroke="#000" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><rect width="32" height="32" rx="9" fill="url(#lmGrad)"/><rect width="32" height="32" rx="9" fill="#fff" mask="url(#lmMask)"/></svg>"""
 
 THEME_SCRIPT = """<script>
 (function(){
@@ -89,7 +94,7 @@ def header(rel="", active=""):
         return ' aria-current="page"' if k == active else ""
     return f"""<header class="site-header">
   <div class="wrap">
-    <a class="logo" href="{rel}index.html" aria-label="{SITE} 홈"><span class="mark">中</span><span>{SITE}</span></a>
+    <a class="logo" href="{rel}index.html" aria-label="{SITE} 홈">{LOGO_MARK}<span class="logo-word">{SITE}</span></a>
     <nav class="nav" aria-label="주요 메뉴">
       <a href="{rel}index.html#rounds"{cls('past')}>기출문제</a>
       <a href="{rel}cbt.html?exam=j37-1st&amp;mode=study"{cls('study')}>문제풀이</a>
@@ -406,7 +411,7 @@ def index_page(exams):
 <section class="hero"><div class="wrap hero-grid">
   <div>
     <span class="chip brand">공인중개사 1차 · 1교시</span>
-    <h1>기출문제를 실제 CBT 화면으로,<br>문항별 해설까지 한 번에</h1>
+    <h1 class="hero-h1"><span class="hl"><span class="nw">기출문제를 실제</span> <span class="nw">CBT 화면으로,</span></span><span class="hl"><span class="nw">문항별 해설까지</span> <span class="nw">한 번에</span></span></h1>
     <p class="lead">제35·36·37회 {total_q}문항을 타이머·OMR·자동 채점으로 풀고, 틀린 문항은 오답노트로 다시 봅니다. 정답은 공단 최종정답과 전수 대조했습니다.</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="cbt.html?exam={exams[0]['id']}&amp;mode=exam">최신 회차 실전 모의고사</a>
