@@ -13,6 +13,10 @@ BASE_URL = "https://prize7777777.github.io/Prize"
 DATA_DIR = os.path.join(ROOT, "data")
 CIRC = ["①", "②", "③", "④", "⑤"]
 SITE = "기출이음"
+BLOG_URL = "https://prize7777777.github.io/Blog/"
+BLOG_NAME = "기준노트"
+YOUTUBE_URL = "https://www.youtube.com/channel/UCwHVXyWldxmwQq6mH-HA8TQ"
+YOUTUBE_NAME = "피치"
 # 검색엔진·포털에서 함께 잡히도록 하는 보조 명칭
 SITE_ALT = ["기출이음 CBT", "중개사 기출이음"]
 # 워드마크: '기출'은 본문 잉크색, '이음'은 포인트 컬러 + 얇은 밑줄 액센트(.wm-b)
@@ -23,7 +27,7 @@ def brand_title(t):
     """브랜드 검색 노출을 위해 제목 맨 앞에 사이트 이름을 둔다."""
     return f"{SITE} | {t}"
 # 검색엔진 소유확인 토큰 (발급 후 여기에 넣고 build.py 재실행)
-ASSET_VER = "20261213h"
+ASSET_VER = "20261213i"
 VERIFY = {
     "google": "-vf8beqqq_z0qIx0wGO8GoXndQF-ZUNi3xJti7qgkY8",
     "naver": "cbdb818aa2982820022f46deac7fc4cd27b72416",
@@ -168,6 +172,9 @@ def footer(rel="", exams=None):
       <a href="{rel}privacy.html">개인정보처리방침</a>
       <a href="{rel}terms.html">이용약관</a>
       <a href="{rel}contact.html">문의</a></div>
+    <div><h4>함께 보기</h4>
+      <a href="{BLOG_URL}" target="_blank" rel="noopener">{BLOG_NAME} — 생활 제도 정보 블로그</a>
+      <a href="{YOUTUBE_URL}" target="_blank" rel="noopener">유튜브 ‘{YOUTUBE_NAME}’ 쇼츠</a></div>
   </div>
   <div class="wrap" style="margin-top:22px">
     <small>© 2026 {SITE}. 시험문제지·정답의 출처는 한국산업인력공단이며 공공누리 제1유형(출처표시) 조건에 따라 이용합니다. 해설은 이 사이트가 직접 작성했습니다.</small>
@@ -506,7 +513,7 @@ def index_page(exams):
 
 <section><div class="wrap prose">
   <h2>기출이음, 공인중개사 1차 기출문제를 어떻게 담았나</h2>
-  <p><b class="brand-name">기출이음</b>은 제35·36·37회 공인중개사 1차 기출문제 240문항을 실제 CBT 화면과 해설 페이지로 정리한 무료 학습 사이트입니다. 회원가입 없이 문제를 풀고, 틀린 문항은 오답노트로 다시 볼 수 있습니다.</p>
+  <p><b><span class="wm-a">기출</span><span class="wm-em">이음</span></b>은 제35·36·37회 공인중개사 1차 기출문제 240문항을 실제 CBT 화면과 해설 페이지로 정리한 무료 학습 사이트입니다. 회원가입 없이 문제를 풀고, 틀린 문항은 오답노트로 다시 볼 수 있습니다.</p>
   <h2>공인중개사 1차 기출문제, 무엇부터 풀어야 할까</h2>
   <p>1차 1교시는 부동산학개론 40문항과 민법 및 민사특별법 40문항, 모두 80문항이며 시험 시간은 100분입니다. 과목별 100점 환산 40점 이상, 평균 60점 이상이면 합격이므로 한 과목도 놓치면 안 됩니다. 최근 회차부터 풀어 출제 경향을 확인한 뒤, 틀린 단원을 앞 회차에서 다시 찾아 푸는 순서가 효율적입니다.</p>
   <p>부동산학개론은 토지의 특성, 수요·공급과 탄력성, 투자수익률·현금흐름 계산, 감정평가 세 방식(거래사례비교법·원가법·수익환원법)이 반복 출제됩니다. 계산 문항은 조건을 표로 정리하고 단위를 통일하는 습관이 점수를 가릅니다.</p>

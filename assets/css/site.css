@@ -95,6 +95,7 @@ html[data-theme="dark"] .logo .lm-s2{stop-color:#0b6059}
 }
 .site-footer .brandline .wm-b{text-underline-offset:3px}
 .brand-name{color:var(--brand-mark);font-weight:800}
+.wm-em{color:var(--brand-mark);font-weight:900}
 .nav{display:flex;align-items:center;gap:4px;margin-left:8px}
 .nav a{padding:8px 12px;border-radius:9px;color:var(--ink-2);font-size:14.5px;font-weight:600}
 .nav a:hover{background:var(--surface-2);color:var(--ink)}
@@ -240,7 +241,7 @@ details.faq-item p{margin:10px 0 0;color:var(--ink-2);font-size:14.5px}
 
 /* footer */
 .site-footer{border-top:1px solid var(--line);background:var(--surface);padding:36px 0 44px;margin-top:40px}
-.footer-grid{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:28px}
+.footer-grid{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:28px}
 .site-footer h4{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--sub)}
 .site-footer a{display:block;padding:4px 0;color:var(--ink-2);font-size:14px}
 .site-footer a:hover{color:var(--brand-ink)}
