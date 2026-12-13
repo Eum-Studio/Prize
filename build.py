@@ -17,7 +17,7 @@ SITE = "중개사 CBT"
 ASSET_VER = "20261213b"
 VERIFY = {
     "google": "-vf8beqqq_z0qIx0wGO8GoXndQF-ZUNi3xJti7qgkY8",
-    "naver": "",
+    "naver": "cbdb818aa2982820022f46deac7fc4cd27b72416",
 }
 
 
