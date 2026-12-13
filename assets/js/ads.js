@@ -1,52 +1,163 @@
-/* 중개사 CBT — Google AdSense 로더
+/* 기출이음 — 광고 로더 (Google AdSense · 카카오 애드핏 · 쿠팡 파트너스)
  *
- * 광고를 켜려면 아래 CONFIG만 채우면 된다.
- *   1) AdSense 승인 후 광고 단위를 만들고 data-ad-slot 값을 받는다.
- *   2) client 에 ca-pub-XXXXXXXXXXXX 숫자를 넣는다.
- *   3) slot 에 광고 단위 ID를 넣는다. (형식/본문 슬롯을 나눠 쓰려면 slots 사용)
+ * 아래 CONFIG에 발급값/링크만 넣으면 바로 켜진다. 비어 있는 매체는 아무것도 그리지 않는다.
  *
+ *  adsense.client   AdSense 승인 후 ca-pub-XXXXXXXXXXXX
+ *  adsense.slot     기본 광고 단위 ID
+ *  adsense.slots    슬롯별 광고 단위 ID. { "home-mid": "1234567890" }
+ *  adfit.units      슬롯별 애드핏 단위 ID. { "home-mid": "DAN-xxxx" }
+ *                   크기를 따로 잡으려면 { "home-mid": { unit: "DAN-xxxx", width: 320, height: 100 } }
+ *  coupang.items    쿠팡 파트너스 링크. [ { title, desc, price, url, badge } ]
+ *  coupang.limit    한 블록에 보여 줄 개수(기본 3)
+ *
+ * 쿠팡 파트너스 링크를 넣으면 공정위 대가성 안내문이 링크 블록 안에 자동으로 붙는다.
  * 이 파일은 응시 화면(cbt.html)에서는 로드되지 않는다(무광고 원칙).
- * 광고를 켜면 .ad-slot 이 화면에 나타나고, 미리 잡아 둔 높이(min-height) 안에 광고가 들어가
+ * 광고를 켜면 .ad-slot / .partner-slot 이 화면에 나타나고, 미리 잡아 둔 높이 안에 광고가 들어가
  * 레이아웃 이동(CLS)이 생기지 않는다. 슬롯은 본문과 구분된 컨테이너 안에만 있고 버튼과 붙어 있지 않다.
  */
 (function () {
   "use strict";
 
   var CONFIG = {
-    client: "",           // 예: "ca-pub-1234567890123456"
-    slot: "",             // 기본 광고 단위
-    slots: {}             // 선택: { "home-mid": "1234567890", "bottom": "0987654321" }
+    adsense: {
+      client: "",           // 예: "ca-pub-1234567890123456"
+      slot: "",             // 기본 광고 단위
+      slots: {}             // 선택: { "home-mid": "1234567890", "bottom": "0987654321" }
+    },
+    adfit: {
+      units: {}             // 예: { "home-mid": "DAN-abcdefghij" }
+    },
+    coupang: {
+      limit: 3,
+      items: []             // 예: [{ title: "2027 공인중개사 1차 기본서 세트", desc: "학개론·민법", price: "42,000원", url: "https://link.coupang.com/a/..." }]
+    }
   };
 
-  if (!CONFIG.client || !CONFIG.slot && !Object.keys(CONFIG.slots).length) return;
   if (/\/cbt\.html$/.test(location.pathname)) return;
 
-  var s = document.createElement("script");
-  s.async = true;
-  s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + CONFIG.client;
-  s.crossOrigin = "anonymous";
-  document.head.appendChild(s);
+  var adsenseOn = !!(CONFIG.adsense.client &&
+    (CONFIG.adsense.slot || Object.keys(CONFIG.adsense.slots || {}).length));
+  var adfitUnits = CONFIG.adfit.units || {};
+  var adfitOn = Object.keys(adfitUnits).some(function (k) { return !!adfitUnits[k]; });
+  var coupangItems = (CONFIG.coupang.items || []).filter(function (it) { return it && it.url; });
+  var coupangOn = coupangItems.length > 0;
 
-  function mount() {
+  if (!adsenseOn && !adfitOn && !coupangOn) return;
+
+  function loadScript(src, extra) {
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = src;
+    Object.keys(extra || {}).forEach(function (k) { s.setAttribute(k, extra[k]); });
+    document.head.appendChild(s);
+    return s;
+  }
+
+  if (adsenseOn) {
+    loadScript("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(CONFIG.adsense.client),
+      { crossorigin: "anonymous" });
+  }
+
+  var adfitLoaded = false;
+
+  function mountAdsense(slotEl, unit) {
+    slotEl.classList.add("show");
+    var inner = slotEl.querySelector(".ad-inner");
+    if (inner) inner.remove();
+    var ins = document.createElement("ins");
+    ins.className = "adsbygoogle";
+    ins.style.display = "block";
+    ins.style.minHeight = "120px";
+    ins.setAttribute("data-ad-client", CONFIG.adsense.client);
+    ins.setAttribute("data-ad-slot", unit);
+    ins.setAttribute("data-ad-format", "auto");
+    ins.setAttribute("data-full-width-responsive", "true");
+    slotEl.appendChild(ins);
+    (window.adsbygoogle = window.adsbygoogle || []).push({});
+  }
+
+  function mountAdfit(slotEl, cfg) {
+    var unit = typeof cfg === "string" ? { unit: cfg } : cfg;
+    if (!unit || !unit.unit) return;
+    var width = unit.width || 320;
+    var height = unit.height || 100;
+    slotEl.classList.add("show");
+    var inner = slotEl.querySelector(".ad-inner");
+    if (inner) inner.remove();
+    var ins = document.createElement("ins");
+    ins.className = "kakao_ad_area";
+    ins.style.display = "none";
+    ins.setAttribute("data-ad-unit", unit.unit);
+    ins.setAttribute("data-ad-width", String(width));
+    ins.setAttribute("data-ad-height", String(height));
+    slotEl.appendChild(ins);
+    if (!adfitLoaded) {
+      adfitLoaded = true;
+      loadScript("//t1.daumcdn.net/kas/static/ba.min.js");
+    }
+  }
+
+  function mountSlots() {
     var nodes = document.querySelectorAll(".ad-slot[data-ad]");
     Array.prototype.forEach.call(nodes, function (slotEl) {
       var key = slotEl.getAttribute("data-ad") || "default";
-      var unit = CONFIG.slots[key] || CONFIG.slot;
-      if (!unit) return;
-      slotEl.classList.add("show");
+      var adsenseUnit = adsenseOn ? (CONFIG.adsense.slots[key] || CONFIG.adsense.slot) : "";
+      if (adsenseUnit) {
+        mountAdsense(slotEl, adsenseUnit);
+        return;
+      }
+      var adfitUnit = adfitUnits[key];
+      if (adfitUnit) mountAdfit(slotEl, adfitUnit);
+    });
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function mountCoupang() {
+    if (!coupangOn) return;
+    var nodes = document.querySelectorAll(".partner-slot[data-partner]");
+    var items = coupangItems.slice(0, CONFIG.coupang.limit || 3);
+    Array.prototype.forEach.call(nodes, function (slotEl) {
       var inner = slotEl.querySelector(".ad-inner");
       if (inner) inner.remove();
-      var ins = document.createElement("ins");
-      ins.className = "adsbygoogle";
-      ins.style.display = "block";
-      ins.style.minHeight = "120px";
-      ins.setAttribute("data-ad-client", CONFIG.client);
-      ins.setAttribute("data-ad-slot", unit);
-      ins.setAttribute("data-ad-format", "auto");
-      ins.setAttribute("data-full-width-responsive", "true");
-      slotEl.appendChild(ins);
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
+
+      var box = el("div", "partner-card");
+      var head = el("div", "partner-head");
+      head.appendChild(el("span", "partner-tag", "수험서·용품"));
+      head.appendChild(el("h3", "", slotEl.getAttribute("data-title") || "공인중개사 1차 수험서·용품 추천"));
+      box.appendChild(head);
+
+      var grid = el("div", "partner-grid");
+      items.forEach(function (it) {
+        var a = document.createElement("a");
+        a.className = "partner-item";
+        a.href = it.url;
+        a.target = "_blank";
+        a.rel = "sponsored nofollow noopener";
+        if (it.badge) a.appendChild(el("span", "partner-badge", it.badge));
+        a.appendChild(el("b", "partner-title", it.title || "추천 상품"));
+        if (it.desc) a.appendChild(el("span", "partner-desc", it.desc));
+        if (it.price) a.appendChild(el("span", "partner-price", it.price));
+        grid.appendChild(a);
+      });
+      box.appendChild(grid);
+
+      box.appendChild(el("p", "partner-disclosure",
+        "이 페이지의 추천 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."));
+
+      slotEl.appendChild(box);
+      slotEl.classList.add("show");
     });
+  }
+
+  function mount() {
+    mountSlots();
+    mountCoupang();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);

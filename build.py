@@ -1,20 +1,29 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-공인중개사 CBT 정적 사이트 빌더 (제35·36·37회)
+기출이음 — 공인중개사 CBT 정적 사이트 빌더 (제35·36·37회)
 - data/*.json  ->  assets/js/data.js, index.html, cbt.html, past/<id>/*.html, sitemap.xml, robots.txt
 사용법:  python3 build.py [--base https://도메인/경로]
 BASE_URL 은 배포 도메인이 정해지면 --base 로 넘기거나 아래 기본값을 바꾼다.
 """
-import json, os, sys, html, datetime
+import json, os, sys, html, datetime, re
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE_URL = "https://prize7777777.github.io/Prize"
 DATA_DIR = os.path.join(ROOT, "data")
 CIRC = ["①", "②", "③", "④", "⑤"]
-SITE = "중개사 CBT"
+SITE = "기출이음"
+# 검색엔진·포털에서 함께 잡히도록 하는 보조 명칭
+SITE_ALT = ["기출이음 CBT", "중개사 기출이음"]
+# 워드마크: '기출'은 본문 잉크색, '이음'은 포인트 컬러 + 얇은 밑줄 액센트(.wm-b)
+WORDMARK = '<span class="wm-a">기출</span><span class="wm-b">이음</span>'
+
+
+def brand_title(t):
+    """브랜드 검색 노출을 위해 제목 맨 앞에 사이트 이름을 둔다."""
+    return f"{SITE} | {t}"
 # 검색엔진 소유확인 토큰 (발급 후 여기에 넣고 build.py 재실행)
-ASSET_VER = "20261213g"
+ASSET_VER = "20261213h"
 VERIFY = {
     "google": "-vf8beqqq_z0qIx0wGO8GoXndQF-ZUNi3xJti7qgkY8",
     "naver": "cbdb818aa2982820022f46deac7fc4cd27b72416",
@@ -52,6 +61,34 @@ def answer_label(q):
     if q.get("answers"):
         return " · ".join(CIRC[i - 1] for i in q["answers"])
     return CIRC[q["answer"] - 1]
+
+
+def units_of(subject):
+    """과목의 출제 단원. data에 없으면 문항별 unit을 등장 순서대로 모아 만든다."""
+    u = (subject.get("units") or "").strip()
+    if u:
+        return u
+    seen = []
+    for q in subject.get("questions", []):
+        x = (q.get("unit") or "").strip()
+        if x and x not in seen:
+            seen.append(x)
+    return " · ".join(seen)
+
+
+def units_brief(units, keep=2):
+    """카드용 축약 표기. 단원이 많으면 앞의 몇 개와 '외 N개'로 줄인다."""
+    parts = [p.strip() for p in re.split(r"\s+·\s+", units or "") if p.strip()]
+    if not parts:
+        return ""
+    if len(parts) <= 4:
+        return " · ".join(parts)
+    return " · ".join(parts[:keep]) + f" 외 {len(parts) - keep}개"
+
+
+def subject_desc(subject):
+    return (subject.get("desc") or "").strip() or (
+        f"{subject['name']} {subject['count']}문항의 출제 범위를 단원별로 정리합니다.")
 
 
 HEAD_COMMON_T = """<meta charset="utf-8">
@@ -94,7 +131,7 @@ def header(rel="", active=""):
         return ' aria-current="page"' if k == active else ""
     return f"""<header class="site-header">
   <div class="wrap">
-    <a class="logo" href="{rel}index.html" aria-label="{SITE} 홈">{LOGO_MARK}<span class="logo-word">{SITE}</span></a>
+    <a class="logo" href="{rel}index.html" aria-label="{SITE} 홈">{LOGO_MARK}<span class="logo-word">{WORDMARK}</span></a>
     <nav class="nav" aria-label="주요 메뉴">
       <a href="{rel}index.html#rounds"{cls('past')}>기출문제</a>
       <a href="{rel}cbt.html?exam=j37-1st&amp;mode=study"{cls('study')}>문제풀이</a>
@@ -117,7 +154,7 @@ def footer(rel="", exams=None):
     latest = exams[0]["id"] if exams else "j37-1st"
     return f"""<footer class="site-footer">
   <div class="wrap footer-grid">
-    <div><div class="brandline">{SITE}</div>
+    <div><div class="brandline">{WORDMARK}</div>
       <small>공인중개사 1차 기출문제를 실제 CBT 화면으로 풀고, 문항별 해설과 오답노트로 복습하는 학습 사이트입니다. 시험문제지와 정답은 한국산업인력공단 Q-Net의 공공누리 제 #1유형 자료를 이용했습니다.</small></div>
     <div><h4>문제 풀이</h4>
       <a href="{rel}cbt.html?exam={latest}&amp;mode=exam">실전 모의고사</a>
@@ -137,10 +174,10 @@ def footer(rel="", exams=None):
   </div>
 </footer>
 {THEME_SCRIPT}
-<script src="{rel}assets/js/ads.js" defer></script>"""
+<script src="{rel}assets/js/ads.js?v={ASSET_VER}" defer></script>"""
 
 
-def page(title, desc, body, rel="", active="", jsonld=None, canonical="", exams=None, extra_head=""):
+def page(title, desc, body, rel="", active="", jsonld=None, canonical="", exams=None, extra_head="", ogtype="article"):
     can = f'<link rel="canonical" href="{BASE_URL}/{canonical}">\n' 
     ld = ""
     if jsonld:
@@ -153,7 +190,7 @@ def page(title, desc, body, rel="", active="", jsonld=None, canonical="", exams=
 {HEAD_COMMON.format(rel=rel, extra=extra_head)}<title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <meta name="robots" content="index,follow">
-<meta property="og:type" content="article">
+<meta property="og:type" content="{ogtype}">
 <meta property="og:site_name" content="{SITE}">
 <meta property="og:url" content="{BASE_URL}/{canonical}">
 <meta property="og:title" content="{esc(title)}">
@@ -214,9 +251,10 @@ def subject_page(exam, subject, exams):
     toc = "".join(f'<a href="#q{q["no"]}">{q["no"]}</a>' for q in qs)
     items = "\n".join(question_html(q) for q in qs)
     round_no = exam["round"]
-    title = f"{exam['label']} 공인중개사 {subject['name']} 기출문제 정답·해설 ({len(qs)}문항)"
+    units = units_of(subject)
+    title = brand_title(f"{exam['label']} 공인중개사 {subject['name']} 기출문제 정답·해설 ({len(qs)}문항)")
     desc = (f"{exam['label']} 공인중개사 1차 {subject['name']} {len(qs)}문항의 문제와 공식 정답, 문항별 해설과 선지별 검토를 한 페이지에 정리했습니다. "
-            f"출처: 한국산업인력공단 Q-Net(공공누리 제1유형), 정답은 최종정답 PDF와 대조.")
+            f"출제 단원: {units_brief(units, 3) or subject['name']}. 출처: 한국산업인력공단 Q-Net(공공누리 제1유형), 정답은 최종정답 PDF와 대조.")
     jsonld = [
         {
             "@context": "https://schema.org",
@@ -241,6 +279,8 @@ def subject_page(exam, subject, exams):
             "isBasedOn": exam["source"].get("examListUrl") or exam["source"].get("examUrl"),
         },
     ]
+    units_lead = (f"이 페이지의 {len(qs)}문항은 {esc(units)} 순서로 구성되어 있습니다. "
+                  if units else f"이 페이지에는 {len(qs)}문항이 실려 있습니다. ")
     other = [e for e in exams if e["id"] != exam["id"]]
     rel_links = "".join(
         f'<a class="btn btn-ghost btn-sm" href="../{e["id"]}/{subject["id"]}.html">{e["year"]}년 제{e["round"]}회</a>'
@@ -266,8 +306,9 @@ def subject_page(exam, subject, exams):
     공단의 공식 서비스가 아니며, 공단이 보증하지 않습니다.
   </div></div>
   <div class="prose"><h2>{esc(subject['name'])} 학습 포인트</h2>
-    <p>이 페이지의 {len(qs)}문항은 {esc(subject.get('units',''))} 순서로 구성되어 있습니다. 정답만 확인하기보다 각 문항의 ‘선지별 검토’를 읽으면 왜 다른 선지가 틀렸는지 함께 익힐 수 있습니다.</p>
+    <p>{units_lead}정답만 확인하기보다 각 문항의 ‘선지별 검토’를 읽으면 왜 다른 선지가 틀렸는지 함께 익힐 수 있습니다.</p>
     <p>같은 단원의 다른 회차 문제를 이어서 풀면 출제 경향이 반복되는 지점을 확인할 수 있습니다.</p></div>
+  <div class="partner-slot" data-partner="books" data-title="{esc(subject['name'])} 수험서·용품 추천"><div class="ad-inner">광고 영역</div></div>
   <div class="ad-slot" data-ad="foot"><div class="ad-inner">광고 영역</div></div>
 </div></section>
 </main>"""
@@ -279,11 +320,14 @@ def subject_page(exam, subject, exams):
 def round_page(exam, exams):
     cards = ""
     for s in exam["subjects"]:
+        units = units_of(s)
+        unit_chip = (f'<span class="chip" title="{esc(units)}">단원: {esc(units_brief(units))}</span>'
+                     if units else '<span class="chip">단원: 회차 전체</span>')
         cards += f"""<article class="card">
   <div class="row"><span class="chip">과목</span><span class="chip">{s['count']}문항</span></div>
   <h3>{esc(s['name'])}</h3>
-  <p>{esc(s.get('desc',''))}</p>
-  <div class="meta"><span class="chip brand">정답·해설</span><span class="chip">단원: {esc(s.get('units',''))}</span></div>
+  <p>{esc(subject_desc(s))}</p>
+  <div class="meta"><span class="chip brand">정답·해설</span>{unit_chip}</div>
   <div class="actions">
     <a class="btn btn-primary btn-sm" href="{s['id']}.html">해설 보기</a>
     <a class="btn btn-ghost btn-sm" href="../../cbt.html?exam={exam['id']}&amp;subject={s['id']}&amp;mode=study">CBT 풀기</a>
@@ -299,9 +343,9 @@ def round_page(exam, exams):
 <table class="answer-table"><thead><tr><th>문항</th><th>정답</th><th>문항</th><th>정답</th><th>문항</th><th>정답</th><th>문항</th><th>정답</th><th>문항</th><th>정답</th></tr></thead><tbody>{rows}</tbody></table>"""
 
     ans = "".join(ans_table(s) for s in exam["subjects"])
-    title = f"{exam['label']} 공인중개사 1차 기출문제·정답·해설 | 80문항"
+    title = brand_title(f"{exam['label']} 공인중개사 1차 기출문제·정답·해설 (80문항)")
     desc = (f"{exam['label']} 공인중개사 1차 1교시 80문항(부동산학개론·민법 및 민사특별법)의 문제, 정답표, 문항별 해설과 CBT 풀이를 제공합니다. "
-            f"공식 문제지·최종정답 대조, 공공누리 제1유형 출처표시.")
+            f"공식 문제지·최종정답 대조, 공공누리 제1유형 출처표시. {SITE} 무료 기출문제.")
     jsonld = [
         {
             "@context": "https://schema.org",
@@ -357,6 +401,7 @@ def round_page(exam, exams):
     <h2>출처 및 이용 조건</h2>
     <p>시험문제지와 최종정답은 한국산업인력공단 Q-Net(공공누리 제1유형) 자료를 사용했습니다. 이 사이트는 공단의 공식 서비스가 아니며, 공단이 보증하거나 후원하지 않습니다.</p>
   </div>
+  <div class="partner-slot" data-partner="books" data-title="공인중개사 1차 수험서·용품 추천"><div class="ad-inner">광고 영역</div></div>
   <div class="ad-slot" data-ad="bottom"><div class="ad-inner">광고 영역</div></div>
 </div></section>
 </main>"""
@@ -380,17 +425,19 @@ def index_page(exams):
     <a class="btn btn-ghost btn-sm" href="cbt.html?exam={e['id']}&amp;mode=exam">실전 모의고사</a>
     <a class="btn btn-ghost btn-sm" href="cbt.html?exam={e['id']}&amp;mode=study">학습 모드</a>
   </div></article>"""
-    title = f"공인중개사 1차 기출문제 CBT | 제35·36·37회 {total_q}문항 무료 풀이"
-    desc = (f"공인중개사 1차 기출문제 {total_q}문항(제35·36·37회)을 실제 CBT 화면으로 풀고, 문항별 해설·선지별 검토·오답노트·단원별 정답률로 복습하세요. "
-            f"공단 최종정답 대조, 회원가입 없이 무료.")
+    title = brand_title(f"공인중개사 1차 기출문제 CBT — 제35·36·37회 {total_q}문항 무료 풀이")
+    desc = (f"{SITE}은 공인중개사 1차 기출문제 {total_q}문항(제35·36·37회)을 실제 CBT 화면으로 풀고, 문항별 해설·선지별 검토·오답노트·단원별 정답률로 복습하는 무료 사이트입니다. "
+            f"공단 최종정답 전수 대조, 회원가입 없이 이용.")
     jsonld = [
         {
             "@context": "https://schema.org",
             "@type": "WebSite",
             "name": SITE,
+            "alternateName": SITE_ALT,
             "url": BASE_URL + "/",
             "inLanguage": "ko",
             "description": desc,
+            "publisher": {"@type": "Organization", "name": SITE, "url": BASE_URL + "/"},
         },
         {
             "@context": "https://schema.org",
@@ -410,7 +457,7 @@ def index_page(exams):
     body = f"""<main id="main">
 <section class="hero"><div class="wrap hero-grid">
   <div>
-    <span class="chip brand">공인중개사 1차 · 1교시</span>
+    <span class="chip brand">{SITE} · 공인중개사 1차</span>
     <h1 class="hero-h1"><span class="hl"><span class="nw">기출문제를 실제</span> <span class="nw">CBT 화면으로,</span></span><span class="hl"><span class="nw">문항별 해설까지</span> <span class="nw">한 번에</span></span></h1>
     <p class="lead">제35·36·37회 {total_q}문항을 타이머·OMR·자동 채점으로 풀고, 틀린 문항은 오답노트로 다시 봅니다. 정답은 공단 최종정답과 전수 대조했습니다.</p>
     <div class="hero-actions">
@@ -445,6 +492,10 @@ def index_page(exams):
 </div></section>
 
 <section><div class="wrap">
+  <div class="partner-slot" data-partner="books" data-title="공인중개사 1차 수험서·용품 추천"><div class="ad-inner">광고 영역</div></div>
+</div></section>
+
+<section><div class="wrap">
   <h2 class="sec-title">이 사이트로 공부하는 방법</h2>
   <div class="cards">
     <article class="card"><div class="row"><span class="chip">1</span></div><h3>실전처럼 100분</h3><p>타이머와 OMR로 실제 시험처럼 풀고 제출하면 과목별 점수와 과락 여부가 바로 나옵니다.</p></article>
@@ -454,6 +505,8 @@ def index_page(exams):
 </div></section>
 
 <section><div class="wrap prose">
+  <h2>기출이음, 공인중개사 1차 기출문제를 어떻게 담았나</h2>
+  <p><b class="brand-name">기출이음</b>은 제35·36·37회 공인중개사 1차 기출문제 240문항을 실제 CBT 화면과 해설 페이지로 정리한 무료 학습 사이트입니다. 회원가입 없이 문제를 풀고, 틀린 문항은 오답노트로 다시 볼 수 있습니다.</p>
   <h2>공인중개사 1차 기출문제, 무엇부터 풀어야 할까</h2>
   <p>1차 1교시는 부동산학개론 40문항과 민법 및 민사특별법 40문항, 모두 80문항이며 시험 시간은 100분입니다. 과목별 100점 환산 40점 이상, 평균 60점 이상이면 합격이므로 한 과목도 놓치면 안 됩니다. 최근 회차부터 풀어 출제 경향을 확인한 뒤, 틀린 단원을 앞 회차에서 다시 찾아 푸는 순서가 효율적입니다.</p>
   <p>부동산학개론은 토지의 특성, 수요·공급과 탄력성, 투자수익률·현금흐름 계산, 감정평가 세 방식(거래사례비교법·원가법·수익환원법)이 반복 출제됩니다. 계산 문항은 조건을 표로 정리하고 단위를 통일하는 습관이 점수를 가릅니다.</p>
@@ -469,13 +522,13 @@ def index_page(exams):
         for k, v in (("google-site-verification", VERIFY["google"]),
                      ("naver-site-verification", VERIFY["naver"])) if v)
     write("index.html", page(title, desc, body, rel="", active="", jsonld=jsonld, canonical="", exams=exams,
-                             extra_head=verify_head))
+                             extra_head=verify_head, ogtype="website"))
 
 
 def cbt_page(exams):
     opts = "".join(f'<option value="{e["id"]}">{esc(e["label"])} 1차 1교시</option>' for e in exams)
-    title = "문제 풀이 | 공인중개사 1차 기출문제 CBT"
-    desc = "공인중개사 1차 기출문제를 실전 CBT 화면으로 풀어보세요. 타이머·OMR·자동 채점·문항별 해설과 오답노트를 제공합니다."
+    title = f"문제 풀이 | {SITE} 공인중개사 1차 기출문제 CBT"
+    desc = f"{SITE} 문제 풀이 화면입니다. 공인중개사 1차 기출문제를 실전 CBT 화면으로 풀어보세요. 타이머·OMR·자동 채점·문항별 해설과 오답노트를 제공합니다."
     body = f"""<div class="exam-bar">
   <div class="wrap">
     <a class="icon-btn" href="./index.html" aria-label="홈으로" style="text-decoration:none">←</a>
@@ -540,6 +593,8 @@ def cbt_page(exams):
 {HEAD_COMMON.format(rel="./", extra="")}<title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <meta name="robots" content="noindex,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{SITE}">
 <meta property="og:title" content="{esc(title)}">
 </head>
 <body class="cbt">

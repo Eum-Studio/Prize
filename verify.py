@@ -162,6 +162,43 @@ def check_seo(exams):
     print(f"  · sitemap URL {len(locs)}개, robots/canonical 확인")
 
 
+def check_brand():
+    """브랜드(기출이음) 표기가 모든 페이지에 일관되게 들어갔는지 확인한다."""
+    stale = 0
+    for path in iter_html():
+        t = open(path, encoding="utf-8").read()
+        rel = os.path.relpath(path, ROOT)
+        if "중개사 CBT" in t:
+            stale += 1
+            fail(f"브랜드 잔존(중개사 CBT): {rel}")
+        m = re.search(r"<title>([^<]*)</title>", t)
+        if not m:
+            fail(f"title 없음: {rel}")
+            continue
+        title = m.group(1)
+        if "기출이음" not in title:
+            fail(f"title에 기출이음 없음: {rel} → {title}")
+        if rel != "cbt.html" and not title.startswith("기출이음"):
+            fail(f"title이 브랜드로 시작하지 않음: {rel} → {title}")
+        if 'property="og:site_name" content="기출이음"' not in t and rel != "404.html":
+            fail(f"og:site_name 불일치: {rel}")
+    idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    for frag in ('"@type": "WebSite"', '"name": "기출이음"', '"alternateName"', f'"url": "{BASE_URL}/"'):
+        if frag not in idx:
+            fail(f"index.html WebSite JSON-LD 누락: {frag}")
+    print(f"  · 브랜드 표기 확인(잔존 {stale}건)")
+
+
+def check_ads_config():
+    js = open(os.path.join(ROOT, "assets", "js", "ads.js"), encoding="utf-8").read()
+    for key in ("adsense", "adfit", "coupang"):
+        if key not in js:
+            fail(f"ads.js에 {key} 설정 누락")
+    if "쿠팡 파트너스 활동의 일환으로" not in js:
+        fail("ads.js에 쿠팡 파트너스 대가성 안내문 누락")
+    print("  · 광고 설정(AdSense·애드핏·쿠팡 파트너스) 확인")
+
+
 def check_counts_in_html(exams):
     for e in exams:
         for s in e["subjects"]:
@@ -188,6 +225,8 @@ def main():
     m, t = check_answers(exams)
     check_links()
     check_seo(exams)
+    check_brand()
+    check_ads_config()
     check_counts_in_html(exams)
     print()
     if warns:

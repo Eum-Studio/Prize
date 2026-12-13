@@ -50,9 +50,13 @@ curl -s  https://prize7777777.github.io/Prize/sitemap.xml | grep -c "<loc>"   # 
   - 대안: GitHub Pages라면 **HTML 파일** 업로드 방식도 가능(발급 파일을 사이트 루트에 두고 push).
 - 확인 후 **Sitemaps**에 `sitemap.xml` 제출.
 
-### 네이버 서치어드바이저 (로그인 필요)
-- 현재 이 브라우저는 네이버에 **로그아웃** 상태(로그인 버튼 노출). 금고에 `naver.com` 로그인(`prize10002`, 비밀번호 저장됨)이 있어 `browser_fill_secret`으로 로그인 시도 가능하나, 네이버는 기기 인증·2단계 인증을 요구할 수 있다.
-- 등록 절차: `https://searchadvisor.naver.com` → 웹마스터 도구 → 사이트 등록 `https://prize7777777.github.io/Prize/` → **HTML 태그** 방식으로 `<meta name="naver-site-verification" content="...">` 발급 → `index.html` head 반영 후 push → **소유 확인** → **요청 > 사이트맵 제출**에 `sitemap.xml`.
+### 네이버 서치어드바이저 (완료 · 2026-12-13)
+- 네이버는 로그인 단계에서 “이 환경에서는 로그인할 수 없어요”로 차단되어, **사용자가 폰에서 직접** 등록·소유확인·사이트맵 제출을 마쳤다.
+- 등록 단위는 **호스트** `https://prize7777777.github.io`(경로 입력은 호스트로 정규화됨). 루트 허브 저장소 `Prize7777777.github.io`가 이 호스트를 담당한다.
+- 소유확인: **HTML 태그** 방식, 토큰 `cbdb818aa2982820022f46deac7fc4cd27b72416` — 루트 `index.html`과 `/Prize/index.html`(이 저장소 `build.py`의 `VERIFY["naver"]`) 양쪽에 동일하게 반영됨.
+- 사이트맵: **`sitemap.xml` 제출 완료**(루트 기준, 루트 1 + `/Prize/` 14 = 15 URL). 루트·`/Prize/` 두 주소 모두 200이라 어느 쪽으로 제출해도 같은 내용이다.
+- 수집 요청: 주요 URL(홈·회차 3·과목 6) 안내 완료.
+- 상세 기록: `sites/root-hub/DEPLOY.md`.
 
 ### 두 메타태그를 한 번에 반영하는 방법
 `build.py`의 `index_page()`에서 `page(...)` 호출에 `extra_head=` 인자를 넘기면 된다.
@@ -72,9 +76,10 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 - [ ] 회차 3개 페이지·과목 6개 페이지 200, 각 페이지 문항 수 40
 - [ ] `assets/js/data.js` 로드(문제 풀이 동작)
 - [ ] `robots.txt` → `Sitemap: https://prize7777777.github.io/Prize/sitemap.xml`
-- [ ] Search Console 소유확인 + sitemap 제출
-- [ ] 네이버 소유확인 + sitemap 제출
+- [x] Search Console 소유확인 + sitemap 제출
+- [x] 네이버 소유확인 + sitemap 제출 (사용자 폰에서 완료)
 - [ ] AdSense 신청(승인 후 `assets/js/ads.js` CONFIG 채우기)
+- [ ] 애드핏·쿠팡 파트너스 단위/링크 발급 후 `ads.js` CONFIG 채우기
 
 ---
 
@@ -87,6 +92,8 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | Pages | 사용자가 Settings → Pages에서 main / (root) 활성화 |
 | 검증 | index·cbt·회차 3·과목 6·sitemap·robots·data.js·CSS·OG 이미지 모두 200 |
 | Google Search Console | URL 접두어 속성 등록 + HTML 태그 소유권 확인 완료, `sitemap.xml` 제출, 홈 URL 색인 생성 요청 |
-| 네이버 서치어드바이저 | 로그인 보안문자(영수증 퀴즈)에서 대기 — 사용자 통과 후 등록 필요 |
+| 네이버 서치어드바이저 | 호스트 등록 · HTML 태그 소유확인 · `sitemap.xml` 제출 **완료**(사용자 폰에서 진행) |
+| 브랜드 | **기출이음** 적용(헤더 워드마크·title·og:site_name·WebSite JSON-LD의 `name`/`alternateName`) |
+| 광고 구조 | `ads.js`에 AdSense · 카카오 애드핏 · 쿠팡 파트너스(공정위 대가성 안내문 자동) 설정 골격 추가 |
 
 `google-site-verification` 값은 `build.py`의 `VERIFY["google"]`에, 네이버 토큰은 발급 후 `VERIFY["naver"]`에 넣고 `python3 build.py && git push` 하면 된다.
