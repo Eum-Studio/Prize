@@ -7,6 +7,7 @@
  *  adsense.slots    슬롯별 광고 단위 ID. { "home-mid": "1234567890" }
  *  adfit.units      슬롯별 애드핏 단위 ID. { "home-mid": "DAN-xxxx" }
  *                   크기를 따로 잡으려면 { "home-mid": { unit: "DAN-xxxx", width: 320, height: 100 } }
+ *  coupang.partnersId  쿠팡 파트너스 ID (AF4000158). 링크는 콘솔의 링크 생성기에서 발급해 items에 넣는다.
  *  coupang.items    쿠팡 파트너스 링크. [ { title, desc, price, url, badge } ]
  *  coupang.limit    한 블록에 보여 줄 개수(기본 3)
  *
@@ -28,6 +29,7 @@
       units: {}             // 예: { "home-mid": "DAN-abcdefghij" }
     },
     coupang: {
+      partnersId: "AF4000158",  // 쿠팡 파트너스 ID (2026-12-14 발급)
       limit: 3,
       items: []             // 예: [{ title: "2027 공인중개사 1차 기본서 세트", desc: "학개론·민법", price: "42,000원", url: "https://link.coupang.com/a/..." }]
     }

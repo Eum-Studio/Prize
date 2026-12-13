@@ -27,7 +27,7 @@ def brand_title(t):
     """브랜드 검색 노출을 위해 제목 맨 앞에 사이트 이름을 둔다."""
     return f"{SITE} | {t}"
 # 검색엔진 소유확인 토큰 (발급 후 여기에 넣고 build.py 재실행)
-ASSET_VER = "20261213j"
+ASSET_VER = "20261214a"
 VERIFY = {
     "google": "-vf8beqqq_z0qIx0wGO8GoXndQF-ZUNi3xJti7qgkY8",
     "naver": "cbdb818aa2982820022f46deac7fc4cd27b72416",
