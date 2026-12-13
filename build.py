@@ -14,7 +14,7 @@ DATA_DIR = os.path.join(ROOT, "data")
 CIRC = ["①", "②", "③", "④", "⑤"]
 SITE = "기출이음"
 BLOG_URL = "https://prize7777777.github.io/Blog/"
-BLOG_NAME = "기준노트"
+BLOG_NAME = "기준이음"
 YOUTUBE_URL = "https://www.youtube.com/channel/UCwHVXyWldxmwQq6mH-HA8TQ"
 YOUTUBE_NAME = "피치"
 # 검색엔진·포털에서 함께 잡히도록 하는 보조 명칭
