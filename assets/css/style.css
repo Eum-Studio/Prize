@@ -428,3 +428,16 @@ html[data-theme="dark"] .choice.sel .num{color:#04201c}
 .sec-sub{color:var(--sub);margin:0 0 18px;font-size:14.5px}
 .round-card h3{font-size:19px}
 .round-card .meta span{font-size:12px}
+
+/* ---- 랜딩 히어로(제35·36회 빌드에서 생성) ---- */
+.stats{display:flex;gap:28px;margin-top:30px;flex-wrap:wrap}
+.stats>div{display:flex;flex-direction:column;gap:2px}
+.stats b{font-size:23px;line-height:1.15;letter-spacing:-.02em;color:var(--ink)}
+.stats span{color:var(--sub);font-size:12.5px}
+.hero-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 12px 34px rgba(16,40,36,.07)}
+.hero-card .row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.hero-card h3{font-size:20px;margin:0 0 6px;letter-spacing:-.02em}
+.hero-card p{margin:0 0 12px;color:var(--sub);font-size:13.5px}
+.check{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:7px}
+.check li{position:relative;padding-left:20px;font-size:14px;color:var(--ink-2)}
+.check li:before{content:"\2713";position:absolute;left:0;top:0;color:var(--brand);font-weight:800}
