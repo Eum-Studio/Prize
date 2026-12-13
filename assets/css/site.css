@@ -369,6 +369,11 @@ html[data-theme="dark"] .choice.sel .num{color:#04201c}
 .answer-table th{background:var(--surface-2);color:var(--sub);font-size:12px}
 .answer-table td.q{color:var(--sub)}
 .answer-table td.a{font-weight:800;color:var(--brand-ink)}
+@media (max-width:520px){
+  .answer-table{font-size:12.5px}
+  .answer-table th,.answer-table td{padding:7px 4px}
+  .answer-table th{font-size:11px}
+}
 
 /* prose pages */
 .prose{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:34px 36px;box-shadow:var(--shadow);max-width:860px;margin:0 auto}
