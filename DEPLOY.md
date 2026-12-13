@@ -21,38 +21,38 @@ $ gh api -X POST /user/repos -f name=cert-cbt
 
 ```bash
 cd sites/cert-cbt
-git remote add origin https://github.com/Prize7777777/cert-cbt.git   # 이미 있으면 생략
+git remote add origin https://github.com/Prize7777777/Prize.git   # 이미 있으면 생략
 git push -u origin main
 
 # GitHub Pages 켜기 (main 브랜치 루트)
-gh api -X POST repos/Prize7777777/cert-cbt/pages \
+gh api -X POST repos/Prize7777777/Prize/pages \
   -f 'source[branch]=main' -f 'source[path]=/' 
 # 또는
-gh api -X POST repos/Prize7777777/cert-cbt/pages -f build_type=legacy -f 'source[branch]=main' -f 'source[path]=/'
+gh api -X POST repos/Prize7777777/Prize/pages -f build_type=legacy -f 'source[branch]=main' -f 'source[path]=/'
 ```
 
 - `.nojekyll` 포함되어 있어 Jekyll 처리 없이 그대로 배포된다.
 - 1~2분 뒤 확인:
 
 ```bash
-curl -sI https://prize7777777.github.io/cert-cbt/ | head -1          # 200
-curl -sI https://prize7777777.github.io/cert-cbt/past/j36-1st/civil.html | head -1
-curl -s  https://prize7777777.github.io/cert-cbt/assets/js/data.js | head -c 200
-curl -s  https://prize7777777.github.io/cert-cbt/sitemap.xml | grep -c "<loc>"   # 14
+curl -sI https://prize7777777.github.io/Prize/ | head -1          # 200
+curl -sI https://prize7777777.github.io/Prize/past/j36-1st/civil.html | head -1
+curl -s  https://prize7777777.github.io/Prize/assets/js/data.js | head -c 200
+curl -s  https://prize7777777.github.io/Prize/sitemap.xml | grep -c "<loc>"   # 14
 ```
 
 ## 3. 검색엔진 등록
 
 ### Google Search Console (로그인 상태 확인됨)
 - 이 브라우저는 **이상만 / dltkdaks1008@gmail.com** 으로 이미 로그인되어 있다(2026-12-13 확인).
-- `https://search.google.com/search-console` → **웹사이트 추가** → **URL 접두어** 방식으로 `https://prize7777777.github.io/cert-cbt/` 입력
+- `https://search.google.com/search-console` → **웹사이트 추가** → **URL 접두어** 방식으로 `https://prize7777777.github.io/Prize/` 입력
 - 소유권 확인: **HTML 태그** 방식을 고르면 `<meta name="google-site-verification" content="...">`가 발급된다. 그 값을 `build.py`의 `index_page()` head에 넣거나 `index.html`에 직접 추가 → push → Search Console에서 **확인** 클릭.
   - 대안: GitHub Pages라면 **HTML 파일** 업로드 방식도 가능(발급 파일을 사이트 루트에 두고 push).
 - 확인 후 **Sitemaps**에 `sitemap.xml` 제출.
 
 ### 네이버 서치어드바이저 (로그인 필요)
 - 현재 이 브라우저는 네이버에 **로그아웃** 상태(로그인 버튼 노출). 금고에 `naver.com` 로그인(`prize10002`, 비밀번호 저장됨)이 있어 `browser_fill_secret`으로 로그인 시도 가능하나, 네이버는 기기 인증·2단계 인증을 요구할 수 있다.
-- 등록 절차: `https://searchadvisor.naver.com` → 웹마스터 도구 → 사이트 등록 `https://prize7777777.github.io/cert-cbt/` → **HTML 태그** 방식으로 `<meta name="naver-site-verification" content="...">` 발급 → `index.html` head 반영 후 push → **소유 확인** → **요청 > 사이트맵 제출**에 `sitemap.xml`.
+- 등록 절차: `https://searchadvisor.naver.com` → 웹마스터 도구 → 사이트 등록 `https://prize7777777.github.io/Prize/` → **HTML 태그** 방식으로 `<meta name="naver-site-verification" content="...">` 발급 → `index.html` head 반영 후 push → **소유 확인** → **요청 > 사이트맵 제출**에 `sitemap.xml`.
 
 ### 두 메타태그를 한 번에 반영하는 방법
 `build.py`의 `index_page()`에서 `page(...)` 호출에 `extra_head=` 인자를 넘기면 된다.
@@ -68,10 +68,10 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 
 ## 4. 배포 후 확인 체크리스트
 
-- [ ] `https://prize7777777.github.io/cert-cbt/` 200
+- [ ] `https://prize7777777.github.io/Prize/` 200
 - [ ] 회차 3개 페이지·과목 6개 페이지 200, 각 페이지 문항 수 40
 - [ ] `assets/js/data.js` 로드(문제 풀이 동작)
-- [ ] `robots.txt` → `Sitemap: https://prize7777777.github.io/cert-cbt/sitemap.xml`
+- [ ] `robots.txt` → `Sitemap: https://prize7777777.github.io/Prize/sitemap.xml`
 - [ ] Search Console 소유확인 + sitemap 제출
 - [ ] 네이버 소유확인 + sitemap 제출
 - [ ] AdSense 신청(승인 후 `assets/js/ads.js` CONFIG 채우기)

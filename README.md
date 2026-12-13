@@ -2,7 +2,7 @@
 
 공인중개사 1차 기출문제 **제35회(2024)·제36회(2025)·제37회(2026) 240문항**을 실제 CBT 화면으로 풀고, 문항별 해설·선지별 검토·오답노트·단원별 정답률을 제공하는 **정적 웹사이트**입니다. 서버·DB 없이 GitHub Pages에 그대로 올릴 수 있습니다.
 
-- 배포 주소: https://prize7777777.github.io/cert-cbt/
+- 배포 주소: https://prize7777777.github.io/Prize/
 - 검증: `python3 verify.py` → 문항 240개, 정답 일치 240/240, 내부 링크 깨짐 0
 - 정답 근거: Q-Net 최종정답 PDF 전사본 `verify/official_answers.json`
 

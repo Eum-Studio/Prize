@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /cbt.html
 
-Sitemap: https://prize7777777.github.io/cert-cbt/sitemap.xml
+Sitemap: https://prize7777777.github.io/Prize/sitemap.xml

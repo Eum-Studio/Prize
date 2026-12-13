@@ -9,7 +9,7 @@ BASE_URL 은 배포 도메인이 정해지면 --base 로 넘기거나 아래 기
 import json, os, sys, html, datetime
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-BASE_URL = "https://prize7777777.github.io/cert-cbt"
+BASE_URL = "https://prize7777777.github.io/Prize"
 DATA_DIR = os.path.join(ROOT, "data")
 CIRC = ["①", "②", "③", "④", "⑤"]
 SITE = "중개사 CBT"

@@ -12,7 +12,7 @@ import json, os, re, sys, html
 from urllib.parse import urlparse, unquote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-BASE_URL = "https://prize7777777.github.io/cert-cbt"
+BASE_URL = "https://prize7777777.github.io/Prize"
 DATA = os.path.join(ROOT, "data")
 CIRC = ["①", "②", "③", "④", "⑤"]
 fails, warns = [], []
