@@ -115,7 +115,7 @@ html[data-theme="dark"] .btn-primary{color:#04201c}
              radial-gradient(50% 50% at 85% 10%,rgba(180,83,9,.10),transparent 70%);
   pointer-events:none;
 }
-.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:center}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:center}
 .eyebrow{
   display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;
   background:var(--brand-soft);color:var(--brand-ink);font-size:12.5px;font-weight:800;letter-spacing:.02em;
