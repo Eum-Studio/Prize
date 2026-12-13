@@ -1,2 +1,3 @@
-# Google AdSense 승인 후 아래 형식의 한 줄을 추가한다(주석 줄은 무시됨).
-# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+# Google AdSense 퍼블리셔 ID: pub-4659740942773066 (2026-12-13 등록)
+# 주의: 크롤러는 호스트 루트(https://prize7777777.github.io/ads.txt)만 읽는다. 이 파일은 예비용이다.
+google.com, pub-4659740942773066, DIRECT, f08c47fec0942fa0

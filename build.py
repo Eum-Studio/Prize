@@ -33,6 +33,15 @@ VERIFY = {
     "naver": "cbdb818aa2982820022f46deac7fc4cd27b72416",
 }
 
+# Google AdSense 퍼블리셔 ID (2026-12-13 사이트 등록)
+# 사이트 소유확인 메타와 AdSense 로더 스크립트를 모든 콘텐츠 페이지 <head>에 넣는다.
+# 응시 화면(cbt.html)은 별도 함수가 HEAD_COMMON만으로 만들므로 이 스니펫이 들어가지 않는다(무광고 원칙).
+ADSENSE_CLIENT = "ca-pub-4659740942773066"
+ADSENSE_HEAD = (
+    f'<meta name="google-adsense-account" content="{ADSENSE_CLIENT}">\n'
+    f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>\n'
+)
+
 
 def esc(s):
     return html.escape(str(s if s is not None else ""), quote=True)
@@ -205,7 +214,7 @@ def page(title, desc, body, rel="", active="", jsonld=None, canonical="", exams=
 <meta property="og:image" content="{ogimg}">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-{can}{ld}</head>
+{ADSENSE_HEAD}{can}{ld}</head>
 <body>
 <a class="skip" href="#main">본문으로 바로 가기</a>
 {header(rel, active)}
