@@ -129,7 +129,7 @@ def footer(rel="", exams=None):
 
 
 def page(title, desc, body, rel="", active="", jsonld=None, canonical="", exams=None, extra_head=""):
-    can = f'<link rel="canonical" href="{BASE_URL}/{canonical}">\n' if canonical else ""
+    can = f'<link rel="canonical" href="{BASE_URL}/{canonical}">\n' 
     ld = ""
     if jsonld:
         items = jsonld if isinstance(jsonld, list) else [jsonld]
