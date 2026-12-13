@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+공인중개사 CBT 사이트 자동 검증
+- data/*.json 문항 수·번호 연속성·정답 범위·해설 존재
+- verify/official_answers.json(공단 최종정답 전사본)과 240문항 전수 대조
+- 생성된 HTML의 내부 링크(및 assets) 무결성
+- sitemap.xml·robots.txt·canonical 일관성
+사용법: python3 verify.py [--base https://도메인/경로]
+"""
+import json, os, re, sys, html
+from urllib.parse import urlparse, unquote
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+BASE_URL = "https://prize7777777.github.io/cert-cbt"
+DATA = os.path.join(ROOT, "data")
+CIRC = ["①", "②", "③", "④", "⑤"]
+fails, warns = [], []
+
+
+def fail(msg):
+    fails.append(msg)
+
+
+def warn(msg):
+    warns.append(msg)
+
+
+def load_exams():
+    out = []
+    for n in sorted(os.listdir(DATA)):
+        if n.endswith(".json"):
+            d = json.load(open(os.path.join(DATA, n), encoding="utf-8"))
+            if isinstance(d, dict) and d.get("id"):
+                out.append(d)
+    out.sort(key=lambda e: e.get("round", 0), reverse=True)
+    return out
+
+
+def check_data(exams):
+    ref_ids = {"j35-1st", "j36-1st"}  # 선지별 검토를 새로 작성한 회차
+    total = 0
+    noted_exams = set()
+    for e in exams:
+        qs = [q for s in e["subjects"] for q in s["questions"]]
+        total += len(qs)
+        if len(qs) != e["questionCount"]:
+            fail(f"{e['id']}: 문항 수 {len(qs)} != questionCount {e['questionCount']}")
+        nos = [q["no"] for q in qs]
+        if nos != list(range(1, e["questionCount"] + 1)):
+            fail(f"{e['id']}: 문항 번호가 1~{e['questionCount']} 연속이 아님")
+        if len(set(nos)) != len(nos):
+            fail(f"{e['id']}: 문항 번호 중복")
+        for s in e["subjects"]:
+            if len(s["questions"]) != s["count"]:
+                fail(f"{e['id']}/{s['id']}: 과목 문항 수 {len(s['questions'])} != {s['count']}")
+        for q in qs:
+            where = f"{e['id']} {q['no']}번"
+            n = len(q["choices"])
+            if n < 4 or n > 5:
+                warn(f"{where}: 보기 {n}개")
+            ok = q.get("answers") or [q["answer"]]
+            for a in ok:
+                if not (1 <= a <= n):
+                    fail(f"{where}: 정답 {a} 범위 오류(보기 {n}개)")
+            if not q.get("explain") or len(q["explain"]) < 60:
+                fail(f"{where}: 해설 누락 또는 과소")
+            if e["id"] in ref_ids:
+                if not q.get("notes") or len(q["notes"]) < 3:
+                    fail(f"{where}: 선지별 검토 누락")
+            elif not q.get("notes") and e["id"] not in noted_exams:
+                noted_exams.add(e["id"])
+                gap = sum(1 for x in [y for sub in e["subjects"] for y in sub["questions"]] if not x.get("notes"))
+                warn(f"{e['id']}: 선지별 검토 없는 문항 {gap}개(기존 회차)")
+    if total != 240:
+        fail(f"전체 문항 합계 {total} != 240")
+    return total
+
+
+def check_answers(exams):
+    ref_path = os.path.join(ROOT, "verify", "official_answers.json")
+    ref = json.load(open(ref_path, encoding="utf-8"))
+    matched = 0
+    total = 0
+    noted_exams = set()
+    for e in exams:
+        key = ref.get(e["id"])
+        if not key:
+            warn(f"{e['id']}: 공단 정답 전사본 없음")
+            continue
+        want = key["answers"]
+        got = [q.get("answers") or q["answer"] for s in e["subjects"] for q in s["questions"]]
+        if len(want) != len(got):
+            fail(f"{e['id']}: 정답표 길이 {len(want)} != 데이터 {len(got)}")
+        for i, (w, g) in enumerate(zip(want, got), start=1):
+            total += 1
+            wl = w if isinstance(w, list) else [w]
+            gl = g if isinstance(g, list) else [g]
+            if wl == gl:
+                matched += 1
+            else:
+                fail(f"{e['id']} {i}번: 공단정답 {wl} != 데이터 {gl}")
+    print(f"  · 정답 대조: {matched}/{total}")
+    if total != 240:
+        fail(f"정답 대조 대상 {total} != 240")
+    return matched, total
+
+
+def iter_html():
+    for base, _, files in os.walk(ROOT):
+        if any(x in base for x in (".git", "verify", "tool-results")):
+            continue
+        for f in files:
+            if f.endswith(".html"):
+                yield os.path.join(base, f)
+
+
+def check_links():
+    broken = 0
+    checked = 0
+    for path in iter_html():
+        text = open(path, encoding="utf-8").read()
+        for m in re.finditer(r'(?:href|src)="([^"#]+)(?:#[^"]*)?"', text):
+            url = html.unescape(m.group(1))
+            if not url or url.startswith(("http://", "https://", "mailto:", "tel:", "data:", "javascript:")):
+                continue
+            checked += 1
+            target = os.path.normpath(os.path.join(os.path.dirname(path), unquote(url.split("?")[0])))
+            if not os.path.exists(target):
+                broken += 1
+                fail(f"링크 깨짐: {os.path.relpath(path, ROOT)} → {url}")
+    print(f"  · 내부 링크: {checked}개 검사, 깨짐 {broken}개")
+    return checked, broken
+
+
+def check_seo(exams):
+    sm = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
+    locs = re.findall(r"<loc>([^<]+)</loc>", sm)
+    need = [f"{BASE_URL}/"] + [f"{BASE_URL}/past/{e['id']}/" for e in exams]
+    for e in exams:
+        for s in e["subjects"]:
+            need.append(f"{BASE_URL}/past/{e['id']}/{s['id']}.html")
+    for u in need:
+        if u not in locs:
+            fail(f"sitemap 누락: {u}")
+    if "/cbt.html" in sm:
+        fail("sitemap에 cbt.html 포함(색인 제외 대상)")
+    rb = open(os.path.join(ROOT, "robots.txt"), encoding="utf-8").read()
+    if f"Sitemap: {BASE_URL}/sitemap.xml" not in rb:
+        fail("robots.txt의 Sitemap 경로 불일치")
+    idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    if "google-site-verification" not in idx:
+        warn("index.html에 google-site-verification 메타 없음(서치콘솔 등록 전)")
+    if "naver-site-verification" not in idx:
+        warn("index.html에 naver-site-verification 메타 없음(서치어드바이저 등록 전)")
+    for path in iter_html():
+        t = open(path, encoding="utf-8").read()
+        if 'rel="canonical"' in t:
+            can = re.search(r'rel="canonical" href="([^"]+)"', t).group(1)
+            if not can.startswith(BASE_URL):
+                fail(f"canonical 불일치: {os.path.relpath(path, ROOT)} → {can}")
+    print(f"  · sitemap URL {len(locs)}개, robots/canonical 확인")
+
+
+def check_counts_in_html(exams):
+    for e in exams:
+        for s in e["subjects"]:
+            p = os.path.join(ROOT, "past", e["id"], f"{s['id']}.html")
+            t = open(p, encoding="utf-8").read()
+            n = t.count('<article class="qitem"')
+            if n != s["count"]:
+                fail(f"{os.path.relpath(p, ROOT)}: qitem {n}개 != {s['count']}")
+            if t.count('class="ans"') != s["count"]:
+                fail(f"{os.path.relpath(p, ROOT)}: 정답 표기 {t.count('class=\"ans\"')}개")
+            if any(q.get("notes") for q in s["questions"]) and t.count('class="review"') < s["count"]:
+                fail(f"{os.path.relpath(p, ROOT)}: 선지별 검토 블록 부족")
+    print("  · 과목 페이지 문항/정답/검토 블록 수 확인")
+
+
+def main():
+    global BASE_URL
+    if "--base" in sys.argv:
+        BASE_URL = sys.argv[sys.argv.index("--base") + 1].rstrip("/")
+    exams = load_exams()
+    print("검증 시작:", [e["id"] for e in exams])
+    total = check_data(exams)
+    print(f"  · 문항 {total}개 구조 검사 완료")
+    m, t = check_answers(exams)
+    check_links()
+    check_seo(exams)
+    check_counts_in_html(exams)
+    print()
+    if warns:
+        print("경고", len(warns), "건")
+        for w in warns[:20]:
+            print("  ! " + w)
+    if fails:
+        print("실패", len(fails), "건")
+        for f in fails[:40]:
+            print("  x " + f)
+        sys.exit(1)
+    print(f"모두 통과 · 문항 {total}개 · 정답 일치 {m}/{t}")
+
+
+if __name__ == "__main__":
+    main()

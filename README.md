@@ -1,0 +1,115 @@
+# 중개사 CBT — 공인중개사 기출 CBT 사이트
+
+공인중개사 1차 기출문제 **제35회(2024)·제36회(2025)·제37회(2026) 240문항**을 실제 CBT 화면으로 풀고, 문항별 해설·선지별 검토·오답노트·단원별 정답률을 제공하는 **정적 웹사이트**입니다. 서버·DB 없이 GitHub Pages에 그대로 올릴 수 있습니다.
+
+- 배포 주소: https://prize7777777.github.io/cert-cbt/
+- 검증: `python3 verify.py` → 문항 240개, 정답 일치 240/240, 내부 링크 깨짐 0
+- 정답 근거: Q-Net 최종정답 PDF 전사본 `verify/official_answers.json`
+
+## 폴더 구조
+
+```
+cert-cbt/
+├─ index.html                 랜딩(회차·과목 카드, 소개, FAQ)
+├─ cbt.html                   CBT 응시 화면(타이머·OMR·채점)
+├─ about.html privacy.html
+├─ terms.html contact.html 404.html
+├─ past/j37-1st/
+│   ├─ index.html             회차 개요 + 정답표
+│   ├─ realestate.html        부동산학개론 40문항 + 해설
+│   └─ civil.html             민법 및 민사특별법 40문항 + 해설
+├─ assets/css/style.css       디자인 시스템(라이트/다크, 반응형)
+├─ assets/js/app.js           CBT 엔진(localStorage 저장)
+├─ assets/js/data.js          문제 데이터(빌드 산출물, 직접 수정 금지)
+├─ data/j35-1st.json          문제 원본(제35회)
+├─ data/j36-1st.json          문제 원본(제36회)
+├─ data/j37-1st.json          문제 원본(제37회)
+├─ build.py                   data/*.json → index·cbt·past 페이지·data.js·sitemap 생성
+├─ verify.py                  문항 수·정답 240/240·링크·sitemap 자동 검증
+├─ verify/official_answers.json  공단 최종정답 전사본(대조 기준)
+├─ assets/js/ads.js           AdSense 슬롯 로더(설정만 채우면 동작, cbt.html 제외)
+├─ benchmark_notes.md         유사 CBT 사이트 조사
+└─ CONTENT_VERIFICATION.md    저작권·정답 대조 기록
+```
+
+## 빌드와 검증
+
+```bash
+cd sites/cert-cbt
+python3 build.py --base https://prize7777777.github.io/cert-cbt
+python3 verify.py  --base https://prize7777777.github.io/cert-cbt
+```
+
+`build.py`는 `data/*.json`을 읽어 `index.html`, `cbt.html`, `past/<회차>/*.html`, `assets/js/data.js`, `sitemap.xml`, `robots.txt`를 다시 만든다. 손으로 고친 HTML은 다음 빌드에서 덮어써지므로, 내용 수정은 `data/`에서 한다.
+
+## 로컬에서 보기
+
+```bash
+cd sites/cert-cbt
+python3 -m http.server 8000
+# 브라우저에서 http://localhost:8000/
+```
+
+`file://`로 열면 `data.js`는 동작하지만 일부 브라우저에서 경로가 어긋날 수 있으므로 로컬 서버 사용을 권합니다.
+
+## 문제 추가·수정
+
+1. `data/` 에 회차 JSON을 추가하거나 기존 JSON을 고칩니다.
+2. `python3 build.py` 를 실행합니다.
+
+```json
+{
+  "id": "j38-1st",
+  "round": 38, "year": 2027, "label": "2027년 제38회",
+  "title": "2027년 제38회 공인중개사 1차 1교시",
+  "shortTitle": "제38회 공인중개사 1차",
+  "date": "2027-10-30", "durationMin": 100, "questionCount": 80,
+  "source": { "provider": "한국산업인력공단 Q-Net", "license": "공공누리 제1유형(출처표시)" },
+  "subjects": [
+    { "id": "realestate", "name": "부동산학개론", "count": 40, "passScore": 40,
+      "questions": [
+        { "no": 1, "unit": "부동산학 총론", "stem": "…발문…",
+          "material": ["○ …","○ …"], "choices": ["①내용","②내용","③내용","④내용","⑤내용"],
+          "answer": 2, "explain": "…해설…", "refs": ["민법 제187조"] }
+      ] }
+  ]
+}
+```
+
+- `material`은 생략 가능. `answer`는 1부터 시작하는 보기 번호입니다.
+- `unit`은 단원별 정답률 집계에 쓰입니다.
+- 문항 수가 달라도 화면이 자동으로 맞춥니다.
+
+## 배포 (GitHub Pages)
+
+1. 도메인을 정한 뒤 `python3 build.py --base https://내도메인` 으로 canonical·sitemap을 갱신합니다.
+2. 저장소 루트에 이 폴더를 올리거나, `cert-cbt`를 루트로 하는 저장소를 만들어 Pages를 켭니다.
+3. `cbt.html`은 `robots.txt`에서 제외하고(중복 콘텐츠 방지), 기출·해설 정적 페이지로 검색 유입을 받습니다.
+
+## 광고(AdSense)
+
+`assets/js/ads.js`의 `CONFIG`에 `client`(ca-pub-…)와 `slot`을 넣으면 `.ad-slot` 슬롯이 켜지고 광고가 삽입된다. 슬롯은 랜딩 상단·중간, 회차 페이지 중간, 과목 페이지 상·하단에 있고, 모두 본문과 구분된 컨테이너이며 버튼과 떨어져 있다. **응시 화면(`cbt.html`)에는 광고를 넣지 않으며 `ads.js`도 로드하지 않는다.** `ads.txt`는 승인 후 한 줄 추가.
+
+## 광고(AdSense) 붙이는 예전 방식
+
+`.ad-slot` 컨테이너가 3곳에 있습니다(랜딩 상단, 회차 페이지 중간, 과목 해설 하단). 기본은 `display:none`이라 승인 전에는 아무것도 보이지 않습니다.
+
+```html
+<!-- 승인 후: 해당 페이지 </body> 앞에 1회 -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXX" crossorigin="anonymous"></script>
+```
+
+```js
+// assets/js/app.js 또는 각 페이지 하단: 슬롯을 켜고 광고를 삽입
+document.querySelectorAll('.ad-slot').forEach(function (slot) {
+  slot.classList.add('show');
+  // <ins class="adsbygoogle" data-ad-client="ca-pub-…" data-ad-slot="…"></ins> 삽입 후
+  // (adsbygoogle = window.adsbygoogle || []).push({});
+});
+```
+
+문제 풀이 화면(`cbt.html`)에는 광고를 넣지 않았습니다. 학습 흐름을 끊지 않고, 오클릭 유도로 보일 여지를 없애기 위한 선택입니다.
+
+## 개인정보
+
+서버로 보내는 개인정보가 없습니다. 오답노트·북마크·정답률·테마는 브라우저 `localStorage`에만 저장됩니다.

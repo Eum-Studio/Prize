@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3E%E4%B8%AD%3C/text%3E%3C/svg%3E">
+<title>문제 풀이 | 공인중개사 1차 기출문제 CBT</title>
+<meta name="description" content="공인중개사 1차 기출문제를 실전 CBT 화면으로 풀어보세요. 타이머·OMR·자동 채점·문항별 해설과 오답노트를 제공합니다.">
+<meta name="robots" content="noindex,follow">
+<meta property="og:title" content="문제 풀이 | 공인중개사 1차 기출문제 CBT">
+</head>
+<body class="cbt">
+<a class="skip" href="#questionArea">문제로 바로 가기</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="./index.html" aria-label="중개사 CBT 홈"><span class="mark">中</span><span>중개사 CBT</span></a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="./index.html#rounds">기출문제</a>
+      <a href="./cbt.html?exam=j37-1st&amp;mode=study" aria-current="page">문제풀이</a>
+      <a href="./cbt.html?exam=j37-1st&amp;mode=wrong">오답노트</a>
+      <a href="./about.html">소개</a>
+    </nav>
+    <div class="header-tools"><button class="icon-btn" id="themeBtn" aria-label="테마 전환"></button></div>
+  </div>
+</header>
+<div class="exam-bar">
+  <div class="wrap">
+    <a class="icon-btn" href="./index.html" aria-label="홈으로" style="text-decoration:none">←</a>
+    <label class="exam-select-wrap"><span class="scHdn">회차 선택</span>
+      <select id="examSelect" class="exam-select"><option value="j37-1st">2026년 제37회 1차 1교시</option><option value="j36-1st">2025년 제36회 1차 1교시</option><option value="j35-1st">2024년 제35회 1차 1교시</option></select></label>
+    <div>
+      <div class="exam-title" id="examTitle">2026년 제37회 공인중개사 1차 1교시</div>
+      <div class="exam-sub" id="examSub">전체 과목 · 80문항</div>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+    <div class="timer" id="timer" style="display:none">--:--</div>
+    <button class="btn btn-primary btn-sm" id="submitBtn" style="display:none">답안 제출</button>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="cbt-shell">
+    <section id="questionArea" aria-live="polite"></section>
+    <aside class="omr" id="omr">
+      <div class="omr-card">
+        <h3>답안지 (OMR)</h3>
+        <div class="sub">번호를 누르면 해당 문항으로 이동합니다</div>
+        <div class="omr-grid" id="omrGrid"></div>
+        <div class="omr-legend">
+          <span><i style="background:var(--brand)"></i>답함</span>
+          <span><i style="background:var(--flag)"></i>나중에</span>
+          <span><i style="background:var(--line)"></i>미답</span>
+        </div>
+        <div class="omr-sub" id="omrStats"></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="mobile-bar">
+  <button class="btn btn-ghost btn-sm" id="mobilePrev">← 이전</button>
+  <button class="btn btn-primary btn-sm" id="mobileSubmit" style="display:none">제출</button>
+  <button class="btn btn-ghost btn-sm" id="mobileNext">다음 →</button>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <h3 id="modalTitle">확인</h3>
+    <p id="modalBody"></p>
+    <div class="row">
+      <button class="btn btn-ghost btn-sm" id="modalCancel">취소</button>
+      <button class="btn btn-primary btn-sm" id="modalOk">확인</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./assets/js/data.js"></script>
+<script src="./assets/js/app.js"></script>
+</body>
+</html>
