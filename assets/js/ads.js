@@ -9,6 +9,7 @@
  *                   크기를 따로 잡으려면 { "home-mid": { unit: "DAN-xxxx", width: 320, height: 100 } }
  *  coupang.partnersId  쿠팡 파트너스 ID (AF4000158). 링크는 콘솔의 링크 생성기에서 발급해 items에 넣는다.
  *  coupang.items    쿠팡 파트너스 링크. [ { title, desc, price, url, badge } ]
+ *  coupang.widget   다이나믹 배너(캐러셀) 설정 { id, trackingCode, template, height }
  *  coupang.limit    한 블록에 보여 줄 개수(기본 3)
  *
  * 쿠팡 파트너스 링크를 넣으면 공정위 대가성 안내문이 링크 블록 안에 자동으로 붙는다.
@@ -30,6 +31,13 @@
     },
     coupang: {
       partnersId: "AF4000158",  // 쿠팡 파트너스 ID (2026-12-14 발급)
+      // 다이나믹 배너(캐러셀). .partner-slot 안에 iframe으로 붙고, 높이는 CSS에서 140px로 예약된다.
+      widget: {
+        id: "1066289",
+        trackingCode: "AF4000158",
+        template: "carousel",
+        height: 140
+      },
       limit: 3,
       items: []             // 예: [{ title: "2027 공인중개사 1차 기본서 세트", desc: "학개론·민법", price: "42,000원", url: "https://link.coupang.com/a/..." }]
     }
@@ -42,7 +50,8 @@
   var adfitUnits = CONFIG.adfit.units || {};
   var adfitOn = Object.keys(adfitUnits).some(function (k) { return !!adfitUnits[k]; });
   var coupangItems = (CONFIG.coupang.items || []).filter(function (it) { return it && it.url; });
-  var coupangOn = coupangItems.length > 0;
+  var coupangWidget = CONFIG.coupang.widget || null;
+  var coupangOn = coupangItems.length > 0 || !!(coupangWidget && coupangWidget.id && coupangWidget.trackingCode);
 
   if (!adsenseOn && !adfitOn && !coupangOn) return;
 
@@ -120,6 +129,35 @@
     return n;
   }
 
+  function widgetSrc(width, height) {
+    return "https://ads-partners.coupang.com/widgets.html"
+      + "?id=" + encodeURIComponent(coupangWidget.id)
+      + "&template=" + encodeURIComponent(coupangWidget.template || "carousel")
+      + "&trackingCode=" + encodeURIComponent(coupangWidget.trackingCode)
+      + "&subId="
+      + "&width=" + encodeURIComponent(width)
+      + "&height=" + encodeURIComponent(height)
+      + "&tsource=";
+  }
+
+  function mountCoupangWidget(box, width) {
+    var height = parseInt(coupangWidget.height, 10) || 140;
+    var frame = document.createElement("iframe");
+    frame.src = widgetSrc(width, height);
+    frame.width = String(width);
+    frame.height = String(height);
+    frame.title = "쿠팡 파트너스 추천 상품";
+    frame.setAttribute("frameborder", "0");
+    frame.setAttribute("scrolling", "no");
+    frame.setAttribute("referrerpolicy", "unsafe-url");
+    frame.style.width = "100%";
+    frame.style.height = height + "px";
+    frame.style.border = "0";
+    var wrap = el("div", "partner-widget");
+    wrap.appendChild(frame);
+    box.appendChild(wrap);
+  }
+
   function mountCoupang() {
     if (!coupangOn) return;
     var nodes = document.querySelectorAll(".partner-slot[data-partner]");
@@ -133,6 +171,11 @@
       head.appendChild(el("span", "partner-tag", "수험서·용품"));
       head.appendChild(el("h3", "", slotEl.getAttribute("data-title") || "공인중개사 1차 수험서·용품 추천"));
       box.appendChild(head);
+
+      // 다이나믹 배너 (쿠팡 파트너스 콘솔 발급 코드 그대로)
+      if (coupangWidget && coupangWidget.id && coupangWidget.trackingCode) {
+        mountCoupangWidget(box, Math.max(280, Math.min(680, Math.round(window.innerWidth - 80))));
+      }
 
       var grid = el("div", "partner-grid");
       items.forEach(function (it) {
@@ -149,8 +192,13 @@
       });
       box.appendChild(grid);
 
-      box.appendChild(el("p", "partner-disclosure",
-        "이 페이지의 추천 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."));
+      if (coupangItems.length) {
+        box.appendChild(el("p", "partner-disclosure",
+          "이 페이지의 추천 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."));
+      } else {
+        box.appendChild(el("p", "partner-disclosure",
+          "이 페이지의 추천 상품·배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."));
+      }
 
       slotEl.appendChild(box);
       slotEl.classList.add("show");

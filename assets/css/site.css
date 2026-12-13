@@ -236,6 +236,8 @@ section{padding:56px 0}
 .partner-title{font-size:14.5px;line-height:1.45;letter-spacing:-.01em}
 .partner-desc{font-size:12.5px;color:var(--sub)}
 .partner-price{font-size:13.5px;font-weight:800;color:var(--brand-ink);margin-top:auto}
+.partner-widget{height:140px;overflow:hidden;border-radius:10px;background:var(--surface-2);margin:0 0 14px}
+.partner-widget iframe{display:block;width:100%;height:140px;border:0}
 .partner-disclosure{margin:12px 0 0;font-size:11.5px;line-height:1.55;color:var(--sub)}
 @media (max-width:640px){
   .partner-slot{padding:0 14px}
