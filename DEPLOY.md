@@ -108,3 +108,17 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | 무광고 원칙 | `cbt.html`에는 `ads.js`·`adsbygoogle` 0건 유지 |
 | 자산 버전 | `ASSET_VER` 20261214a → 20261214b |
 | 검증 | 문항 240·정답 240/240·깨진 링크 0 (경고 1건은 기존 j37 선지별 검토 미비) / 라이브 회차 페이지·ads.js 200 |
+
+## 배포 기록 (2026-12-14) — GA4 태그 + 포털 노출 SEO
+
+| 항목 | 결과 |
+|---|---|
+| 커밋 | `2532cb9` — `feat(analytics,seo): GA4 태그(G-CE0N0MQ63E) 전 페이지 삽입 + cbt.html title 브랜드 접두·keywords 메타, 개인정보처리방침 GA4 고지` |
+| GA4 | `HEAD_COMMON`에 `GTAG_HEAD`를 붙이는 `head_common()` 도입 → 홈·회차 3·과목 6·`cbt.html`·정적 페이지 4곳까지 전 페이지에 삽입 |
+| title | `cbt.html`만 `문제 풀이 | 기출이음 …` 이던 것을 `기출이음 | 문제 풀이 — …` 로 바꿔 전 페이지 브랜드 접두 통일 |
+| keywords | `<meta name="keywords">`에 브랜드·시험명 반영 (`공인중개사 CBT` 표기는 verify의 구 브랜드 검사에 걸려 `공인중개사 시험`으로 표기) |
+| JSON-LD | 홈 `WebSite`+`Organization`+`FAQPage`, 과목 페이지 `Quiz`+`BreadcrumbList` 유지 확인 |
+| 개인정보처리방침 | 3항 첫 문장 수정(자체 광고 쿠키 없음 → GA4는 4항), 4항에 GA4 수집 고지 추가 |
+| 검증 | `build.py` → `verify.py` 문항 240·정답 240/240·깨진 링크 0 (경고 1건은 기존 j37 선지별 검토 미비) |
+| 라이브 | 홈·`cbt.html`·회차/과목 페이지 200, gtag.js 로드 200 |
+| Search Console | `/Prize/` 속성에서 색인 생성 요청 완료(2026-12-14) |
