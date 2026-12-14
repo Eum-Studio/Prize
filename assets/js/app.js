@@ -400,6 +400,9 @@
     document.getElementById("omr").style.display = "none";
     document.getElementById("progressBar").style.width = "100%";
 
+    // 채점 결과 아래에 '머리 식히기' 카드 (cbt.html의 template 을 복제)
+    mountRestCard(area);
+
     document.getElementById("reviewBtn").onclick = function () {
       state.idx = 0; state.reviewMode = true;
       document.getElementById("omr").style.display = "";
@@ -421,6 +424,26 @@
       };
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* 결과 화면의 휴식 선택지 — 기출이음 CBT에서 하루이음으로 잠깐 넘어가는 링크.
+     링크에는 ?from=cbt 를 달아, 하루이음에서 복귀 배너를 띄울 수 있게 한다. */
+  function mountRestCard(area) {
+    var tpl = document.getElementById("restCardTpl");
+    if (!tpl || !tpl.content || !tpl.content.cloneNode) return;
+    var card = tpl.content.cloneNode(true);
+    var hero = area.querySelector(".result-hero");
+    if (hero && hero.parentNode) hero.parentNode.insertBefore(card, hero.nextSibling);
+    else area.appendChild(card);
+
+    var stay = document.getElementById("restStayBtn");
+    if (stay) {
+      stay.onclick = function () {
+        var acts = area.querySelector(".result-actions");
+        if (acts && acts.scrollIntoView) acts.scrollIntoView({ behavior: "smooth", block: "center" });
+        toast("해설 보며 복습하거나 틀린 문제만 다시 풀 수 있습니다");
+      };
+    }
   }
 
   /* ---------- keyboard ---------- */

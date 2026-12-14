@@ -618,6 +618,21 @@ def cbt_page(exams):
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- 채점 결과 화면에 붙는 '머리 식히기' 카드. app.js가 복제해 결과 카드 아래에 넣는다.
+     버튼 라벨에 괄호를 쓰지 않는다. 브랜드명은 '하루이음'으로 확정되어 있다. -->
+<template id="restCardTpl">
+  <div class="rest-card">
+    <div class="rest-card-copy">
+      <h3 class="rest-card-title">머리 식히기</h3>
+      <p class="rest-card-lede">오늘 문제 풀이를 완료하셨습니다! 잠깐 머리를 식히러 가시겠습니까?</p>
+    </div>
+    <div class="rest-card-actions">
+      <button class="btn btn-ghost btn-sm" type="button" id="restStayBtn">다시 풀기 · 오답 검토</button>
+      <a class="btn btn-primary btn-sm" id="restGamesBtn" href="https://prize7777777.github.io/Games/?from=cbt" target="_blank" rel="noopener">☕ 하루이음에서 머리 식히기 ↗</a>
+    </div>
+  </div>
+</template>
+
 <script src="./assets/js/data.js"></script>
 <script src="./assets/js/app.js"></script>
 </body>

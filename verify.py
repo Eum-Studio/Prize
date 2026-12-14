@@ -189,6 +189,28 @@ def check_brand():
     print(f"  · 브랜드 표기 확인(잔존 {stale}건)")
 
 
+def check_rest_bridge():
+    """결과 화면의 '머리 식히기' 카드 → 하루이음(?from=cbt) 연동 확인."""
+    cbt = open(os.path.join(ROOT, "cbt.html"), encoding="utf-8").read()
+    for frag in ('id="restCardTpl"', 'id="restStayBtn"', 'id="restGamesBtn"'):
+        if frag not in cbt:
+            fail(f"cbt.html 머리 식히기 카드 누락: {frag}")
+    if "https://prize7777777.github.io/Games/?from=cbt" not in cbt:
+        fail("cbt.html 하루이음 링크에 ?from=cbt 없음")
+    if "오늘 문제 풀이를 완료하셨습니다! 잠깐 머리를 식히러 가시겠습니까?" not in cbt:
+        fail("cbt.html 휴식 안내 문구 누락")
+    m = re.search(r'id="restGamesBtn"[^>]*>([^<]+)</a>', cbt)
+    label = m.group(1).strip() if m else ""
+    if label != "☕ 하루이음에서 머리 식히기 ↗":
+        fail(f"머리 식히기 버튼 라벨 불일치: {label}")
+    if "(" in label or ")" in label:
+        fail("머리 식히기 버튼 라벨에 꽈호가 남아 있음")
+    app = open(os.path.join(ROOT, "assets", "js", "app.js"), encoding="utf-8").read()
+    if "restCardTpl" not in app or "mountRestCard" not in app:
+        fail("app.js에 머리 식히기 카드 마운트 코드 누락")
+    print("  · 결과 화면 머리 식히기 카드 → 하루이음(?from=cbt) 확인")
+
+
 def check_ads_config():
     js = open(os.path.join(ROOT, "assets", "js", "ads.js"), encoding="utf-8").read()
     for key in ("adsense", "adfit", "coupang"):
@@ -226,6 +248,7 @@ def main():
     check_links()
     check_seo(exams)
     check_brand()
+    check_rest_bridge()
     check_ads_config()
     check_counts_in_html(exams)
     print()
