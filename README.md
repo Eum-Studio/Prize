@@ -1,9 +1,9 @@
 # 기출이음 — 공인중개사 기출 CBT 사이트
 
-공인중개사 1차 기출문제 **제35회(2024)·제36회(2025)·제37회(2026) 240문항**을 실제 CBT 화면으로 풀고, 문항별 해설·선지별 검토·오답노트·단원별 정답률을 제공하는 **정적 웹사이트**입니다. 서버·DB 없이 GitHub Pages에 그대로 올릴 수 있습니다.
+공인중개사 기출문제 **제34회(2023) 1차 80+2차 40, 제35회(2024)·제36회(2025)·제37회(2026) 각 80, 모두 360문항**을 실제 CBT 화면으로 풀고, 문항별 해설·선지별 검토·오답노트·단원별 정답률을 제공하는 **정적 웹사이트**입니다. 서버·DB 없이 GitHub Pages에 그대로 올릴 수 있습니다.
 
 - 배포 주소: https://prize7777777.github.io/Prize/
-- 검증: `python3 verify.py` → 문항 240개, 정답 일치 240/240, 내부 링크 깨짐 0
+- 검증: `python3 verify.py` → 문항 360개, 정답 일치 360/360, 내부 링크 깨짐 0
 - 정답 근거: Q-Net 최종정답 PDF 전사본 `verify/official_answers.json`
 
 ## 폴더 구조
@@ -21,11 +21,13 @@ cert-cbt/
 ├─ assets/css/style.css       디자인 시스템(라이트/다크, 반응형)
 ├─ assets/js/app.js           CBT 엔진(localStorage 저장)
 ├─ assets/js/data.js          문제 데이터(빌드 산출물, 직접 수정 금지)
+├─ data/j34-1st.json          문제 원본(제34회 1차 1교시 80)
+├─ data/j34-2nd.json          문제 원본(제34회 2차 1교시 중개사법 40)
 ├─ data/j35-1st.json          문제 원본(제35회)
 ├─ data/j36-1st.json          문제 원본(제36회)
 ├─ data/j37-1st.json          문제 원본(제37회)
 ├─ build.py                   data/*.json → index·cbt·past 페이지·data.js·sitemap 생성
-├─ verify.py                  문항 수·정답 240/240·링크·sitemap 자동 검증
+├─ verify.py                  문항 수·정답 전수 대조·링크·sitemap 자동 검증
 ├─ verify/official_answers.json  공단 최종정답 전사본(대조 기준)
 ├─ assets/js/ads.js           AdSense 슬롯 로더(설정만 채우면 동작, cbt.html 제외)
 ├─ benchmark_notes.md         유사 CBT 사이트 조사
