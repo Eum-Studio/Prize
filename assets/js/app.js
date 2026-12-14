@@ -357,7 +357,7 @@
     html += '<div class="score-ring" style="--p:' + pct + '"><div><b>' + pct + "</b><span>점 (100점 환산)</span></div></div>";
     html += '<div class="badge-pass ' + (pass ? "ok" : "no") + '">' + (pass ? "합격권" : "불합격권") + "</div>";
     html += '<h2 style="margin:14px 0 4px;font-size:22px;letter-spacing:-.03em">' + correct + " / " + total + "문항 정답</h2>";
-    html += '<p style="margin:0;color:var(--sub);font-size:14px">과목 평균 ' + avg + "점 · 공인중개사 1차 기준(과목별 40점 이상, 평균 60점 이상)으로 계산했습니다.</p>";
+    html += '<p style="margin:0;color:var(--sub);font-size:14px">과목 평균 ' + avg + "점 · 공인중개사 시험 기준(과목별 40점 이상, 평균 60점 이상)으로 계산했습니다.</p>";
 
     html += '<div class="subject-stats">';
     rows.forEach(function (r) {

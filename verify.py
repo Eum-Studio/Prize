@@ -72,8 +72,9 @@ def check_data(exams):
                 noted_exams.add(e["id"])
                 gap = sum(1 for x in [y for sub in e["subjects"] for y in sub["questions"]] if not x.get("notes"))
                 warn(f"{e['id']}: 선지별 검토 없는 문항 {gap}개(기존 회차·해설만 수록)")
-    if total != 240:
-        fail(f"전체 문항 합계 {total} != 240")
+    want_total = sum(e["questionCount"] for e in exams)
+    if total != want_total:
+        fail(f"전체 문항 합계 {total} != questionCount 합계 {want_total}")
     return total
 
 
@@ -101,8 +102,9 @@ def check_answers(exams):
             else:
                 fail(f"{e['id']} {i}번: 공단정답 {wl} != 데이터 {gl}")
     print(f"  · 정답 대조: {matched}/{total}")
-    if total != 240:
-        fail(f"정답 대조 대상 {total} != 240")
+    want_total = sum(e["questionCount"] for e in exams)
+    if total != want_total:
+        fail(f"정답 대조 대상 {total} != questionCount 합계 {want_total}")
     return matched, total
 
 

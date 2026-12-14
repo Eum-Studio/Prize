@@ -119,6 +119,29 @@ def subject_desc(subject):
         f"{subject['name']} {subject['count']}문항의 출제 범위를 단원별로 정리합니다.")
 
 
+def exam_track(e):
+    """1차/2차 구분. data에 없으면 1차로 본다."""
+    return e.get("track") or "1차"
+
+
+def exam_stage(e):
+    """‘1차 1교시’처럼 표시할 회차 단위 이름."""
+    return e.get("stage") or f"{exam_track(e)} 1교시"
+
+
+def subject_line(e):
+    return " · ".join(f"{s['name']} {s['count']}" for s in e["subjects"])
+
+
+def rounds_label(exams):
+    rounds = []
+    for e in exams:
+        r = e.get("round")
+        if r is not None and r not in rounds:
+            rounds.append(r)
+    return "제" + "·".join(str(r) for r in sorted(rounds)) + "회" if rounds else ""
+
+
 HEAD_COMMON_T = """<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="{rel}assets/css/site.css?v={ASSET_VER}">
@@ -179,7 +202,7 @@ def header(rel="", active=""):
 def footer(rel="", exams=None):
     exams = exams or []
     rounds = "".join(
-        f'      <a href="{rel}past/{e["id"]}/index.html">{esc(e["label"])} 1차</a>\n'
+        f'      <a href="{rel}past/{e["id"]}/index.html">{esc(e["label"])} {esc(exam_track(e))}</a>\n'
         for e in exams)
     specials = "".join(
         f'      <a href="{rel}past/{e["id"]}/civil.html">제{e["round"]}회 민법</a>\n'
@@ -188,7 +211,7 @@ def footer(rel="", exams=None):
     return f"""<footer class="site-footer">
   <div class="wrap footer-grid">
     <div><div class="brandline">{WORDMARK}</div>
-      <small>공인중개사 1차 기출문제를 실제 CBT 화면으로 풀고, 문항별 해설과 오답노트로 복습하는 학습 사이트입니다. 시험문제지와 정답은 한국산업인력공단 Q-Net의 공공누리 제 #1유형 자료를 이용했습니다.</small></div>
+      <small>공인중개사 기출문제를 실제 CBT 화면으로 풀고, 문항별 해설과 오답노트로 복습하는 학습 사이트입니다. 시험문제지와 정답은 한국산업인력공단 Q-Net의 공공누리 제 #1유형 자료를 이용했습니다.</small></div>
     <div><h4>문제 풀이</h4>
       <a href="{rel}cbt.html?exam={latest}&amp;mode=exam">실전 모의고사</a>
       <a href="{rel}cbt.html?exam={latest}&amp;mode=study">학습 모드</a>
@@ -293,7 +316,7 @@ def subject_page(exam, subject, exams):
     review_hero = "선지별 판단 근거" if has_review else "근거 법령"
     units = units_of(subject)
     title = brand_title(f"{exam['label']} 공인중개사 {subject['name']} 기출문제 정답·해설 ({len(qs)}문항)")
-    desc = (f"{exam['label']} 공인중개사 1차 {subject['name']} {len(qs)}문항의 문제와 공식 정답, 문항별 해설{review_desc} 한 페이지에 정리했습니다. "
+    desc = (f"{exam['label']} 공인중개사 {exam_track(exam)} {subject['name']} {len(qs)}문항의 문제와 공식 정답, 문항별 해설{review_desc} 한 페이지에 정리했습니다. "
             f"출제 단원: {units_brief(units, 3) or subject['name']}. 출처: 한국산업인력공단 Q-Net(공공누리 제1유형), 정답은 최종정답 PDF와 대조.")
     jsonld = [
         {
@@ -309,7 +332,7 @@ def subject_page(exam, subject, exams):
             "@context": "https://schema.org",
             "@type": "Quiz",
             "name": title,
-            "about": {"@type": "Thing", "name": f"공인중개사 1차 {subject['name']}"},
+            "about": {"@type": "Thing", "name": f"공인중개사 {exam_track(exam)} {subject['name']}"},
             "educationalLevel": "국가전문자격",
             "learningResourceType": "기출문제",
             "inLanguage": "ko",
@@ -321,9 +344,10 @@ def subject_page(exam, subject, exams):
     ]
     units_lead = (f"이 페이지의 {len(qs)}문항은 {esc(units)} 순서로 구성되어 있습니다. "
                   if units else f"이 페이지에는 {len(qs)}문항이 실려 있습니다. ")
-    other = [e for e in exams if e["id"] != exam["id"]]
+    other = [e for e in exams if e["id"] != exam["id"]
+             and any(s2["id"] == subject["id"] for s2 in e["subjects"])]
     rel_links = "".join(
-        f'<a class="btn btn-ghost btn-sm" href="../{e["id"]}/{subject["id"]}.html">{e["year"]}년 제{e["round"]}회</a>'
+        f'<a class="btn btn-ghost btn-sm" href="../{e["id"]}/{subject["id"]}.html">{e["year"]}년 제{e["round"]}회 {exam_track(e)}</a>'
         for e in other)
     body = f"""<main id="main">
 <section class="past-hero"><div class="wrap">
@@ -383,20 +407,21 @@ def round_page(exam, exams):
 <table class="answer-table"><thead><tr><th>문항</th><th>정답</th><th>문항</th><th>정답</th><th>문항</th><th>정답</th><th>문항</th><th>정답</th><th>문항</th><th>정답</th></tr></thead><tbody>{rows}</tbody></table>"""
 
     ans = "".join(ans_table(s) for s in exam["subjects"])
-    title = brand_title(f"{exam['label']} 공인중개사 1차 기출문제·정답·해설 (80문항)")
-    desc = (f"{exam['label']} 공인중개사 1차 1교시 80문항(부동산학개론·민법 및 민사특별법)의 문제, 정답표, 문항별 해설과 CBT 풀이를 제공합니다. "
+    track, stage = exam_track(exam), exam_stage(exam)
+    title = brand_title(f"{exam['label']} 공인중개사 {track} 기출문제·정답·해설 ({exam['questionCount']}문항)")
+    desc = (f"{exam['label']} 공인중개사 {stage} {exam['questionCount']}문항({subject_line(exam)})의 문제, 정답표, 문항별 해설과 CBT 풀이를 제공합니다. "
             f"공식 문제지·최종정답 대조, 공공누리 제1유형 출처표시. {SITE} 무료 기출문제.")
     jsonld = [
         {
             "@context": "https://schema.org",
             "@type": "FAQPage",
             "mainEntity": [
-                {"@type": "Question", "name": f"{exam['label']} 공인중개사 1차 합격 기준은?",
+                {"@type": "Question", "name": f"{exam['label']} 공인중개사 {track} 합격 기준은?",
                  "acceptedAnswer": {"@type": "Answer", "text": "과목별 100점 만점으로 환산해 각 과목 40점 이상, 평균 60점 이상이면 합격입니다. 한 과목이라도 40점 미만이면 불합격입니다."}},
                 {"@type": "Question", "name": f"{exam['label']} 기출문제와 정답의 출처는?",
                  "acceptedAnswer": {"@type": "Answer", "text": "한국산업인력공단 Q-Net에 공개된 시험문제지와 최종정답이며, 공공누리 제1유형(출처표시) 조건으로 이용했습니다."}},
-                {"@type": "Question", "name": "1교시는 몇 문항이고 시간은 얼마인가요?",
-                 "acceptedAnswer": {"@type": "Answer", "text": "부동산학개론 40문항과 민법 및 민사특별법 40문항, 모두 80문항이며 시험 시간은 100분입니다."}},
+                {"@type": "Question", "name": f"{exam['label']} {stage}는 몇 문항이고 시간은 얼마인가요?",
+                 "acceptedAnswer": {"@type": "Answer", "text": f"{subject_line(exam)}, 모두 {exam['questionCount']}문항이며 시험 시간은 {exam['durationMin']}분입니다."}},
             ],
         },
         {
@@ -410,15 +435,15 @@ def round_page(exam, exams):
     ]
     other = [e for e in exams if e["id"] != exam["id"]]
     rel_links = "".join(
-        f'<a class="btn btn-ghost btn-sm" href="../{e["id"]}/index.html">{e["year"]}년 제{e["round"]}회</a>' for e in other)
+        f'<a class="btn btn-ghost btn-sm" href="../{e["id"]}/index.html">{e["year"]}년 제{e["round"]}회 {exam_track(e)}</a>' for e in other)
     body = f"""<main id="main">
 <section class="past-hero"><div class="wrap">
   <div class="crumbs"><a href="../../index.html">홈</a> › {esc(exam['shortTitle'])}</div>
-  <h1>{esc(exam['label'])} 공인중개사 1차 기출문제</h1>
-  <p style="color:var(--sub);margin:0 0 6px">{exam['date']} 시행 · {exam['questionCount']}문항 · {exam['durationMin']}분 · 부동산학개론·민법 및 민사특별법</p>
+  <h1>{esc(exam['label'])} 공인중개사 {esc(stage)} 기출문제</h1>
+  <p style="color:var(--sub);margin:0 0 6px">{exam['date']} 시행 · {exam['questionCount']}문항 · {exam['durationMin']}분 · {esc(subject_line(exam))}</p>
   <p style="color:var(--sub);margin:0 0 16px">정답은 공단 최종정답 PDF와 1:1 대조했고, 해설은 현행 법령·판례를 확인해 작성했습니다.</p>
   <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
-    <a class="btn btn-primary btn-sm" href="../../cbt.html?exam={exam['id']}&amp;mode=exam">실전 모의고사 (100분)</a>
+    <a class="btn btn-primary btn-sm" href="../../cbt.html?exam={exam['id']}&amp;mode=exam">실전 모의고사 ({exam['durationMin']}분)</a>
     <a class="btn btn-ghost btn-sm" href="../../cbt.html?exam={exam['id']}&amp;mode=study">학습 모드</a>
     {rel_links}
   </div>
@@ -432,16 +457,16 @@ def round_page(exam, exams):
     {ans}
     <h2>이 회차를 푸는 순서</h2>
     <ul>
-      <li><b>실전 모의고사</b>: 100분 타이머를 켜고 OMR로 표시한 뒤 제출하면 과목별 점수와 과락 여부가 나옵니다.</li>
+      <li><b>실전 모의고사</b>: {exam['durationMin']}분 타이머를 켜고 OMR로 표시한 뒤 제출하면 과목별 점수와 과락 여부가 나옵니다.</li>
       <li><b>학습 모드</b>: 한 문항씩 답을 고를 때마다 정답과 해설이 바로 열립니다.</li>
       <li><b>오답노트</b>: 틀린 문항은 자동으로 저장되어 다음 복습 때 다시 풀 수 있습니다.</li>
     </ul>
     <h2>출제 경향과 학습 포인트</h2>
-    <p>{exam['label']} 1교시는 부동산학개론 40문항과 민법 및 민사특별법 40문항으로 구성됩니다. 부동산학개론은 토지의 특성·부동산경제·투자·금융·감정평가 계산 문항이 반복되고, 민법은 법률행위·물권·계약총론·주택임대차와 상가임대차에서 판례형 지문이 집중됩니다.</p>
+    <p>{exam['label']} {stage}는 {esc(subject_line(exam))}으로 구성됩니다. {exam.get('trend') or '최근 회차의 출제 경향과 반복되는 단원을 확인하며 학습하세요.'}</p>
     <h2>출처 및 이용 조건</h2>
     <p>시험문제지와 최종정답은 한국산업인력공단 Q-Net(공공누리 제1유형) 자료를 사용했습니다. 이 사이트는 공단의 공식 서비스가 아니며, 공단이 보증하거나 후원하지 않습니다.</p>
   </div>
-  <div class="partner-slot" data-partner="books" data-title="공인중개사 1차 수험서·용품 추천"><div class="ad-inner">광고 영역</div></div>
+  <div class="partner-slot" data-partner="books" data-title="공인중개사 수험서·용품 추천"><div class="ad-inner">광고 영역</div></div>
   <div class="ad-slot" data-ad="bottom"><div class="ad-inner">광고 영역</div></div>
 </div></section>
 </main>"""
@@ -457,16 +482,17 @@ def index_page(exams):
         qs = "".join(f"<span>{s['name']} {s['count']}</span>" for s in e["subjects"])
         cards += f"""<article class="card round-card">
   <div class="row"><span class="chip brand">{e['year']}년</span><span class="chip">{e['round']}회</span><span class="chip">{e['questionCount']}문항</span></div>
-  <h3>{esc(e['label'])} 공인중개사 1차 1교시</h3>
-  <p>{e['date']} 시행 · 부동산학개론 40 · 민법 및 민사특별법 40</p>
+  <h3>{esc(e['label'])} 공인중개사 {esc(exam_stage(e))}</h3>
+  <p>{e['date']} 시행 · {esc(subject_line(e))}</p>
   <div class="meta">{qs}</div>
   <div class="actions">
     <a class="btn btn-primary btn-sm" href="past/{e['id']}/index.html">정답·해설</a>
     <a class="btn btn-ghost btn-sm" href="cbt.html?exam={e['id']}&amp;mode=exam">실전 모의고사</a>
     <a class="btn btn-ghost btn-sm" href="cbt.html?exam={e['id']}&amp;mode=study">학습 모드</a>
   </div></article>"""
-    title = brand_title(f"공인중개사 1차 기출문제 CBT — 제35·36·37회 {total_q}문항 무료 풀이")
-    desc = (f"{SITE}은 공인중개사 1차 기출문제 {total_q}문항(제35·36·37회)을 실제 CBT 화면으로 풀고, 문항별 해설(제35·36회는 선지별 검토까지)·오답노트·단원별 정답률로 복습하는 무료 사이트입니다. "
+    rl = rounds_label(exams)
+    title = brand_title(f"공인중개사 기출문제 CBT — {rl} {total_q}문항 무료 풀이")
+    desc = (f"{SITE}은 공인중개사 기출문제 {total_q}문항({rl})을 실제 CBT 화면으로 풀고, 문항별 해설·오답노트·단원별 정답률로 복습하는 무료 사이트입니다. "
             f"공단 최종정답 전수 대조, 회원가입 없이 이용.")
     jsonld = [
         {
@@ -483,10 +509,10 @@ def index_page(exams):
             "@context": "https://schema.org",
             "@type": "FAQPage",
             "mainEntity": [
-                {"@type": "Question", "name": "공인중개사 1차 시험은 몇 문항인가요?",
-                 "acceptedAnswer": {"@type": "Answer", "text": "1교시는 부동산학개론 40문항, 민법 및 민사특별법 40문항으로 모두 80문항이며 시험 시간은 100분입니다."}},
+                {"@type": "Question", "name": "공인중개사 시험은 몇 문항인가요?",
+                 "acceptedAnswer": {"@type": "Answer", "text": "1차 1교시는 부동산학개론 40문항, 민법 및 민사특별법 40문항으로 모두 80문항이며 시험 시간은 100분입니다. 2차 1교시는 공인중개사법령 및 중개실무와 부동산공법 각 40문항, 100분입니다."}},
                 {"@type": "Question", "name": "기출문제 정답은 믿을 수 있나요?",
-                 "acceptedAnswer": {"@type": "Answer", "text": "한국산업인력공단 Q-Net이 공개한 최종정답 PDF를 내려받아 문항별로 대조했습니다. 회차별 80문항 전수 대조 결과는 콘텐츠 검증 노트에 기록되어 있습니다."}},
+                 "acceptedAnswer": {"@type": "Answer", "text": "한국산업인력공단 Q-Net이 공개한 최종정답 PDF를 내려받아 문항별로 대조했습니다. 회차별 문항 전수 대조 결과는 콘텐츠 검증 노트에 기록되어 있습니다."}},
                 {"@type": "Question", "name": "회원가입이나 결제가 필요한가요?",
                  "acceptedAnswer": {"@type": "Answer", "text": "아니요. 모든 문제와 해설은 무료이며, 오답노트·북마크는 브라우저에만 저장되어 서버로 전송되지 않습니다."}},
                 {"@type": "Question", "name": "합격 기준은 어떻게 되나요?",
@@ -494,12 +520,13 @@ def index_page(exams):
             ],
         },
     ]
+    hero_subjects = "".join(f'<li>{esc(s["name"])} {s["count"]}문항</li>' for s in exams[0]["subjects"])
     body = f"""<main id="main">
 <section class="hero"><div class="wrap hero-grid">
   <div>
-    <span class="chip brand">{SITE} · 공인중개사 1차</span>
+    <span class="chip brand">{SITE} · 공인중개사 기출</span>
     <h1 class="hero-h1"><span class="hl"><span class="nw">기출문제를 실제</span> <span class="nw">CBT 화면으로,</span></span><span class="hl"><span class="nw">문항별 해설까지</span> <span class="nw">한 번에</span></span></h1>
-    <p class="lead">제35·36·37회 {total_q}문항을 타이머·OMR·자동 채점으로 풀고, 틀린 문항은 오답노트로 다시 봅니다. 정답은 공단 최종정답과 전수 대조했습니다.</p>
+    <p class="lead">{rl} {total_q}문항을 타이머·OMR·자동 채점으로 풀고, 틀린 문항은 오답노트로 다시 봅니다. 정답은 공단 최종정답과 전수 대조했습니다.</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="cbt.html?exam={exams[0]['id']}&amp;mode=exam">최신 회차 실전 모의고사</a>
       <a class="btn btn-ghost" href="past/{exams[0]['id']}/index.html">정답·해설 먼저 보기</a>
@@ -513,11 +540,10 @@ def index_page(exams):
   </div>
   <div class="hero-card">
     <div class="row"><span class="chip brand">최신</span><span class="chip">{exams[0]['year']}년</span></div>
-    <h3>{esc(exams[0]['label'])} 1차 1교시</h3>
-    <p>{exams[0]['date']} 시행 · 80문항 · 100분</p>
+    <h3>{esc(exams[0]['label'])} {esc(exam_stage(exams[0]))}</h3>
+    <p>{exams[0]['date']} 시행 · {exams[0]['questionCount']}문항 · {exams[0]['durationMin']}분</p>
     <ul class="check">
-      <li>부동산학개론 40문항</li>
-      <li>민법 및 민사특별법 40문항</li>
+      {hero_subjects}
       <li>정답 전수 대조 완료</li>
     </ul>
     <a class="btn btn-primary btn-sm" href="cbt.html?exam={exams[0]['id']}&amp;mode=exam">바로 풀기</a>
@@ -532,7 +558,7 @@ def index_page(exams):
 </div></section>
 
 <section><div class="wrap">
-  <div class="partner-slot" data-partner="books" data-title="공인중개사 1차 수험서·용품 추천"><div class="ad-inner">광고 영역</div></div>
+  <div class="partner-slot" data-partner="books" data-title="공인중개사 수험서·용품 추천"><div class="ad-inner">광고 영역</div></div>
 </div></section>
 
 <section><div class="wrap">
@@ -545,14 +571,14 @@ def index_page(exams):
 </div></section>
 
 <section><div class="wrap prose">
-  <h2>기출이음, 공인중개사 1차 기출문제를 어떻게 담았나</h2>
-  <p><b><span class="wm-a">기출</span><span class="wm-em">이음</span></b>은 제35·36·37회 공인중개사 1차 기출문제 240문항을 실제 CBT 화면과 해설 페이지로 정리한 무료 학습 사이트입니다. 회원가입 없이 문제를 풀고, 틀린 문항은 오답노트로 다시 볼 수 있습니다.</p>
+  <h2>기출이음, 공인중개사 기출문제를 어떻게 담았나</h2>
+  <p><b><span class="wm-a">기출</span><span class="wm-em">이음</span></b>은 {rl} 공인중개사 1차·2차 기출문제 {total_q}문항을 실제 CBT 화면과 해설 페이지로 정리한 무료 학습 사이트입니다. 회원가입 없이 문제를 풀고, 틀린 문항은 오답노트로 다시 볼 수 있습니다.</p>
   <h2>공인중개사 1차 기출문제, 무엇부터 풀어야 할까</h2>
   <p>1차 1교시는 부동산학개론 40문항과 민법 및 민사특별법 40문항, 모두 80문항이며 시험 시간은 100분입니다. 과목별 100점 환산 40점 이상, 평균 60점 이상이면 합격이므로 한 과목도 놓치면 안 됩니다. 최근 회차부터 풀어 출제 경향을 확인한 뒤, 틀린 단원을 앞 회차에서 다시 찾아 푸는 순서가 효율적입니다.</p>
   <p>부동산학개론은 토지의 특성, 수요·공급과 탄력성, 투자수익률·현금흐름 계산, 감정평가 세 방식(거래사례비교법·원가법·수익환원법)이 반복 출제됩니다. 계산 문항은 조건을 표로 정리하고 단위를 통일하는 습관이 점수를 가릅니다.</p>
   <p>민법 및 민사특별법은 법률행위(의사표시·대리·무효와 취소), 물권(점유권·소유권·용익물권·담보물권), 계약총론과 매매·임대차, 그리고 주택임대차보호법·상가건물임대차보호법·집합건물법·부동산실명법에서 고르게 출제됩니다. 판례 지문은 결론보다 ‘어떤 요건이 문제되었는지’를 표시해 두면 같은 유형이 반복될 때 흔들리지 않습니다.</p>
   <h2>자주 묻는 질문</h2>
-  <p><b>정답은 어떻게 확인했나요?</b> 한국산업인력공단 Q-Net 자료실의 시험문제지 PDF와 최종정답 PDF를 내려받아 회차별 80문항을 전수 대조했습니다. 복수정답으로 처리된 문항도 그대로 반영했습니다.</p>
+  <p><b>정답은 어떻게 확인했나요?</b> 한국산업인력공단 Q-Net 자료실의 시험문제지 PDF와 최종정답 PDF를 내려받아 회차별 문항을 전수 대조했습니다. 복수정답으로 처리된 문항도 그대로 반영했습니다.</p>
   <p><b>저작권 문제는 없나요?</b> 국가전문자격 시험문제지·최종정답은 공공누리 제1유형(출처표시)으로 공개되어 상업적 이용이 가능합니다. 출처를 표시하고, 해설은 이 사이트가 직접 작성했습니다.</p>
   <p><b>모바일에서도 되나요?</b> 네. 화면 폭에 맞춰 OMR과 문제 영역이 재배치되며, 오답노트는 같은 브라우저에 저장됩니다.</p>
 </div></section>
@@ -566,9 +592,9 @@ def index_page(exams):
 
 
 def cbt_page(exams):
-    opts = "".join(f'<option value="{e["id"]}">{esc(e["label"])} 1차 1교시</option>' for e in exams)
-    title = brand_title("문제 풀이 — 공인중개사 1차 기출문제 CBT")
-    desc = f"{SITE} 문제 풀이 화면입니다. 공인중개사 1차 기출문제를 실전 CBT 화면으로 풀어보세요. 타이머·OMR·자동 채점·문항별 해설과 오답노트를 제공합니다."
+    opts = "".join(f'<option value="{e["id"]}">{esc(e["label"])} {esc(exam_stage(e))}</option>' for e in exams)
+    title = brand_title("문제 풀이 — 공인중개사 기출문제 CBT")
+    desc = f"{SITE} 문제 풀이 화면입니다. 공인중개사 기출문제를 실전 CBT 화면으로 풀어보세요. 타이머·OMR·자동 채점·문항별 해설과 오답노트를 제공합니다."
     body = f"""<div class="exam-bar">
   <div class="wrap">
     <a class="icon-btn" href="./index.html" aria-label="홈으로" style="text-decoration:none">←</a>
@@ -576,7 +602,7 @@ def cbt_page(exams):
       <select id="examSelect" class="exam-select">{opts}</select></label>
     <div>
       <div class="exam-title" id="examTitle">{esc(exams[0]['title'])}</div>
-      <div class="exam-sub" id="examSub">전체 과목 · 80문항</div>
+      <div class="exam-sub" id="examSub">전체 과목 · {exams[0]['questionCount']}문항</div>
     </div>
     <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
     <div class="timer" id="timer" style="display:none">--:--</div>
