@@ -71,7 +71,7 @@ def check_data(exams):
             elif not q.get("notes") and e["id"] not in noted_exams:
                 noted_exams.add(e["id"])
                 gap = sum(1 for x in [y for sub in e["subjects"] for y in sub["questions"]] if not x.get("notes"))
-                warn(f"{e['id']}: 선지별 검토 없는 문항 {gap}개(기존 회차)")
+                warn(f"{e['id']}: 선지별 검토 없는 문항 {gap}개(기존 회차·해설만 수록)")
     if total != 240:
         fail(f"전체 문항 합계 {total} != 240")
     return total
@@ -231,8 +231,11 @@ def check_counts_in_html(exams):
                 fail(f"{os.path.relpath(p, ROOT)}: qitem {n}개 != {s['count']}")
             if t.count('class="ans"') != s["count"]:
                 fail(f"{os.path.relpath(p, ROOT)}: 정답 표기 {t.count('class=\"ans\"')}개")
-            if any(q.get("notes") for q in s["questions"]) and t.count('class="review"') < s["count"]:
+            has_review = any(q.get("notes") for q in s["questions"])
+            if has_review and t.count('class="review"') < s["count"]:
                 fail(f"{os.path.relpath(p, ROOT)}: 선지별 검토 블록 부족")
+            if not has_review and "선지별" in t:
+                fail(f"{os.path.relpath(p, ROOT)}: 선지별 검토가 없는 회차인데 문구가 실려 있음")
     print("  · 과목 페이지 문항/정답/검토 블록 수 확인")
 
 
