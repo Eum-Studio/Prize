@@ -97,3 +97,14 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | 광고 구조 | `ads.js`에 AdSense · 카카오 애드핏 · 쿠팡 파트너스(공정위 대가성 안내문 자동) 설정 골격 추가 |
 
 `google-site-verification` 값은 `build.py`의 `VERIFY["google"]`에, 네이버 토큰은 발급 후 `VERIFY["naver"]`에 넣고 `python3 build.py && git push` 하면 된다.
+
+## 배포 기록 (2026-12-14) — 쿠팡 파트너스 다이나믹 배너
+
+| 항목 | 결과 |
+|---|---|
+| 커밋 | `9e33fda` — `feat(partners): 쿠팡 파트너스 다이나믹 배너(id 1066289) 적용 — .partner-slot (cbt.html 제외)` |
+| 배너 | `.partner-slot`에 `ads-partners.coupang.com/widgets.html?id=1066289&template=carousel&trackingCode=AF4000158` iframe, `.partner-widget` 140px 예약 |
+| 대가성 문구 | "이 페이지의 추천 상품·배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다." |
+| 무광고 원칙 | `cbt.html`에는 `ads.js`·`adsbygoogle` 0건 유지 |
+| 자산 버전 | `ASSET_VER` 20261214a → 20261214b |
+| 검증 | 문항 240·정답 240/240·깨진 링크 0 (경고 1건은 기존 j37 선지별 검토 미비) / 라이브 회차 페이지·ads.js 200 |

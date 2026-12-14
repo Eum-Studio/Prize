@@ -26,6 +26,21 @@ WORDMARK = '<span class="wm-a">기출</span><span class="wm-b">이음</span>'
 def brand_title(t):
     """브랜드 검색 노출을 위해 제목 맨 앞에 사이트 이름을 둔다."""
     return f"{SITE} | {t}"
+# Google Analytics 4 — 계정 '이음' · 속성 '이음 통합 웹' · 웹 스트림 '이음 통합' (2026-12-14 개설)
+# 방문 통계 전용 태그라 응시 화면(cbt.html)에도 넣는다(광고와 무관).
+GA_MEASUREMENT_ID = "G-CE0N0MQ63E"
+GTAG_HEAD = ("<!-- Google tag (gtag.js) -->\n"
+             f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_MEASUREMENT_ID}"></script>\n'
+             "<script>\n"
+             "  window.dataLayer = window.dataLayer || [];\n"
+             "  function gtag(){dataLayer.push(arguments);}\n"
+             "  gtag('js', new Date());\n"
+             f"  gtag('config', '{GA_MEASUREMENT_ID}');\n"
+             "</script>\n")
+
+# 검색엔진·포털 노출용 기본 키워드 (브랜드명 포함)
+KEYWORDS = "기출이음, 공인중개사 기출문제, 공인중개사 시험, 기출문제 무료 풀이, 부동산학개론, 민법"
+
 # 검색엔진 소유확인 토큰 (발급 후 여기에 넣고 build.py 재실행)
 ASSET_VER = "20261214b"
 VERIFY = {
@@ -111,6 +126,11 @@ HEAD_COMMON_T = """<meta charset="utf-8">
 <link rel="apple-touch-icon" href="{rel}assets/img/apple-touch-icon.png">
 {extra}"""
 HEAD_COMMON = HEAD_COMMON_T.replace("{ASSET_VER}", ASSET_VER)
+
+
+def head_common(rel="", extra=""):
+    """공통 <head> 조각 — 소유확인·광고 메타(extra) 뒤에 GA4 gtag 를 붙인다."""
+    return HEAD_COMMON.format(rel=rel, extra=extra) + GTAG_HEAD
 
 # 브랜드 로고(인라인 SVG) — 지붕/아치 라인 + OMR 체크를 결합한 미니멀 심볼
 # 아치 안쪽 체크는 마스크로 파내어 타일 그라데이션이 그대로 비치게 한다.
@@ -203,8 +223,9 @@ def page(title, desc, body, rel="", active="", jsonld=None, canonical="", exams=
     return f"""<!DOCTYPE html>
 <html lang="ko" data-theme="light">
 <head>
-{HEAD_COMMON.format(rel=rel, extra=extra_head)}<title>{esc(title)}</title>
+{head_common(rel, extra_head)}<title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
+<meta name="keywords" content="{KEYWORDS}">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="{ogtype}">
 <meta property="og:site_name" content="{SITE}">
@@ -543,7 +564,7 @@ def index_page(exams):
 
 def cbt_page(exams):
     opts = "".join(f'<option value="{e["id"]}">{esc(e["label"])} 1차 1교시</option>' for e in exams)
-    title = f"문제 풀이 | {SITE} 공인중개사 1차 기출문제 CBT"
+    title = brand_title("문제 풀이 — 공인중개사 1차 기출문제 CBT")
     desc = f"{SITE} 문제 풀이 화면입니다. 공인중개사 1차 기출문제를 실전 CBT 화면으로 풀어보세요. 타이머·OMR·자동 채점·문항별 해설과 오답노트를 제공합니다."
     body = f"""<div class="exam-bar">
   <div class="wrap">
@@ -606,7 +627,7 @@ def cbt_page(exams):
     write("cbt.html", f"""<!DOCTYPE html>
 <html lang="ko" data-theme="light">
 <head>
-{HEAD_COMMON.format(rel="./", extra="")}<title>{esc(title)}</title>
+{head_common("./")}<title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <meta name="robots" content="noindex,follow">
 <meta property="og:type" content="website">
