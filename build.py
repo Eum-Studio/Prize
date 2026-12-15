@@ -32,9 +32,9 @@ CERTS = [
         "host": "한국산업인력공단 Q-Net",
         "desc": "1차 1교시(부동산학개론·민법)부터 2차 2교시(부동산공시·부동산세법)까지, 회차별 기출을 실제 CBT 화면으로 풀고 문항별 해설로 복습합니다.",
         "stages": [
-            {"key": "1-1", "label": "1차 1교시", "subjects": "부동산학개론 40 · 민법 및 민사특별법 40", "count": 80, "minutes": 100},
-            {"key": "2-1", "label": "2차 1교시", "subjects": "공인중개사법령 및 중개실무 40 · 부동산공법 40", "count": 80, "minutes": 100},
-            {"key": "2-2", "label": "2차 2교시", "subjects": "부동산공시에 관한 법령 및 부동산 관련 세법 40", "count": 40, "minutes": 50},
+            {"key": "1-1", "label": "1차 1교시", "subjects": "부동산학개론 40 · 민법 및 민사특별법 40", "names": "부동산학개론 · 민법 및 민사특별법", "count": 80, "minutes": 100},
+            {"key": "2-1", "label": "2차 1교시", "subjects": "공인중개사법령 및 중개실무 40 · 부동산공법 40", "names": "공인중개사법령 및 중개실무 · 부동산공법", "count": 80, "minutes": 100},
+            {"key": "2-2", "label": "2차 2교시", "subjects": "부동산공시에 관한 법령 및 부동산 관련 세법 40", "names": "부동산공시에 관한 법령 및 부동산 관련 세법", "count": 40, "minutes": 50},
         ],
     },
     {
@@ -809,7 +809,8 @@ def broker_page(exams, cert=None):
                  f'<label for="tab-{key}"><b>{esc(st["label"])}</b><span>{st["count"]}문항 · {st["minutes"]}분</span></label>')
         cards = ""
         for e in present:
-            qs = "".join(f"<span>{esc(s['name'])} {s['count']}</span>" for s in e["subjects"])
+            qs = ("" if len(e["subjects"]) == 1 else
+                  "".join(f"<span>{esc(s['name'])} {s['count']}</span>" for s in e["subjects"]))
             subject_links = "".join(
                 f'<a class="subj-link" href="../past/{e["id"]}/{s["id"]}.html">{esc(s["name"])}<span>{s["count"]}문항 해설</span></a>'
                 for s in e["subjects"])
@@ -834,7 +835,7 @@ def broker_page(exams, cert=None):
             cards = ('<div class="card empty"><h3>아직 수록 전입니다</h3>'
                      '<p>이 교시는 시험문제지 전사와 공단 최종정답 대조를 마친 뒤 열립니다.</p></div>')
         panels += f"""<section class="stagepanel" id="stage-{key}">
-  <div class="stage-head"><h2>{esc(st['label'])} 기출문제</h2><p>{esc(st['subjects'])} · {st['count']}문항 · {st['minutes']}분</p></div>
+  <div class="stage-head"><h2>{esc(st['label'])} 기출문제</h2><p>{esc(st.get('names', st['subjects']))} · {st['count']}문항 · {st['minutes']}분</p></div>
   <div class="cards">{cards}</div>
   {miss_note}
 </section>"""
