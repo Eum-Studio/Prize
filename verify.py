@@ -186,11 +186,25 @@ def check_seo(exams):
 
 
 def check_structure(exams):
-    """상위 허브·자격증 페이지·순차 선택 흐름이 실제 데이터와 맞는지 확인한다."""
+    """상위 허브·자격증 페이지·순차 선택 흐름이 실제 데이터와 맞는지 확인한다.
+
+    2026-12-16 개편 기준: 허브는 자격증만 고르고(자격증 타일 → 전용 화면), 연도·차수·교시
+    선택기는 자격증 전용 화면(/broker/)에만 있다.
+    """
     idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-    for frag in ('href="broker/index.html"', 'cert-grid', "자격증 선택", 'data-cert-chip', 'id="select"'):
+    for frag in ('href="broker/index.html"', 'cert-tiles', 'cert-tile is-open', "자격증 선택"):
         if frag not in idx:
             fail(f"허브(index.html) 누락: {frag}")
+    # 허브에는 연도·차수·교시 선택기를 두지 않는다(사용자 지시: 자격증·연도·회차를 한 화면에서 고르지 않음).
+    for frag in ('data-year-chip', 'data-stage-chip', 'data-flow', 'flow-panel', '<option value="j37'): 
+        if frag in idx:
+            fail(f"허브(index.html)에 선택기가 남아 있음: {frag}")
+    main = re.search(r"<main id=\"main\">.*?</main>", idx, re.S)
+    if not main:
+        fail("허브(index.html) 본문(main) 없음")
+    elif re.search(r'href="cbt\.html\?exam=', main.group(0)):
+        fail("허브(index.html) 본문에서 응시 화면으로 바로 가는 링크가 남아 있음")
+    # 머리글·바닥긁의 사이트 공통 내비게이션(문제풀이·오답노트·푸터 추천 링크)은 전 페이지 공통이라 그대로 둔다.
     br = os.path.join(ROOT, "broker", "index.html")
     if not os.path.exists(br):
         fail("broker/index.html 없음")
@@ -200,20 +214,59 @@ def check_structure(exams):
     for frag in ('id="select"', "data-flow ", 'data-year-chip', 'data-stage-chip'):
         if frag not in bt:
             fail(f"broker/index.html 순차 선택 흐름 누락: {frag}")
-    if "data-cert-chip" not in idx:
-        fail("index.html 순차 선택 흐름 누락: data-cert-chip")
     for label in ("자격증", "연도", "차수"):
         if f'class="fs-l">{label}</span>' not in bt:
             fail(f"broker/index.html 단계 표시 누락: {label}")
+    if 'class="fs-v fs-link" href="../index.html#certs"' not in bt:
+        fail("broker/index.html ① 자격증 단계에서 허브로 돌아가는 링크 없음")
     if stages - {"1-1", "2-1", "2-2"}:
         fail(f"알 수 없는 stageKey: {stages - {'1-1', '2-1', '2-2'}}")
-    print(f"  · 허브·자격증 페이지·순차 선택 흐름 확인(수록 교시 {len(stages)}개)")
+    print(f"  · 허브(자격증 타일만)·자격증 페이지(순차 선택) 확인(수록 교시 {len(stages)}개)")
+
+
+def check_no_latest_shortcut():
+    """‘최근 회차 바로 풀기’ 코너와 회차 바로가기 버튼이 남아 있지 않은지 확인한다(2026-12-16 삭제)."""
+    for page in ("index.html", os.path.join("broker", "index.html")):
+        t = open(os.path.join(ROOT, page), encoding="utf-8").read()
+        for bad in ("최근 회차 바로 풀기", "최신 회차 바로 풀기", "최근회차 바로풀기"):
+            if bad in t:
+                fail(f"{page}: 삭제한 코너 문구가 남아 있음 → {bad}")
+        hero = re.search(r'<section class="hero">.*?</section>', t, re.S)
+        if hero and "cbt.html?exam=" in hero.group(0):
+            fail(f"{page}: 히어로에서 응시 화면으로 바로 가는 버튼이 남아 있음")
+        if "바로 풀기" in t:
+            fail(f"{page}: ‘바로 풀기’ 회차 바로가기 버튼이 남아 있음")
+    print("  · ‘최근 회차 바로 풀기’ 코너·회차 바로가기 버튼 없음 확인")
+
+
+def check_compact_css():
+    """객체 간 여백이 콤팩트 기준(2026-12-16)을 넘지 않는지 CSS 값으로 확인한다."""
+    css = open(os.path.join(ROOT, "assets", "css", "site.css"), encoding="utf-8").read()
+
+    def val(pattern, name, limit, what="이하"):
+        m = re.search(pattern, css)
+        if not m:
+            fail(f"site.css: {name} 규칙을 찾을 수 없음")
+            return
+        got = float(m.group(1))
+        if got > limit:
+            fail(f"site.css: {name} {got:g}px > 기준 {limit:g}px{what}")
+        else:
+            print(f"    - {name} {got:g}px (기준 {limit:g}px 이하)")
+
+    val(r"\nsection\{padding:(\d+)px 0\}", "섹션 상하 여백", 36)
+    val(r"\.hero\{position:relative;overflow:hidden;padding:(\d+)px 0", "히어로 위 여백", 34)
+    val(r"\.flow\{[^}]*padding:(\d+)px", "선택 블록 안쪽 여백", 18)
+    val(r"\.stage-row\{position:relative;padding:(\d+)px", "교시 카드 안쪽 여백", 13)
+    val(r"\.flow-chips\{display:flex;flex-wrap:wrap;gap:(\d+)px", "선택 칩 간격", 8)
+    val(r"\.cards\{display:grid;grid-template-columns:repeat\(auto-fit,minmax\(\d+px,1fr\)\);gap:(\d+)px", "카드 그리드 간격", 14)
+    print("  · 콤팩트 여백 기준 확인")
 
 
 def check_flow_order(exams):
     """차수를 고른 뒤 교시·과목이 1교시부터 오름차순으로 나오는지, 응시 화면 선택기도 같은 순서인지 확인."""
     by_id = {e["id"]: e for e in exams}
-    for page in ("index.html", os.path.join("broker", "index.html")):
+    for page in (os.path.join("broker", "index.html"),):
         t = open(os.path.join(ROOT, page), encoding="utf-8").read()
         chunks = t.split('<div class="flow-panel')[1:]
         if not chunks:
@@ -381,6 +434,8 @@ def main():
     check_links()
     check_seo(exams)
     check_structure(exams)
+    check_no_latest_shortcut()
+    check_compact_css()
     check_flow_order(exams)
     check_brand()
     check_rest_bridge()

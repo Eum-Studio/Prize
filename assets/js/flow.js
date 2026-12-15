@@ -124,7 +124,7 @@
         b.classList.toggle("is-on", on);
         b.setAttribute("aria-pressed", on ? "true" : "false");
       });
-      if (valCert) valCert.textContent = certName(state.cert);
+      if (valCert && !valCert.classList.contains("fs-link")) valCert.textContent = certName(state.cert);
       if (valYear) valYear.textContent = state.year + "년";
       if (valStage) valStage.textContent = state.stage + "차";
       announce();

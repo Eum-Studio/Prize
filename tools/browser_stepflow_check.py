@@ -51,7 +51,7 @@ OVERLAP_JS = """
 CLIP_JS = """
 () => {
   const out = [];
-  const els = [...document.querySelectorAll('.fs-v, .fchip b, .sr-head h3, .sc-main b, .flow-step .fs-l')];
+  const els = [...document.querySelectorAll('.fs-v, .fchip b, .sr-head h3, .sc-main b, .flow-step .fs-l, .ct-name, .ct-desc')];
   for (const e of els) {
     if (!e.offsetParent) continue;
     if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2) {
@@ -59,6 +59,34 @@ CLIP_JS = """
     }
   }
   return out.slice(0, 6);
+}
+"""
+
+HUB_JS = """
+() => {
+  const tiles = [...document.querySelectorAll('.cert-tile')];
+  const open = document.querySelector('.cert-tile.is-open');
+  const hero = document.querySelector('.hero');
+  const certs = document.getElementById('certs');
+  const vh = window.innerHeight;
+  const tileBoxes = tiles.map(t => t.getBoundingClientRect());
+  return {
+    tiles: tiles.length,
+    tileNames: tiles.map(t => (t.querySelector('.ct-name') ? t.querySelector('.ct-name').textContent.trim() : null)),
+    openHref: open ? open.getAttribute('href') : null,
+    openTiles: document.querySelectorAll('.cert-tile.is-open').length,
+    yearChips: document.querySelectorAll('[data-year-chip]').length,
+    stageChips: document.querySelectorAll('[data-stage-chip]').length,
+    flowBlocks: document.querySelectorAll('[data-flow]').length,
+    heroExamLinks: hero ? hero.querySelectorAll('a[href*="cbt.html?exam="]').length : null,
+    bodyExamLinks: document.querySelectorAll('main a[href*="cbt.html?exam="]').length,
+    latestShortcut: /최근 회차|최신 회차|바로 풀기/.test(document.body.innerText),
+    certsTop: certs ? Math.round(certs.getBoundingClientRect().top + window.scrollY) : null,
+    tilesInFirstScreen: tileBoxes.filter(b => b.top < vh && b.bottom > 0).length,
+    tilesFullyInFirstScreen: tileBoxes.filter(b => b.top >= 0 && b.bottom <= vh).length,
+    docH: document.documentElement.scrollHeight,
+    scrollY: window.scrollY
+  };
 }
 """
 
@@ -177,6 +205,39 @@ def main():
             ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
             for name, path in (("hub", "/"), ("broker", "/broker/")):
                 pg, errs, perrs, bad = open_page(ctx, path)
+                if name == "hub":
+                    # 허브는 자격증만 고른다 — 연도·차수 선택기가 없고, 타일을 누르면 전용 화면으로 이동
+                    audit(pg, f"{vp}/hub/default", errs, perrs, bad, want_flow=False)
+                    hub = pg.evaluate(HUB_JS)
+                    report.append({"label": f"{vp}/hub/info", "hub": hub})
+                    if hub["tiles"] != 4:
+                        problems.append(f"{vp}/hub: 자격증 타일 {hub['tiles']}개(4개 기대)")
+                    if hub["openTiles"] != 1 or hub["openHref"] != "broker/index.html":
+                        problems.append(f"{vp}/hub: 수록 자격증 타일 링크 {hub['openHref']}")
+                    if hub["yearChips"] or hub["stageChips"] or hub["flowBlocks"]:
+                        problems.append(f"{vp}/hub: 연도·차수 선택기가 허브에 남아 있음 "
+                                        f"(year={hub['yearChips']}, stage={hub['stageChips']}, flow={hub['flowBlocks']})")
+                    if hub["heroExamLinks"]:
+                        problems.append(f"{vp}/hub: 히어로에 응시 화면 바로가기 {hub['heroExamLinks']}개")
+                    if hub["bodyExamLinks"]:
+                        problems.append(f"{vp}/hub: 본문에 응시 화면 바로가기 {hub['bodyExamLinks']}개")
+                    if hub["latestShortcut"]:
+                        problems.append(f"{vp}/hub: '최근 회차·바로 풀기' 문구가 남아 있음")
+                    pg.screenshot(path=os.path.join(a.out, f"{vp}_hub_1-default.png"))
+                    pg.eval_on_selector("#certs", "el => el.scrollIntoView({block:'start'})")
+                    pg.wait_for_timeout(250)
+                    pg.screenshot(path=os.path.join(a.out, f"{vp}_hub_2-certs.png"))
+                    # 자격증 타일 클릭 → 전용 화면 이동
+                    with pg.expect_navigation():
+                        pg.click(".cert-tile.is-open")
+                    pg.wait_for_timeout(250)
+                    if not pg.url.rstrip("/").endswith("broker") and not pg.url.rstrip("/").endswith("broker/index.html"):
+                        problems.append(f"{vp}/hub: 타일 클릭 후 이동한 주소 {pg.url}")
+                    if pg.evaluate("() => !!document.querySelector('[data-flow]')") is not True:
+                        problems.append(f"{vp}/hub: 타일 클릭 후 자격증 페이지의 선택 흐름이 없음")
+                    pg.screenshot(path=os.path.join(a.out, f"{vp}_hub_3-to-broker.png"))
+                    pg.close()
+                    continue
                 st = audit(pg, f"{vp}/{name}/default", errs, perrs, bad)
                 if st and st["panel"]["rows"] and st["panel"]["rows"] != sorted(
                         st["panel"]["rows"], key=STAGE_ORDER.index):
@@ -291,8 +352,13 @@ def main():
     with open(os.path.join(a.out, "report.json"), "w", encoding="utf-8") as f:
         json.dump({"report": report, "problems": problems}, f, ensure_ascii=False, indent=1)
     for r in report:
-        st = r["state"]
-        pn = st["panel"] if st else {}
+        st = r.get("state") or {}
+        pn = st.get("panel") or {}
+        if r.get("hub"):
+            hb = r["hub"]
+            print(f"{r['label']:28} tiles={hb['tiles']} open={hb['openHref']} yearChips={hb['yearChips']} "
+                  f"stageChips={hb['stageChips']} certsTop={hb['certsTop']} tilesInFirstScreen={hb['tilesInFirstScreen']} docH={hb['docH']}")
+            continue
         print(f"{r['label']:28} console={r['console']} pageerr={r['pageerror']} http={r['http4xx5xx']} "
               f"overflowX={r['overflowX']} overlap={len(r['overlaps'])} clip={len(r['clipped'])} "
               f"panel={pn.get('year')}-{pn.get('stage')} rows={pn.get('rows')}")

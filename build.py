@@ -99,7 +99,7 @@ GTAG_HEAD = ("<!-- Google tag (gtag.js) -->\n"
 KEYWORDS = "기출이음, 자격증 기출문제, 기출문제 CBT, 국가자격 기출, 민간자격 기출, 무료 모의고사, 공인중개사 기출"
 
 # 검색엔진 소유확인 토큰 (발급 후 여기에 넣고 build.py 재실행)
-ASSET_VER = "20261216a"
+ASSET_VER = "20261216b"
 VERIFY = {
     "google": "-vf8beqqq_z0qIx0wGO8GoXndQF-ZUNi3xJti7qgkY8",
     "naver": "cbdb818aa2982820022f46deac7fc4cd27b72416",
@@ -767,8 +767,15 @@ def select_flow(exams, cid="broker", rel="", include_cert=False, anchor="select"
                            f'<p>시험문제지 전사와 공단 최종정답 대조를 마친 회차부터 차례로 열립니다.{more}'
                            f'</div></div>')
 
+    # ① 자격증 — 자격증 전용 화면에서는 이미 정해져 있으므로, 누르면 허브의 자격증 선택으로 돌아간다.
+    if include_cert:
+        cert_val = f'<b class="fs-v" data-val="cert">{esc(CERT_BY_ID[cid]["name"])}</b>'
+    else:
+        cert_val = (f'<a class="fs-v fs-link" href="{rel}index.html#certs" data-val="cert">'
+                    f'<span class="fs-nm">{esc(CERT_BY_ID[cid]["name"])}</span>'
+                    f'<span class="fs-x">변경</span></a>')
     steps = (f'<li class="flow-step is-done"><span class="fs-n">1</span><span class="fs-t">'
-             f'<span class="fs-l">자격증</span><b class="fs-v" data-val="cert">{esc(CERT_BY_ID[cid]["name"])}</b></span></li>'
+             f'<span class="fs-l">자격증</span>{cert_val}</span></li>'
              f'<li class="flow-step is-done"><span class="fs-n">2</span><span class="fs-t">'
              f'<span class="fs-l">연도</span><b class="fs-v" data-val="year">{dyear}년</b></span></li>'
              f'<li class="flow-step is-done"><span class="fs-n">3</span><span class="fs-t">'
@@ -817,49 +824,55 @@ def _cert_stats(exams, cid):
     }
 
 
-def hub_page(exams):
-    """상위 허브 — 자격증을 먼저 고른다."""
-    broker = _cert_stats(exams, "broker")
-    total_q = broker["q"]
-    latest = broker["latest"]
-    cards = ""
+def cert_tiles(exams):
+    """허브의 자격증 선택 타일 — 수록이 끝난 자격증은 전용 화면(/{id}/)으로 넘긴다.
+
+    허브에는 자격증만 둔다. 연도·차수·교시 선택은 자격증 전용 화면이 맡는다(2026-12-16 개편).
+    """
+    tiles = ""
     for c in CERTS:
         if c["status"] == "open":
             st = _cert_stats(exams, c["id"])
-            stage_chips = "".join(
-                f'<span class="chip brand">{esc(s["label"])}</span>' for s in c.get("stages", []))
-            cards += f"""<article class="card cert-card open">
-  <div class="row"><span class="chip ok">수록 중</span><span class="chip">{esc(c['kind'])}</span></div>
-  <h3>{esc(c['name'])}</h3>
-  <p>{esc(c['desc'])}</p>
-  <div class="meta">{stage_chips}<span class="chip">{st['q']}문항</span><span class="chip">{st['rounds']}개 회차</span></div>
-  <div class="actions">
-    <a class="btn btn-primary btn-sm" href="{c['id']}/index.html">기출문제 보기</a>
-    {f'<a class="btn btn-ghost btn-sm" href="cbt.html?exam={st["latest"]["id"]}&amp;mode=exam">바로 풀기</a>' if st['latest'] else ''}
-  </div>
-  <div class="cert-foot">출처 · {esc(c['host'])} (공공누리 제1유형)</div>
-</article>"""
+            stage_chips = "".join(f'<span class="ct-chip">{esc(s["label"])}</span>' for s in c.get("stages", []))
+            tiles += f"""<a class="cert-tile is-open" href="{c['id']}/index.html">
+  <span class="ct-top"><span class="chip ok">수록 중</span><span class="chip">{esc(c['kind'])}</span></span>
+  <h3 class="ct-name">{esc(c['name'])}<span class="ct-go">전용 화면 →</span></h3>
+  <p class="ct-desc">{esc(c['desc'])}</p>
+  <span class="ct-meta">{stage_chips}<span class="ct-chip is-strong">{st['rounds']}개 회차</span><span class="ct-chip is-strong">{st['q']}문항</span></span>
+  <span class="ct-foot">출처 · {esc(c['host'])} (공공누리 제1유형)</span>
+</a>"""
         else:
-            cards += f"""<article class="card cert-card soon">
-  <div class="row"><span class="chip">준비 중</span><span class="chip">{esc(c['kind'])}</span></div>
-  <h3>{esc(c['name'])}</h3>
-  <p>{esc(c['desc'])}</p>
-  <div class="meta"><span class="chip">{esc(c.get('note', '기출 수록 준비 중'))}</span></div>
-  <div class="actions"><button class="btn btn-ghost btn-sm" type="button" disabled>곧 열립니다</button></div>
-  <div class="cert-foot">같은 구조로 교시·과목 단위 풀이를 제공할 예정입니다</div>
-</article>"""
+            tiles += f"""<div class="cert-tile is-soon" aria-disabled="true">
+  <span class="ct-top"><span class="chip">준비 중</span><span class="chip">{esc(c['kind'])}</span></span>
+  <h3 class="ct-name">{esc(c['name'])}</h3>
+  <p class="ct-desc">{esc(c['desc'])}</p>
+  <span class="ct-meta"><span class="ct-chip">{esc(c.get('note', '기출 수록 준비 중'))}</span></span>
+  <span class="ct-foot">같은 구조로 교시·과목 단위 풀이를 제공할 예정입니다</span>
+</div>"""
+    return f'<div class="cert-tiles">{tiles}</div>'
+
+
+def hub_page(exams):
+    """상위 허브 — 자격증만 고른다. 자격증을 누르면 그 자격증 전용 화면으로 이동한다.
+
+    2026-12-16 사용자 지시: '최근 회차 바로 풀기' 코너를 없애고, 자격증·연도·회차를 한 화면에서
+    고르지 않는다. 허브는 자격증 선택만, 연도·차수·교시 선택은 자격증별 전용 화면이 맡는다.
+    """
+    broker = _cert_stats(exams, "broker")
+    total_q = broker["q"]
+    open_n = sum(1 for c in CERTS if c["status"] == "open")
+    tiles = cert_tiles(exams)
     stage_rows = ""
     for s in CERT_BY_ID["broker"]["stages"]:
         stage_rows += (f"<tr><td><b>{esc(s['label'])}</b></td><td>{esc(s['subjects'])}</td>"
                        f"<td style=\"text-align:center\">{s['count']}문항</td>"
                        f"<td style=\"text-align:center\">{s['minutes']}분</td></tr>")
-    flow = select_flow(exams, "broker", rel="", include_cert=True, anchor="select")
-    title = brand_title("국가·민간 자격증 기출문제 CBT — 한곳에서 전 교시 무료 풀이")
+    title = brand_title("국가·민간 자격증 기출문제 CBT — 자격증만 고르면 전용 화면에서 연도·차수 선택")
     desc = (f"{SITE}은 자격증별 기출문제를 한곳에서 실제 CBT 화면으로 푸는 무료 학습 허브입니다. "
-            f"국가·민간 자격증을 같은 화면·같은 해설 형식으로 담고, 지금은 {len(CERTS)}종 가운데 "
-            f"{sum(1 for c in CERTS if c['status'] == 'open')}종(공인중개사 {broker['rounds']}개 회차 {total_q}문항)을 수록했습니다. "
+            f"자격증을 고르면 그 자격증 전용 화면에서 연도 → 차수 → 교시·과목 순서로 기출을 고릅니다. "
+            f"국가·민간 자격증을 같은 화면·같은 해설 형식으로 담고, 지금은 {len(CERTS)}종 가운데 {open_n}종"
+            f"(공인중개사 {broker['rounds']}개 회차 {total_q}문항)을 수록했습니다. "
             "타이머·OMR·자동 채점·문항별 해설·오답노트를 모든 자격증에 똑같이 제공합니다.")
-    desc = desc.replace("학습 허브입니다.", "학습 허브입니다. 자격증 → 연도 → 차수 순서로 골라 그 차수의 과목을 1교시부터 차례로 폅니다.")
     jsonld = [
         {
             "@context": "https://schema.org",
@@ -901,35 +914,27 @@ def hub_page(exams):
     <h1 class="hero-h1"><span class="hl"><span class="nw">자격증마다 다른 시험을,</span></span><span class="hl"><span class="nw">하나의 CBT 화면으로</span></span></h1>
     <p class="lead">국가·민간 자격증 기출문제를 실제 CBT 화면으로 무료로 풉니다.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#select">기출문제 고르기</a>
-      <a class="btn btn-ghost" href="cbt.html?exam={latest['id'] if latest else 'j37-1st'}&amp;mode=exam">최근 회차 바로 풀기</a>
+      <a class="btn btn-primary" href="#certs">자격증 고르기</a>
     </div>
     <div class="stats">
-      <div><b>{len(CERTS)}</b><span>자격증 (수록 {sum(1 for c in CERTS if c['status'] == 'open')})</span></div>
+      <div><b>{len(CERTS)}</b><span>자격증 (수록 {open_n})</span></div>
       <div><b>{total_q}</b><span>수록 문항</span></div>
       <div><b>{broker['rounds']}</b><span>회차</span></div>
       <div><b>0원</b><span>이용료</span></div>
     </div>
   </div>
-  <div class="hero-card">
-    <div class="row"><span class="chip brand">통합 CBT</span><span class="chip">회원가입 없이</span></div>
-    <h3>한 화면에서 자격증을 골라 풀기</h3>
-    <p>{len(CERTS)}종 가운데 {sum(1 for c in CERTS if c['status'] == 'open')}종 수록 · {broker['rounds']}개 회차 {total_q}문항</p>
-    <ul class="check">
-      <li>교시·과목별 타이머와 OMR 답안지</li>
-      <li>문항마다 핵심 이유·근거 법령·판례</li>
-      <li>오답노트·단원별 정답률 저장</li>
-    </ul>
-    <a class="btn btn-primary btn-sm" href="cbt.html?exam={latest['id'] if latest else 'j37-1st'}&amp;mode=exam">최근 회차 바로 풀기</a>
+  <div class="hero-card hub-howto">
+    <div class="row"><span class="chip brand">이용 방법</span><span class="chip">회원가입 없이</span></div>
+    <h3>자격증 → 연도 → 차수</h3>
+    <ol class="mini-steps"><li><b>1</b>자격증 선택</li><li><b>2</b>연도 선택</li><li><b>3</b>차수·교시 선택</li></ol>
+    <p>자격증을 고르면 그 자격증 전용 화면으로 이동합니다. 그 화면에서 연도와 차수를 고르면 1교시부터 과목이 차례로 열립니다.</p>
   </div>
 </div></section>
 
-<section id="certs" style="padding-top:34px"><div class="wrap">
+<section id="certs"><div class="wrap">
   <h2 class="sec-title">자격증 선택</h2>
-  <p class="sec-sub">① 자격증 → ② 연도 → ③ 차수 순서로 고르면, 그 차수의 과목이 1교시부터 차례로 나옵니다. 수록이 끝난 자격증부터 바로 풀 수 있습니다.</p>
-  {flow}
-  <h3 class="sec-h3">자격증별 수록 현황</h3>
-  <div class="cards cert-grid">{cards}</div>
+  <p class="sec-sub">자격증을 고르면 전용 화면에서 연도 → 차수 → 교시·과목 순서로 기출을 고릅니다.</p>
+  {tiles}
 </div></section>
 
 <section><div class="wrap">
@@ -955,9 +960,9 @@ def hub_page(exams):
 
 <section><div class="wrap prose">
   <h2>왜 자격증 → 연도 → 차수 순서인가</h2>
-  <p><b><span class="wm-a">기출</span><span class="wm-em">이음</span></b>은 자격증마다 다른 시험 구조를 그대로 담습니다. 공인중개사는 1차·2차와 교시가 나뉘고, 자격증이 바뀌면 과목 이름과 문항 수가 달라집니다. 그래서 ① 자격증을 고르고 ② 연도를 고른 뒤 ③ 차수를 고르면, 그 차수의 과목이 1교시부터 차례로 열립니다. 새 자격증이 늘어도 같은 화면과 같은 해설 형식을 그대로 쓰기 때문에, 한 번 익힌 사용법이 다른 자격증에서도 통합니다.</p>
+  <p><b><span class="wm-a">기출</span><span class="wm-em">이음</span></b>은 자격증마다 다른 시험 구조를 그대로 담습니다. 공인중개사는 1차·2차와 교시가 나뉘고, 자격증이 바뀌면 과목 이름과 문항 수가 달라집니다. 그래서 ① 자격증을 고르고 ② 연도를 고른 뒤 ③ 차수를 고르면, 그 차수의 과목이 1교시부터 차례로 열립니다. 자격증과 연도·차수를 한 화면에 몰아 두지 않고, 자격증을 고르면 그 자격증 전용 화면으로 옮겨 가서 고르게 한 것도 같은 이유입니다. 새 자격증이 늘어도 같은 화면과 같은 해설 형식을 그대로 쓰기 때문에, 한 번 익힌 사용법이 다른 자격증에서도 통합니다.</p>
   <h2>자주 묻는 질문</h2>
-  <p><b>다른 자격증은 언제 열리나요?</b> 감정평가사·주택관리사·행정사를 같은 구조로 준비하고 있습니다. 시험문제지와 정답의 이용 조건(공공누리 유형)을 확인한 뒤 수록하며, 준비가 끝난 자격증부터 카드가 열립니다.</p>
+  <p><b>다른 자격증은 언제 열리나요?</b> 감정평가사·주택관리사·행정사를 같은 구조로 준비하고 있습니다. 시험문제지와 정답의 이용 조건(공공누리 유형)을 확인한 뒤 수록하며, 준비가 끝난 자격증부터 타일이 열립니다.</p>
   <p><b>정답은 어떻게 확인했나요?</b> 한국산업인력공단 Q-Net 자료실의 시험문제지와 최종정답 PDF를 내려받아 문항별로 대조했습니다. 복수정답으로 처리된 문항도 그대로 반영합니다.</p>
   <p><b>저작권 문제는 없나요?</b> 국가전문자격 시험문제지·최종정답은 공공누리 제1유형(출처표시)으로 공개되어 상업적 이용과 변경이 가능합니다. 출처를 표시하고 해설은 이 사이트가 직접 작성했습니다.</p>
 </div></section>
@@ -976,11 +981,16 @@ def broker_page(exams, cert=None):
     xs = cert_exams(exams, cert["id"])
     total_q = sum(e["questionCount"] for e in xs)
     rounds = group_rounds(xs)
-    latest = xs[0] if xs else None
+    recap = ""
+    for r, st in rounds.items():
+        keys = sorted(st, key=lambda k: STAGE_ORDER.index(k))
+        labels = " · ".join(STAGE_LABEL[k] for k in keys)
+        recap += f'<li><b>{st[keys[0]]["year"]}년 제{r}회</b><span>{labels}</span></li>'
+    years = sorted({e.get("year") for e in xs})
     flow = select_flow(
         exams, cert["id"], rel="../", anchor="select",
         heading="기출문제 선택",
-        lead="① 자격증 → ② 연도 → ③ 차수를 차례로 고르면, 그 차수의 과목이 1교시부터 순서대로 열립니다. 과목을 누르면 학습 모드, 실전 모의고사는 교시 단위로 시작합니다.")
+        lead="② 연도 → ③ 차수를 고르면 그 차수의 교시가 1교시부터 열립니다. 과목은 학습 모드, 교시 버튼은 실전 모의고사입니다. 자격증을 바꾸려면 위 ‘공인중개사’를 누르세요.")
     title = brand_title(f"공인중개사 기출문제 CBT — 1차 1교시·2차 1교시·2차 2교시 {total_q}문항")
     desc = (f"{SITE} 공인중개사 기출문제 {total_q}문항을 연도 → 차수 순서로 골라 교시·과목별로 풉니다. "
             f"1차 1교시(부동산학개론·민법), 2차 1교시(중개사법·부동산공법), 2차 2교시(부동산공시에 관한 법령 및 부동산 관련 세법)를 실제 CBT 화면과 문항별 해설로 제공합니다.")
@@ -1020,10 +1030,9 @@ def broker_page(exams, cert=None):
   <div>
     <span class="chip brand">공인중개사 · 국가전문자격</span>
     <h1 class="hero-h1"><span class="hl"><span class="nw">공인중개사 기출,</span> <span class="nw">1차부터</span></span><span class="hl"><span class="nw">2차 마지막 교시까지</span></span></h1>
-    <p class="lead">자격증 → 연도 → 차수 순서로 고르면 그 차수의 과목이 1교시부터 차례로 열립니다. 교시마다 실제 시험 시간에 맞춰 풀고, 정답은 공단 최종정답과 전수 대조했습니다.</p>
+    <p class="lead">연도 → 차수를 고르면 그 차수의 과목이 1교시부터 차례로 열립니다. 교시마다 실제 시험 시간에 맞춰 풀고, 정답은 공단 최종정답과 전수 대조했습니다.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#select">연도·차수 골라 시작하기</a>
-      <a class="btn btn-ghost" href="../cbt.html?exam={latest['id'] if latest else 'j37-1st'}&amp;mode=exam">최신 회차 바로 풀기</a>
+      <a class="btn btn-primary" href="#select">연도 → 차수 고르기</a>
     </div>
     <div class="stats">
       <div><b>{total_q}</b><span>수록 문항</span></div>
@@ -1033,18 +1042,14 @@ def broker_page(exams, cert=None):
     </div>
   </div>
   <div class="hero-card">
-    <div class="row"><span class="chip brand">최신</span><span class="chip">{latest['year'] if latest else ''}년</span></div>
-    <h3>{esc(latest['label']) if latest else ''} {esc(stage_label(latest)) if latest else ''}</h3>
-    <p>{latest['date'] if latest else ''} 시행 · {latest['questionCount'] if latest else 0}문항 · {latest['durationMin'] if latest else 0}분</p>
-    <ul class="check">
-      {"".join(f'<li>{esc(s["name"])} {s["count"]}문항</li>' for s in (latest["subjects"] if latest else []))}
-      <li>정답 전수 대조 완료</li>
-    </ul>
-    <a class="btn btn-primary btn-sm" href="../cbt.html?exam={latest['id'] if latest else 'j37-1st'}&amp;mode=exam">바로 풀기</a>
+    <div class="row"><span class="chip brand">수록</span><span class="chip">{years[0]}–{years[-1]}년</span></div>
+    <h3>{len(rounds)}개 회차 · {len(cert.get('stages', []))}교시 · {total_q}문항</h3>
+    <ul class="recap">{recap}</ul>
+    <a class="btn btn-primary btn-sm" href="#select">연도·차수 고르기</a>
   </div>
 </div></section>
 
-<section id="rounds" style="padding-top:30px" aria-label="기출문제 선택"><div class="wrap">
+<section id="rounds" aria-label="기출문제 선택"><div class="wrap">
   {flow}
   {all_rounds(exams, rel="../")}
   <div class="ad-slot" data-ad="home-mid"><div class="ad-inner">광고 영역</div></div>
