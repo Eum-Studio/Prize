@@ -179,7 +179,7 @@
 
       var box = el("div", "partner-card");
       var head = el("div", "partner-head");
-      head.appendChild(el("span", "partner-tag", "수험서·용품"));
+      head.appendChild(el("span", "partner-tag", "제휴 상품"));
       head.appendChild(el("h3", "", slotEl.getAttribute("data-title") || "공인중개사 1차 수험서·용품 추천"));
       box.appendChild(head);
 

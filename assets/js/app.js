@@ -345,7 +345,10 @@
   /* ---------- dock · 광고 밴드 ---------- */
   function updateDock() {
     var c = document.getElementById("dockCount");
-    if (c && current()) c.innerHTML = "<b>" + current().no + "</b> / " + scope.length;
+    if (c) {
+      if (state.graded) c.innerHTML = "채점 완료";
+      else if (current()) c.innerHTML = "<b>" + current().no + "</b> / " + scope.length;
+    }
     // 문항 묶음 사이 비침해 광고 — 5문항마다 한 번, 문제 카드 아래에서만 보인다.
     var band = document.getElementById("qAdBand");
     if (band) {
@@ -356,7 +359,11 @@
       if (show && wasHidden && window.CBT_ADS_REFRESH) window.CBT_ADS_REFRESH();
     }
     var res = document.getElementById("resultAd");
-    if (res) res.hidden = !state.graded;
+    if (res) {
+      var resHidden = res.hidden;
+      res.hidden = !state.graded;
+      if (state.graded && resHidden && window.CBT_ADS_REFRESH) window.CBT_ADS_REFRESH();
+    }
   }
 
   /* ---------- timer ---------- */
@@ -474,6 +481,8 @@
     document.getElementById("progressBar").style.width = "100%";
     var qb = document.getElementById("qAdBand");
     if (qb) { qb.hidden = true; qb.classList.remove("is-on"); }
+    var mbar = document.querySelector(".mobile-bar");
+    if (mbar) mbar.style.display = "none";
     updateDock();
 
     // 채점 결과 아래에 '머리 식히기' 카드 (cbt.html의 template 을 복제)
