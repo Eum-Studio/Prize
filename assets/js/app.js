@@ -44,10 +44,11 @@
     return (q.refs || []).map(function (r) { return { kind: "law", label: r }; });
   }
   function explanationHTML(q) {
+    // 채점 결과 배너에 이미 '정답 ④'가 나오므로 해설 블록에서는 태그를 되풀이하지 않는다.
     var html = "";
     var core = coreOf(q);
     if (core) {
-      html += '<div class="exp-core"><span class="ans-tag">정답 ' + esc(answerText(q)) + '</span><p>' + esc(core) + "</p></div>";
+      html += '<div class="exp-core"><p>' + esc(core) + "</p></div>";
     }
     var basis = basisOf(q);
     if (basis.length) {

@@ -461,7 +461,8 @@ def subject_page(exam, subject, exams):
     round_no = exam["round"]
     has_review = any(q.get("notes") for q in qs)
     review_desc = "과 선지별 쟁점을" if has_review else "과 근거 법령을"
-    review_hero = "선지별 쟁점" if has_review else "근거 법령"
+    review_hero = "선지별 쟁점을" if has_review else "근거 법령을"
+    solution_phrase = "해설과 선지별 쟁점은" if has_review else "해설은"
     units = units_of(subject)
     title = brand_title(f"{exam['label']} 공인중개사 {stage_label(exam)} {subject['name']} 기출문제 정답·해설 ({len(qs)}문항)")
     desc = (f"{exam['label']} 공인중개사 {stage_label(exam)} {subject['name']} {len(qs)}문항의 문제와 공단 최종정답, 문항별 해설{review_desc} 한 페이지에 정리했습니다. "
@@ -504,7 +505,7 @@ def subject_page(exam, subject, exams):
 <section class="past-hero"><div class="wrap">
   <div class="crumbs"><a href="../../index.html">자격증</a> › <a href="../../broker/index.html">공인중개사</a> › <a href="index.html">{esc(exam['label'])} {esc(stage_label(exam))}</a> › {esc(subject['name'])}</div>
   <h1>{esc(exam['label'])} {esc(stage_label(exam))} {esc(subject['name'])} 기출문제</h1>
-  <p style="color:var(--sub);margin:0 0 16px">{exam['date']} 시행 · {len(qs)}문항 · 정답은 공단 최종정답 PDF와 1:1 대조했습니다. 문항마다 핵심 이유와 {review_hero}를 함께 정리했습니다.</p>
+  <p style="color:var(--sub);margin:0 0 16px">{exam['date']} 시행 · {len(qs)}문항 · 정답은 공단 최종정답 PDF와 1:1 대조했습니다. 문항마다 핵심 이유와 {review_hero} 함께 정리했습니다.</p>
   <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
     <a class="btn btn-primary btn-sm" href="../../cbt.html?exam={exam['id']}&amp;subject={subject['id']}&amp;mode=study">이 과목 CBT로 풀기</a>
     <a class="btn btn-ghost btn-sm" href="index.html">회차 전체 보기</a>
@@ -518,7 +519,7 @@ def subject_page(exam, subject, exams):
   <div class="qlist">{items}</div>
   <div class="ad-slot" data-ad="bottom"><div class="ad-inner">광고 영역</div></div>
   <div class="notice" style="margin-top:18px"><div class="ic">ⓘ</div><div>
-    <b>출처</b> — 시험문제지와 최종정답: 한국산업인력공단 Q-Net, 공공누리 제1유형(출처표시). 해설{"과 선지별 쟁점" if has_review else ""}는 이 사이트가 직접 작성했습니다.
+    <b>출처</b> — 시험문제지와 최종정답: 한국산업인력공단 Q-Net, 공공누리 제1유형(출처표시). {solution_phrase} 이 사이트가 직접 작성했습니다.
     공단의 공식 서비스가 아니며, 공단이 보증하지 않습니다.
   </div></div>
   <div class="prose"><h2>{esc(subject['name'])} 학습 포인트</h2>
