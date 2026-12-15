@@ -38,7 +38,7 @@ def load_exams():
 
 
 def check_data(exams):
-    ref_ids = {"j35-1st", "j36-1st"}  # 선지별 검토를 새로 작성한 회차
+    ref_ids = {"j35-1st", "j36-1st", "j35-2nd", "j35-2nd2"}  # 선지별 검토를 새로 작성한 회차
     total = 0
     noted_exams = set()
     for e in exams:
