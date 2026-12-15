@@ -276,6 +276,8 @@ details.faq-item p{margin:10px 0 0;color:var(--ink-2);font-size:14.5px}
    ============================================================ */
 body.cbt{padding-bottom:0}
 .cbt-shell{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start;padding:14px 0 40px}
+/* 응시 화면의 문항 영역은 랜딩용 section 여백(56px)을 쓰지 않는다 — 첫 화면에서 바로 문항 카드가 이어진다 */
+body.cbt #questionArea,body.cbt .cbt-main > section{padding:0}
 .cbt-main{min-width:0}
 /* 응시 화면에서는 사이트 헤더가 스크롤과 함께 올라가고, 얇은 dock 한 줄만 남는다 */
 body.cbt .site-header{position:static}
@@ -283,30 +285,45 @@ body.cbt .site-header{position:static}
   position:static;background:color-mix(in srgb,var(--surface) 72%,transparent);
   border-bottom:1px solid var(--line);
 }
-.exam-bar-top{display:flex;align-items:center;gap:10px;padding:8px 0 2px}
+/* 가로 여백은 .wrap 이 준다(롱핸드드로 포기하지 않는다) */
+.exam-bar-top{display:flex;align-items:center;gap:8px;padding-top:8px;padding-bottom:6px}
 .exam-bar-top .exam-back{flex:0 0 auto;text-decoration:none}
-.exam-bar .exam-meta{min-width:0;flex:1 1 auto}
-.exam-bar .exam-title{font-weight:800;letter-spacing:-.02em;font-size:14.5px;line-height:1.3;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.exam-bar .exam-sub{color:var(--sub);font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.exam-title{font-weight:800;letter-spacing:-.02em;font-size:15px}
+/* 회차·교시 선택기가 곧 시험 이름이다 — 별도 제목을 두지 않아 겹치거나 '…'으로 잘리지 않는다 */
+.exam-bar .exam-select-wrap{position:relative;flex:0 1 auto;min-width:0;max-width:100%}
+.exam-bar .exam-select{
+  appearance:none;-webkit-appearance:none;-moz-appearance:none;
+  display:block;width:auto;max-width:100%;
+  background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-radius:10px;
+  padding:6px 26px 6px 10px;
+  font-family:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.02em;line-height:1.35;
+  text-overflow:ellipsis;
+}
+.exam-select-wrap::after{
+  content:"";position:absolute;right:10px;top:50%;width:6px;height:6px;
+  border-right:1.6px solid var(--sub);border-bottom:1.6px solid var(--sub);
+  transform:translateY(-70%) rotate(45deg);pointer-events:none;
+}
+.exam-bar .exam-sub{
+  margin-left:auto;flex:0 1 auto;min-width:0;
+  color:var(--sub);font-size:12px;line-height:1.4;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;
+}
 .exam-sub{color:var(--sub);font-size:12.5px}
 
-/* 초슬림 고정 바 — 남은 시간 · 현재 문항 · 진행률 · 제출 (총 높이 44px 이하) */
+/* 한 줄 고정 바 — 모드 · 남은 시간 · 현재 문항 · 진행률 (총 높이 40px) */
 .exam-dock{
   position:sticky;top:0;z-index:45;
   background:color-mix(in srgb,var(--surface) 94%,transparent);
   -webkit-backdrop-filter:saturate(150%) blur(12px);backdrop-filter:saturate(150%) blur(12px);
-  border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(16,24,40,.05);
+  border-bottom:1px solid var(--line);box-shadow:0 1px 6px rgba(16,24,40,.04);
 }
-.dock-inner{display:flex;align-items:center;gap:9px;height:41px;max-width:var(--maxw);margin:0 auto;padding:0 14px}
-.dock-title{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink-2);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock-inner{display:flex;align-items:center;gap:8px;height:40px;max-width:var(--maxw);margin:0 auto;padding:0 20px}
 .dock-mode{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--sub);background:var(--surface-2);
   border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .dock-count{flex:0 0 auto;margin-left:auto;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
 .dock-count b{color:var(--brand-ink);font-weight:850}
-.dock-submit{flex:0 0 auto;padding:5px 11px;font-size:12.5px;border-radius:8px}
+.dock-submit{flex:0 0 auto;margin-left:2px;padding:5px 11px;font-size:12.5px;border-radius:8px}
 .dock-progress{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:0;background:color-mix(in srgb,var(--line) 80%,transparent);flex:none;min-width:0}
 .exam-dock .timer{margin-left:0;gap:5px;font-size:14.5px;padding:3px 9px;border-radius:8px}
 .exam-dock .timer svg{width:14px;height:14px}
@@ -535,9 +552,8 @@ html[data-theme="dark"] .choice.sel .num{color:#04201c}
 .explain .review{margin-top:10px}
 .explain .review li{font-size:13.5px}
 
-/* ---- 회차 선택(응시 화면) ---- */
-.exam-select-wrap{display:flex;align-items:center}
-.exam-select{appearance:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700;max-width:190px}
+/* ---- 회차 선택(응시 화면) — 닫힌 상태가 시험 이름(제목) 역할을 한다 ---- */
+.exam-select-wrap{display:flex;align-items:center;min-width:0}
 .scHdn{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ---- 랜딩 ---- */
@@ -658,9 +674,12 @@ html[data-theme="dark"] .ans-tag{color:#04201c}
   .exp-core p{font-size:14.4px}
 }
 
-/* ---- 응시 화면 과목 칩 ---- */
-.subj-bar{display:flex;gap:6px;flex-wrap:wrap;padding:0 20px 10px}
-.exam-bar .subj-bar{padding-bottom:10px}
+/* ---- 응시 화면 과목 칩 — 항상 한 줄, 넘치면 옆으로 스크롤 ---- */
+.subj-bar{display:flex;gap:6px;flex-wrap:nowrap;align-items:center;padding-top:0;padding-bottom:8px;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
+.subj-bar::-webkit-scrollbar{display:none}
+.exam-bar .subj-bar{padding-bottom:8px}
+.subj-bar .subj-chip{flex:0 0 auto}
 .subj-chip{display:inline-flex;gap:7px;align-items:center;font-size:12.5px;font-weight:700;
   color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 11px;white-space:nowrap}
 .subj-chip span{font-size:10.5px;font-weight:700;color:var(--sub)}
@@ -676,21 +695,24 @@ html[data-theme="dark"] .ans-tag{color:#04201c}
 /* ============================================================
    2026-12-15 — 응시 화면 컴팩트화 (폰·태블릿에서 지문과 선지 5개가 먼저 보이게)
    ============================================================ */
-.exam-bar .subj-bar{padding:2px 0 9px;gap:5px}
+.exam-bar .subj-bar{padding-top:2px;padding-bottom:8px;gap:5px}
 @media (max-width:980px){
   .cbt-shell{padding-top:12px}
-  .exam-dock .dock-title{display:none}
-  .dock-inner{padding:0 12px;gap:8px}
+  .dock-inner{padding:0 16px;gap:8px}
   .subj-chip{font-size:12px;padding:5px 9px}
   .subj-chip span{font-size:10px}
 }
 @media (max-width:720px){
   .exam-bar{background:color-mix(in srgb,var(--surface) 60%,transparent)}
-  .exam-bar-top{gap:8px;padding:8px 0 2px}
-  .exam-bar .exam-select{max-width:132px;font-size:12.5px;padding:6px 8px}
-  .exam-bar .exam-title{font-size:13.5px}
-  .exam-bar .exam-sub{font-size:11.5px}
-  .q-card{padding:15px 13px 13px;border-radius:15px}
+  .exam-bar-top{gap:7px;padding-top:8px;padding-bottom:5px}
+  .exam-bar .exam-select{font-size:13px;padding:6px 24px 6px 9px}
+  .exam-bar .exam-sub{display:none}
+  .dock-inner{padding:0 14px}
+  /* 하단 고정 바에 제출 버튼이 있으므로 상단 바의 제출은 감싼다(중복 제거) */
+  .exam-dock .dock-submit{display:none !important}
+  .q-card{padding:15px 14px 14px;border-radius:15px}
+  /* 문항 안의 이전/다음은 하단 고정 바와 겹치므로 감싼다 */
+  .q-foot{display:none}
   .q-head{gap:8px;margin-bottom:9px}
   .q-no{min-width:30px;height:30px;font-size:14px;border-radius:9px}
   .q-unit{font-size:11.5px;padding:3px 8px}
@@ -700,8 +722,6 @@ html[data-theme="dark"] .ans-tag{color:#04201c}
   .choices{gap:7px}
   .choice{padding:10px 11px;font-size:14.6px;line-height:1.5;border-radius:10px;gap:9px}
   .choice .num{width:21px;height:21px;font-size:11px}
-  .q-foot{margin-top:14px;gap:6px}
-  .q-foot .hint{font-size:12px}
   .exam-dock .timer{font-size:14px}
   .dock-count{font-size:12.5px}
   .ad-band{margin:12px 0 0}
@@ -715,7 +735,3 @@ html[data-theme="dark"] .ans-tag{color:#04201c}
 
 /* 문항 묶음 광고 밴드가 켜졌을 때(.is-on) 슬롯을 보이게 한다 — 광고 단위가 없으면 빈 자리가 생기지 않도록
    .is-on 이어도 실제 채움이 있을 때만 보이는 구조는 그대로 둔다. */
-/* 폰에서는 문항 아래 이전/다음 버튼이 하단 고정 바와 겹치지 않도록 중복 버튼을 숨긴다 */
-@media (max-width:720px){
-  .q-foot #prevBtn,.q-foot #nextBtn{display:none}
-}

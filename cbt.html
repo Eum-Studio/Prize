@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="./assets/css/site.css?v=20261215b">
+<link rel="stylesheet" href="./assets/css/site.css?v=20261215c">
 <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
 <link rel="apple-touch-icon" href="./assets/img/apple-touch-icon.png">
 <!-- Google tag (gtag.js) -->
@@ -40,20 +40,16 @@
   <div class="wrap exam-bar-top">
     <a class="icon-btn exam-back" href="./broker/index.html" aria-label="공인중개사 기출 목록으로">←</a>
     <label class="exam-select-wrap"><span class="scHdn">회차·교시 선택</span>
-      <select id="examSelect" class="exam-select"><optgroup label="2026년 제37회"><option value="j37-1st">1차 1교시 · 80문항</option></optgroup><optgroup label="2025년 제36회"><option value="j36-1st">1차 1교시 · 80문항</option></optgroup><optgroup label="2024년 제35회"><option value="j35-1st">1차 1교시 · 80문항</option></optgroup><optgroup label="2023년 제34회"><option value="j34-1st">1차 1교시 · 80문항</option><option value="j34-2nd">2차 1교시 · 80문항</option><option value="j34-2nd2">2차 2교시 · 40문항</option></optgroup></select></label>
-    <div class="exam-meta">
-      <div class="exam-title" id="examTitle">2026년 제37회 공인중개사 1차 1교시</div>
-      <div class="exam-sub" id="examSub">전체 과목 · 80문항</div>
-    </div>
+      <select id="examSelect" class="exam-select" aria-label="회차·교시 선택"><option value="j37-1st">2026년 제37회 공인중개사 1차 1교시</option><option value="j36-1st">2025년 제36회 공인중개사 1차 1교시</option><option value="j35-1st">2024년 제35회 공인중개사 1차 1교시</option><option value="j34-1st">2023년 제34회 공인중개사 1차 1교시</option><option value="j34-2nd">2023년 제34회 공인중개사 2차 1교시</option><option value="j34-2nd2">2023년 제34회 공인중개사 2차 2교시</option></select></label>
+    <div class="exam-sub" id="examSub">전체 과목 · 80문항</div>
   </div>
   <div class="wrap subj-bar" id="subjectChips" aria-label="과목 선택"></div>
 </div>
 
 <div class="exam-dock" id="examDock">
   <div class="dock-inner">
-    <span class="dock-title" id="dockTitle">2026년 제37회 공인중개사 1차 1교시</span>
-    <div class="timer" id="timer" style="display:none">--:--</div>
     <span class="dock-mode" id="dockMode">문제 풀이</span>
+    <div class="timer" id="timer" style="display:none">--:--</div>
     <span class="dock-count" id="dockCount"><b>1</b> / 80</span>
     <button class="btn btn-primary btn-sm dock-submit" id="submitBtn" style="display:none">답안 제출</button>
   </div>

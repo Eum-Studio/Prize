@@ -192,12 +192,13 @@
 
   /* ---------- header ---------- */
   var modeLabel = { exam: "시험 모드", study: "학습 모드", wrong: "오답노트", bookmarks: "북마크" }[mode] || "문제 풀이";
-  document.getElementById("examTitle").textContent = exam.title;
-  document.getElementById("examSub").textContent =
-    (subjectParam === "all" ? "전체 과목" : (scope[0].__subjectName)) + " · " + scope.length + "문항 · " + modeLabel;
-  /* 초슬림 고정 바(dock): 제목 · 모드 · 현재 문항 · 진행률만 담는다 */
-  var dockTitle = document.getElementById("dockTitle");
-  if (dockTitle) dockTitle.textContent = exam.title;
+  /* 상단은 두 줄: 회차·교시 선택기(닫힌 값이 시험 이름) + 문항 요약. 모드는 고정 바의 칠으로 표시한다. */
+  var examSub = document.getElementById("examSub");
+  if (examSub) {
+    examSub.textContent =
+      (subjectParam === "all" ? "전체 과목" : (scope[0].__subjectName)) + " · " + scope.length + "문항";
+  }
+  /* 고정 바(dock)는 모드 칩 · 남은 시간 · 현재 문항 · 진행률만 담는다 */
   var dockMode = document.getElementById("dockMode");
   if (dockMode) {
     dockMode.textContent = modeLabel;
@@ -213,7 +214,7 @@
     var q = current();
     var chosen = state.answers[qid(q)];
     var graded = state.graded || state.reviewMode;
-    var html = "";
+    var html = '<div class="q-card">';
     html += '<div class="q-head">';
     html += '<div class="q-no">' + q.no + "</div>";
     html += '<span class="q-unit">' + esc(q.unit || q.__subjectName) + "</span>";
@@ -250,9 +251,8 @@
     html += '<div class="q-foot">';
     html += '<button class="btn btn-ghost btn-sm" id="prevBtn">← 이전</button>';
     html += '<button class="btn btn-ghost btn-sm" id="nextBtn">다음 →</button>';
-    html += '<span class="spacer"></span>';
-    html += '<span class="hint">' + (state.idx + 1) + " / " + scope.length + "</span>";
-    html += "</div>";
+    html += '</div>';
+    html += '</div>';  /* /q-card */
     area.innerHTML = html;
 
     area.querySelectorAll(".choice").forEach(function (b) {
@@ -295,7 +295,7 @@
     }
     state.idx = i;
     render();
-    var top = area.getBoundingClientRect().top + window.scrollY - 56;
+    var top = area.getBoundingClientRect().top + window.scrollY - 48;
     window.scrollTo({ top: top, behavior: "smooth" });
   }
 

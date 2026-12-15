@@ -96,7 +96,7 @@ GTAG_HEAD = ("<!-- Google tag (gtag.js) -->\n"
 KEYWORDS = "기출이음, 자격증 기출문제, 기출문제 CBT, 국가자격 기출, 민간자격 기출, 무료 모의고사, 공인중개사 기출"
 
 # 검색엔진 소유확인 토큰 (발급 후 여기에 넣고 build.py 재실행)
-ASSET_VER = "20261215b"
+ASSET_VER = "20261215c"
 VERIFY = {
     "google": "-vf8beqqq_z0qIx0wGO8GoXndQF-ZUNi3xJti7qgkY8",
     "naver": "cbdb818aa2982820022f46deac7fc4cd27b72416",
@@ -951,40 +951,30 @@ def broker_page(exams, cert=None):
 
 
 def cbt_page(exams):
-    # 회차별로 교시를 묶어 optgroup 으로 보여 준다.
-    groups = group_rounds(exams)
+    # 회차·교시 선택기의 닫힌 표시가 곧 시험 이름이 된다(상단 제목을 따로 두지 않아 겹침·잘림이 없다).
+    #  · 가장 긴 항목이 '2026년 제37회 공인중개사 1차 1교시'라 폰 390px에서도 잘리지 않는다.
     opts = ""
-    for r, stages in groups.items():
-        head = next(iter(stages.values()))
-        opts += f'<optgroup label="{esc(head["year"])}년 제{r}회">'
-        for k in STAGE_ORDER:
-            if k in stages:
-                e = stages[k]
-                opts += f'<option value="{e["id"]}">{esc(stage_label(e))} · {e["questionCount"]}문항</option>'
-        opts += "</optgroup>"
+    for e in exams:
+        opts += f'<option value="{e["id"]}">{esc(e["title"])}</option>'
     title = brand_title("문제 풀이 — 자격증 기출문제 CBT")
     desc = f"{SITE} 문제 풀이 화면입니다. 공인중개사 1차 1교시·2차 1교시·2차 2교시 기출문제를 실전 CBT 화면으로 풀어보세요. 타이머·OMR·자동 채점·문항별 해설과 오답노트를 제공합니다."
-    # 응시 화면 구조 (2026-12-15)
-    #  · 회차·교시 선택과 제목·과목 칩은 흐름에 두어 스크롤하면 위로 넘어간다.
-    #  · 화면에 남는 고정 바는 44px 한 줄(exam-dock): 남은 시간 · 현재 문항 · 진행률 · 제출.
+    # 응시 화면 구조 (2026-12-15 개편)
+    #  · 상단은 두 줄로 줄인다: ① 뒤로가기 + 회차·교시 선택기(=시험 이름) + 문항 요약 ② 과목 칩(한 줄, 넘치면 옆으로 스크롤)
+    #  · 화면에 붙는 바는 한 줄(40px)만: 모드 · 남은 시간 · 현재 문항 · 진행바. 제출 버튼은 폭에 따라 한 곳에만 둔다.
     body = f"""<div class="exam-bar" id="examBar">
   <div class="wrap exam-bar-top">
     <a class="icon-btn exam-back" href="./broker/index.html" aria-label="공인중개사 기출 목록으로">←</a>
     <label class="exam-select-wrap"><span class="scHdn">회차·교시 선택</span>
-      <select id="examSelect" class="exam-select">{opts}</select></label>
-    <div class="exam-meta">
-      <div class="exam-title" id="examTitle">{esc(exams[0]['title'])}</div>
-      <div class="exam-sub" id="examSub">전체 과목 · {exams[0]['questionCount']}문항</div>
-    </div>
+      <select id="examSelect" class="exam-select" aria-label="회차·교시 선택">{opts}</select></label>
+    <div class="exam-sub" id="examSub">전체 과목 · {exams[0]['questionCount']}문항</div>
   </div>
   <div class="wrap subj-bar" id="subjectChips" aria-label="과목 선택"></div>
 </div>
 
 <div class="exam-dock" id="examDock">
   <div class="dock-inner">
-    <span class="dock-title" id="dockTitle">{esc(exams[0]['title'])}</span>
-    <div class="timer" id="timer" style="display:none">--:--</div>
     <span class="dock-mode" id="dockMode">문제 풀이</span>
+    <div class="timer" id="timer" style="display:none">--:--</div>
     <span class="dock-count" id="dockCount"><b>1</b> / {exams[0]['questionCount']}</span>
     <button class="btn btn-primary btn-sm dock-submit" id="submitBtn" style="display:none">답안 제출</button>
   </div>
