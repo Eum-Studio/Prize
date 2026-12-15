@@ -1,16 +1,18 @@
-# 기출이음 — 공인중개사 기출 CBT 사이트
+# 기출이음 — 자격증 기출 CBT 사이트
 
-공인중개사 기출문제 **제34회(2023) 1차 80+2차 40, 제35회(2024)·제36회(2025)·제37회(2026) 각 80, 모두 360문항**을 실제 CBT 화면으로 풀고, 문항별 해설·선지별 검토·오답노트·단원별 정답률을 제공하는 **정적 웹사이트**입니다. 서버·DB 없이 GitHub Pages에 그대로 올릴 수 있습니다.
+자격증을 먼저 고르고, 그 자격증의 회차·교시를 골라 기출문제를 실제 CBT 화면으로 푸는 **정적 웹사이트**입니다. 현재 공인중개사 **440문항**(제34회 1차 1교시 80 + 2차 1교시 80 + 2차 2교시 40 = 200문항, 제35·36·37회 1차 1교시 각 80문항)을 수록했고, 문항마다 **핵심 이유 · 근거 법령/판례 · 선지별 쟁점** 형식의 해설과 오답노트·단원별 정답률을 제공합니다. 서버·DB 없이 GitHub Pages에 그대로 올릴 수 있습니다.
 
 - 배포 주소: https://eum-studio.github.io/Prize/
-- 검증: `python3 verify.py` → 문항 360개, 정답 일치 360/360, 내부 링크 깨짐 0
+- 구조: `/Prize/`(자격증 선택 허브) → `/Prize/broker/`(공인중개사 회차·교시 선택) → `/Prize/past/<회차>/`(정답표·과목별 해설) · `/Prize/cbt.html`(응시 화면)
+- 검증: `python3 verify.py` → 문항 440개, 정답 일치 440/440, 내부 링크 깨짐 0
 - 정답 근거: Q-Net 최종정답 PDF 전사본 `verify/official_answers.json`
 
 ## 폴더 구조
 
 ```
 cert-cbt/
-├─ index.html                 랜딩(회차·과목 카드, 소개, FAQ)
+├─ index.html                 상위 허브(자격증 선택 카드)
+├─ broker/index.html          공인중개사 — 교시 탭 + 회차 카드
 ├─ cbt.html                   CBT 응시 화면(타이머·OMR·채점)
 ├─ about.html privacy.html
 ├─ terms.html contact.html 404.html
@@ -22,7 +24,8 @@ cert-cbt/
 ├─ assets/js/app.js           CBT 엔진(localStorage 저장)
 ├─ assets/js/data.js          문제 데이터(빌드 산출물, 직접 수정 금지)
 ├─ data/j34-1st.json          문제 원본(제34회 1차 1교시 80)
-├─ data/j34-2nd.json          문제 원본(제34회 2차 1교시 중개사법 40)
+├─ data/j34-2nd.json          문제 원본(제34회 2차 1교시 중개사법 40 + 부동산공법 40)
+├─ data/j34-2nd2.json         문제 원본(제34회 2차 2교시 공시·세법 40)
 ├─ data/j35-1st.json          문제 원본(제35회)
 ├─ data/j36-1st.json          문제 원본(제36회)
 ├─ data/j37-1st.json          문제 원본(제37회)
@@ -78,8 +81,10 @@ python3 -m http.server 8000
 }
 ```
 
-- `material`은 생략 가능. `answer`는 1부터 시작하는 보기 번호입니다.
+- `material`은 생략 가능. `answer`는 1부터 시작하는 보기 번호이고, 복수정답은 `answers: [2,5]`로 적습니다.
 - `unit`은 단원별 정답률 집계에 쓰입니다.
+- `cert`(자격증 id), `stageKey`(`1-1`·`2-1`·`2-2`)를 넣으면 허브·교시 탭에 자동으로 분류됩니다.
+- 해설 필드: `core`(핵심 이유 1~2줄, 없으면 explain 첫 문장 사용), `basis`(`[{"kind":"law","label":"민법 제103조"}]` 또는 `"case"`), `notes`(선지별 쟁점), `explain`(자세히 보기, 접힘), `refs`(basis가 없을 때 근거 칩으로 사용).
 - 문항 수가 달라도 화면이 자동으로 맞춥니다.
 
 ## 배포 (GitHub Pages)
