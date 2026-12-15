@@ -96,7 +96,7 @@ GTAG_HEAD = ("<!-- Google tag (gtag.js) -->\n"
 KEYWORDS = "기출이음, 자격증 기출문제, 기출문제 CBT, 국가자격 기출, 민간자격 기출, 무료 모의고사, 공인중개사 기출"
 
 # 검색엔진 소유확인 토큰 (발급 후 여기에 넣고 build.py 재실행)
-ASSET_VER = "20261215d"
+ASSET_VER = "20261215e"
 VERIFY = {
     "google": "-vf8beqqq_z0qIx0wGO8GoXndQF-ZUNi3xJti7qgkY8",
     "naver": "cbdb818aa2982820022f46deac7fc4cd27b72416",
@@ -360,7 +360,7 @@ def header(rel="", active="", exam=None):
       <a href="{rel}cbt.html?exam={exam['id']}&amp;mode=wrong">오답노트</a>
       <a href="{rel}about.html"{cls('about')}>소개</a>
     </nav>
-    <div class="header-tools"><a class="hub-link" href="{HUB_URL}" target="_blank" rel="noopener">{HUB_NAME} ↗</a><button class="icon-btn" id="themeBtn" aria-label="테마 전환"></button></div>
+    <div class="header-tools"><button class="icon-btn" id="themeBtn" aria-label="테마 전환"></button></div>
   </div>
 </header>"""
 

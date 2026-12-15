@@ -598,11 +598,6 @@ html[data-theme="dark"] .choice.sel .num{color:#04201c}
 .cert-card.soon .btn[disabled]{opacity:.55}
 .cert-card.empty{justify-content:center;text-align:center;border-style:dashed;box-shadow:none}
 
-/* ---- 헤더의 상위 허브 링크 ---- */
-.hub-link{font-size:12px;font-weight:700;color:var(--sub);padding:6px 11px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
-.hub-link:hover{color:var(--brand-ink);border-color:var(--brand)}
-@media (max-width:860px){.hub-link{display:none}}
-
 /* ---- 교시 탭 (CSS만으로 동작 — JS 없이도 전환) ---- */
 .stagetabs{position:relative}
 .stagetabs > input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
