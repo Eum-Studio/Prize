@@ -311,20 +311,22 @@ body.cbt .site-header{position:static}
 }
 .exam-sub{color:var(--sub);font-size:12.5px}
 
-/* 한 줄 고정 바 — 모드 · 남은 시간 · 현재 문항 · 진행률 (총 높이 40px) */
+/* 한 줄 고정 바 — 모드 · 남은 시간 · 현재 문항 · 진행률 (총 높이 46px)
+   진행바 3px가 타이머 박스·카운트·테두리에 닿지 않도록 아래 여백을 넉넉히 둔다. */
 .exam-dock{
   position:sticky;top:0;z-index:45;
   background:color-mix(in srgb,var(--surface) 94%,transparent);
   -webkit-backdrop-filter:saturate(150%) blur(12px);backdrop-filter:saturate(150%) blur(12px);
   border-bottom:1px solid var(--line);box-shadow:0 1px 6px rgba(16,24,40,.04);
 }
-.dock-inner{display:flex;align-items:center;gap:8px;height:40px;max-width:var(--maxw);margin:0 auto;padding:0 20px}
+.dock-inner{display:flex;align-items:center;gap:8px;min-height:46px;height:auto;max-width:var(--maxw);margin:0 auto;padding:4px 20px 8px}
 .dock-mode{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--sub);background:var(--surface-2);
   border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .dock-count{flex:0 0 auto;margin-left:auto;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
 .dock-count b{color:var(--brand-ink);font-weight:850}
 .dock-submit{flex:0 0 auto;margin-left:2px;padding:5px 11px;font-size:12.5px;border-radius:8px}
-.dock-progress{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:0;background:color-mix(in srgb,var(--line) 80%,transparent);flex:none;min-width:0}
+/* .progress(6px)보다 우선하도록 특이도를 올린다 — 응시 바의 진행선은 3px 얇은 선 */
+.exam-dock .dock-progress{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:0;background:color-mix(in srgb,var(--line) 80%,transparent);flex:none;min-width:0}
 .exam-dock .timer{margin-left:0;gap:5px;font-size:14.5px;padding:3px 9px;border-radius:8px}
 .exam-dock .timer svg{width:14px;height:14px}
 .timer{
@@ -698,16 +700,22 @@ html[data-theme="dark"] .ans-tag{color:#04201c}
 .exam-bar .subj-bar{padding-top:2px;padding-bottom:8px;gap:5px}
 @media (max-width:980px){
   .cbt-shell{padding-top:12px}
-  .dock-inner{padding:0 16px;gap:8px}
+  .dock-inner{padding:4px 16px 8px;gap:8px}
   .subj-chip{font-size:12px;padding:5px 9px}
   .subj-chip span{font-size:10px}
+}
+/* 폰 360~375px — 마지막 '민법 및 민사특별법 40' 칩이 화면 오른쪽 끝에 붙거나 잘리지 않도록 조금 줄인다 */
+@media (max-width:380px){
+  .exam-bar .subj-bar{gap:4px;padding-bottom:9px}
+  .subj-chip{font-size:11.5px;padding:5px 8px;gap:6px}
+  .subj-chip span{font-size:9.5px}
 }
 @media (max-width:720px){
   .exam-bar{background:color-mix(in srgb,var(--surface) 60%,transparent)}
   .exam-bar-top{gap:7px;padding-top:8px;padding-bottom:5px}
   .exam-bar .exam-select{font-size:13px;padding:6px 24px 6px 9px}
   .exam-bar .exam-sub{display:none}
-  .dock-inner{padding:0 14px}
+  .dock-inner{padding:4px 14px 8px}
   /* 하단 고정 바에 제출 버튼이 있으므로 상단 바의 제출은 감싼다(중복 제거) */
   .exam-dock .dock-submit{display:none !important}
   .q-card{padding:15px 14px 14px;border-radius:15px}
