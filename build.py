@@ -92,8 +92,8 @@ GTAG_HEAD = ("<!-- Google tag (gtag.js) -->\n"
              f"  gtag('config', '{GA_MEASUREMENT_ID}');\n"
              "</script>\n")
 
-# 검색엔진·포털 노출용 기본 키워드 (브랜드명 포함)
-KEYWORDS = "기출이음, 공인중개사 기출문제, 공인중개사 시험, 기출문제 무료 풀이, 부동산학개론, 민법"
+# 검색엔진·포털 노출용 기본 키워드 (사이트 정체성 우선, 특정 자격증명은 뒤에 둔다)
+KEYWORDS = "기출이음, 자격증 기출문제, 기출문제 CBT, 국가자격 기출, 민간자격 기출, 무료 모의고사, 공인중개사 기출"
 
 # 검색엔진 소유확인 토큰 (발급 후 여기에 넣고 build.py 재실행)
 ASSET_VER = "20261215b"
@@ -683,9 +683,11 @@ def hub_page(exams):
         stage_rows += (f"<tr><td><b>{esc(s['label'])}</b></td><td>{esc(s['subjects'])}</td>"
                        f"<td style=\"text-align:center\">{s['count']}문항</td>"
                        f"<td style=\"text-align:center\">{s['minutes']}분</td></tr>")
-    title = brand_title("자격증 기출문제 CBT — 공인중개사 1차·2차 전 교시 무료 풀이")
-    desc = (f"{SITE}은 자격증을 먼저 고르고 기출문제를 실제 CBT 화면으로 푸는 무료 학습 사이트입니다. "
-            f"현재 공인중개사 {broker['rounds']}개 회차 {total_q}문항을 1차 1교시부터 2차 2교시까지 수록했고, 문항마다 핵심 이유·근거 법령·판례·오답 쟁점을 붙였습니다.")
+    title = brand_title("국가·민간 자격증 기출문제 CBT — 한곳에서 전 교시 무료 풀이")
+    desc = (f"{SITE}은 자격증별 기출문제를 한곳에서 실제 CBT 화면으로 푸는 무료 학습 허브입니다. "
+            f"국가·민간 자격증을 같은 화면·같은 해설 형식으로 담고, 지금은 {len(CERTS)}종 가운데 "
+            f"{sum(1 for c in CERTS if c['status'] == 'open')}종(공인중개사 {broker['rounds']}개 회차 {total_q}문항)을 수록했습니다. "
+            "타이머·OMR·자동 채점·문항별 해설·오답노트를 모든 자격증에 똑같이 제공합니다.")
     jsonld = [
         {
             "@context": "https://schema.org",
@@ -723,29 +725,30 @@ def hub_page(exams):
     body = f"""<main id="main">
 <section class="hero"><div class="wrap hero-grid">
   <div>
-    <span class="chip brand">{SITE} · 자격증 기출 CBT</span>
-    <h1 class="hero-h1"><span class="hl"><span class="nw">자격증을 고르고,</span> <span class="nw">기출문제를</span></span><span class="hl"><span class="nw">실제 CBT 화면으로</span></span></h1>
-    <p class="lead">풀 자격증을 먼저 고르세요. 공인중개사는 1차 1교시부터 2차 2교시까지 회차별 기출을 타이머·OMR·자동 채점으로 풀고, 문항마다 핵심 이유와 근거 법령·판례, 오답 쟁점을 함께 봅니다.</p>
+    <span class="chip brand">{SITE} · 자격증 기출 CBT 허브</span>
+    <h1 class="hero-h1"><span class="hl"><span class="nw">자격증마다 다른 시험을,</span></span><span class="hl"><span class="nw">하나의 CBT 화면으로</span></span></h1>
+    <p class="lead">국가·민간 자격증 기출문제를 한곳에서 풉니다. 응시할 자격증을 고르고 회차·교시를 선택하면, 타이머·OMR·자동 채점·문항별 해설이 같은 방식으로 이어집니다. 수록이 끝난 자격증부터 바로 풀 수 있고, 새 자격증은 같은 화면 구조로 차례로 열립니다.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="broker/index.html">공인중개사 기출 풀기</a>
-      <a class="btn btn-ghost" href="broker/index.html#stage-2-1">2차 1교시부터 보기</a>
+      <a class="btn btn-primary" href="#certs">자격증 선택하기</a>
+      <a class="btn btn-ghost" href="cbt.html?exam={latest['id'] if latest else 'j37-1st'}&amp;mode=exam">지금 수록된 기출 풀기</a>
     </div>
     <div class="stats">
+      <div><b>{len(CERTS)}</b><span>자격증 (수록 {sum(1 for c in CERTS if c['status'] == 'open')})</span></div>
       <div><b>{total_q}</b><span>수록 문항</span></div>
-      <div><b>{broker['stages']}</b><span>교시</span></div>
       <div><b>{broker['rounds']}</b><span>회차</span></div>
       <div><b>0원</b><span>이용료</span></div>
     </div>
   </div>
   <div class="hero-card">
-    <div class="row"><span class="chip brand">공인중개사</span><span class="chip">{esc(stage_label(latest)) if latest else ''}</span></div>
-    <h3>{esc(latest['label']) if latest else ''} {esc(stage_label(latest)) if latest else ''}</h3>
-    <p>{latest['date'] if latest else ''} 시행 · {latest['questionCount'] if latest else 0}문항 · {latest['durationMin'] if latest else 0}분</p>
+    <div class="row"><span class="chip brand">통합 CBT</span><span class="chip">회원가입 없이</span></div>
+    <h3>한 화면에서 자격증을 골라 풀기</h3>
+    <p>{len(CERTS)}종 가운데 {sum(1 for c in CERTS if c['status'] == 'open')}종 수록 · {broker['rounds']}개 회차 {total_q}문항</p>
     <ul class="check">
-      {"".join(f'<li>{esc(s["name"])} {s["count"]}문항</li>' for s in (latest["subjects"] if latest else []))}
-      <li>정답 전수 대조 완료</li>
+      <li>교시·과목별 타이머와 OMR 답안지</li>
+      <li>문항마다 핵심 이유·근거 법령·판례</li>
+      <li>오답노트·단원별 정답률 저장</li>
     </ul>
-    <a class="btn btn-primary btn-sm" href="cbt.html?exam={latest['id'] if latest else 'j37-1st'}&amp;mode=exam">바로 풀기</a>
+    <a class="btn btn-primary btn-sm" href="cbt.html?exam={latest['id'] if latest else 'j37-1st'}&amp;mode=exam">최근 회차 바로 풀기</a>
   </div>
 </div></section>
 
@@ -961,25 +964,48 @@ def cbt_page(exams):
         opts += "</optgroup>"
     title = brand_title("문제 풀이 — 자격증 기출문제 CBT")
     desc = f"{SITE} 문제 풀이 화면입니다. 공인중개사 1차 1교시·2차 1교시·2차 2교시 기출문제를 실전 CBT 화면으로 풀어보세요. 타이머·OMR·자동 채점·문항별 해설과 오답노트를 제공합니다."
-    body = f"""<div class="exam-bar">
-  <div class="wrap">
-    <a class="icon-btn" href="./broker/index.html" aria-label="공인중개사 기출 목록으로" style="text-decoration:none">←</a>
+    # 응시 화면 구조 (2026-12-15)
+    #  · 회차·교시 선택과 제목·과목 칩은 흐름에 두어 스크롤하면 위로 넘어간다.
+    #  · 화면에 남는 고정 바는 44px 한 줄(exam-dock): 남은 시간 · 현재 문항 · 진행률 · 제출.
+    body = f"""<div class="exam-bar" id="examBar">
+  <div class="wrap exam-bar-top">
+    <a class="icon-btn exam-back" href="./broker/index.html" aria-label="공인중개사 기출 목록으로">←</a>
     <label class="exam-select-wrap"><span class="scHdn">회차·교시 선택</span>
       <select id="examSelect" class="exam-select">{opts}</select></label>
-    <div>
+    <div class="exam-meta">
       <div class="exam-title" id="examTitle">{esc(exams[0]['title'])}</div>
       <div class="exam-sub" id="examSub">전체 과목 · {exams[0]['questionCount']}문항</div>
     </div>
-    <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
-    <div class="timer" id="timer" style="display:none">--:--</div>
-    <button class="btn btn-primary btn-sm" id="submitBtn" style="display:none">답안 제출</button>
   </div>
   <div class="wrap subj-bar" id="subjectChips" aria-label="과목 선택"></div>
 </div>
 
+<div class="exam-dock" id="examDock">
+  <div class="dock-inner">
+    <span class="dock-title" id="dockTitle">{esc(exams[0]['title'])}</span>
+    <div class="timer" id="timer" style="display:none">--:--</div>
+    <span class="dock-mode" id="dockMode">문제 풀이</span>
+    <span class="dock-count" id="dockCount"><b>1</b> / {exams[0]['questionCount']}</span>
+    <button class="btn btn-primary btn-sm dock-submit" id="submitBtn" style="display:none">답안 제출</button>
+  </div>
+  <div class="progress dock-progress" aria-hidden="true"><i id="progressBar"></i></div>
+</div>
+
 <main class="wrap">
   <div class="cbt-shell">
-    <section id="questionArea" aria-live="polite"></section>
+    <div class="cbt-main">
+      <section id="questionArea" aria-live="polite"></section>
+      <!-- 문항 묶음 사이 비침해 광고: 문제 카드 아래(본문 흐름)에만 둔다.
+           광고 단위가 없으면 CSS 기본값(display:none)으로 아무 자리도 차지하지 않는다. -->
+      <div class="ad-band" id="qAdBand" hidden>
+        <div class="ad-slot" data-ad="cbt-feed"><div class="ad-inner">광고</div></div>
+        <div class="partner-slot" data-partner data-title="쿠팡 추천 상품"></div>
+      </div>
+      <div class="ad-band" id="resultAd" hidden>
+        <div class="ad-slot" data-ad="cbt-result"><div class="ad-inner">광고</div></div>
+        <div class="partner-slot" data-partner data-title="쿠팡 추천 상품"></div>
+      </div>
+    </div>
     <aside class="omr" id="omr">
       <div class="omr-card">
         <h3>답안지 (OMR)</h3>
@@ -992,6 +1018,7 @@ def cbt_page(exams):
         </div>
         <div class="omr-sub" id="omrStats"></div>
       </div>
+      <div class="ad-slot rail-ad" data-ad="cbt-rail"><div class="ad-inner">광고</div></div>
     </aside>
   </div>
 </main>
@@ -1031,10 +1058,12 @@ def cbt_page(exams):
 
 <script src="./assets/js/data.js"></script>
 <script src="./assets/js/app.js"></script>
+<script src="./assets/js/ads.js"></script>
 </body>
 </html>
 """
-    # cbt.html 은 응시 화면이므로 광고를 넣지 않고, 검색 색인도 막는다.
+    # cbt.html 은 응시 화면이다. 검색 색인은 막지만, 문제 카드 아래(본문 흐름)와 결과 화면에는
+    # 광고 슬롯을 둔다(2026-12-15 사용자 지시: 제 기능 우선, 광고는 잘 드러나게).
     write("cbt.html", f"""<!DOCTYPE html>
 <html lang="ko" data-theme="light">
 <head>

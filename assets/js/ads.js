@@ -13,7 +13,7 @@
  *  coupang.limit    한 블록에 보여 줄 개수(기본 3)
  *
  * 쿠팡 파트너스 링크를 넣으면 공정위 대가성 안내문이 링크 블록 안에 자동으로 붙는다.
- * 이 파일은 응시 화면(cbt.html)에서는 로드되지 않는다(무광고 원칙).
+ * 응시 화면(cbt.html)에도 슬롯이 있다 — 문제 카드 아래·결과 화면·데스크톱 우측 레일뿐이다.
  * 광고를 켜면 .ad-slot / .partner-slot 이 화면에 나타나고, 미리 잡아 둔 높이 안에 광고가 들어가
  * 레이아웃 이동(CLS)이 생기지 않는다. 슬롯은 본문과 구분된 컨테이너 안에만 있고 버튼과 붙어 있지 않다.
  */
@@ -43,7 +43,7 @@
     }
   };
 
-  if (/\/cbt\.html$/.test(location.pathname)) return;
+  if (/\/cbt\.html$/.test(location.pathname) && !document.querySelector(".ad-slot[data-ad],.partner-slot[data-partner]")) return;
 
   var adsenseOn = !!(CONFIG.adsense.client &&
     (CONFIG.adsense.slot || Object.keys(CONFIG.adsense.slots || {}).length));
@@ -108,18 +108,26 @@
     }
   }
 
+  function mountOneSlot(slotEl) {
+    if (slotEl.getAttribute("data-mounted") === "1") return;
+    // 응시 화면의 문항 묶음 밴드는 숨은 동안 채우지 않는다(보일 때 CBT_ADS_REFRESH 가 다시 부른다)
+    if (slotEl.closest(".ad-band[hidden]")) return;
+    var key = slotEl.getAttribute("data-ad") || "default";
+    var adsenseUnit = adsenseOn ? (CONFIG.adsense.slots[key] || CONFIG.adsense.slot) : "";
+    if (adsenseUnit) {
+      slotEl.setAttribute("data-mounted", "1");
+      mountAdsense(slotEl, adsenseUnit);
+      return;
+    }
+    var adfitUnit = adfitUnits[key];
+    if (adfitUnit) {
+      slotEl.setAttribute("data-mounted", "1");
+      mountAdfit(slotEl, adfitUnit);
+    }
+  }
+
   function mountSlots() {
-    var nodes = document.querySelectorAll(".ad-slot[data-ad]");
-    Array.prototype.forEach.call(nodes, function (slotEl) {
-      var key = slotEl.getAttribute("data-ad") || "default";
-      var adsenseUnit = adsenseOn ? (CONFIG.adsense.slots[key] || CONFIG.adsense.slot) : "";
-      if (adsenseUnit) {
-        mountAdsense(slotEl, adsenseUnit);
-        return;
-      }
-      var adfitUnit = adfitUnits[key];
-      if (adfitUnit) mountAdfit(slotEl, adfitUnit);
-    });
+    Array.prototype.forEach.call(document.querySelectorAll(".ad-slot[data-ad]"), mountOneSlot);
   }
 
   function el(tag, cls, text) {
@@ -163,6 +171,9 @@
     var nodes = document.querySelectorAll(".partner-slot[data-partner]");
     var items = coupangItems.slice(0, CONFIG.coupang.limit || 3);
     Array.prototype.forEach.call(nodes, function (slotEl) {
+      if (slotEl.getAttribute("data-mounted") === "1") return;
+      if (slotEl.closest(".ad-band[hidden]")) return;
+      slotEl.setAttribute("data-mounted", "1");
       var inner = slotEl.querySelector(".ad-inner");
       if (inner) inner.remove();
 
@@ -209,6 +220,9 @@
     mountSlots();
     mountCoupang();
   }
+
+  // 앱이 슬롯을 늦게 보여 줄 수 있으므로(응시 화면의 문항 묶음 광고) 다시 훑는 함수를 노출한다.
+  window.CBT_ADS_REFRESH = mount;
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
   else mount();

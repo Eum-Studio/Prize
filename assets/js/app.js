@@ -195,6 +195,14 @@
   document.getElementById("examTitle").textContent = exam.title;
   document.getElementById("examSub").textContent =
     (subjectParam === "all" ? "전체 과목" : (scope[0].__subjectName)) + " · " + scope.length + "문항 · " + modeLabel;
+  /* 초슬림 고정 바(dock): 제목 · 모드 · 현재 문항 · 진행률만 담는다 */
+  var dockTitle = document.getElementById("dockTitle");
+  if (dockTitle) dockTitle.textContent = exam.title;
+  var dockMode = document.getElementById("dockMode");
+  if (dockMode) {
+    dockMode.textContent = modeLabel;
+    dockMode.style.display = (mode === "exam") ? "none" : "";
+  }
 
   /* ---------- render ---------- */
   var area = document.getElementById("questionArea");
@@ -260,6 +268,7 @@
     };
     renderOmr();
     updateProgress();
+    updateDock();
   }
 
   function choose(i) {
@@ -286,7 +295,7 @@
     }
     state.idx = i;
     render();
-    var top = area.getBoundingClientRect().top + window.scrollY - 120;
+    var top = area.getBoundingClientRect().top + window.scrollY - 56;
     window.scrollTo({ top: top, behavior: "smooth" });
   }
 
@@ -331,6 +340,23 @@
   function updateProgress() {
     var bar = document.getElementById("progressBar");
     if (bar) bar.style.width = (Object.keys(state.answers).length / scope.length * 100) + "%";
+  }
+
+  /* ---------- dock · 광고 밴드 ---------- */
+  function updateDock() {
+    var c = document.getElementById("dockCount");
+    if (c && current()) c.innerHTML = "<b>" + current().no + "</b> / " + scope.length;
+    // 문항 묶음 사이 비침해 광고 — 5문항마다 한 번, 문제 카드 아래에서만 보인다.
+    var band = document.getElementById("qAdBand");
+    if (band) {
+      var show = !state.graded && scope.length > 4 && (state.idx + 1) % 5 === 0;
+      var wasHidden = band.hidden;
+      band.hidden = !show;
+      band.classList.toggle("is-on", show);
+      if (show && wasHidden && window.CBT_ADS_REFRESH) window.CBT_ADS_REFRESH();
+    }
+    var res = document.getElementById("resultAd");
+    if (res) res.hidden = !state.graded;
   }
 
   /* ---------- timer ---------- */
@@ -446,6 +472,9 @@
     area.innerHTML = html;
     document.getElementById("omr").style.display = "none";
     document.getElementById("progressBar").style.width = "100%";
+    var qb = document.getElementById("qAdBand");
+    if (qb) { qb.hidden = true; qb.classList.remove("is-on"); }
+    updateDock();
 
     // 채점 결과 아래에 '머리 식히기' 카드 (cbt.html의 template 을 복제)
     mountRestCard(area);
@@ -514,6 +543,8 @@
   if (mode === "exam") {
     submitBtn.style.display = "";
     submitBtn.onclick = trySubmit;
+    // 좁은 화면에서는 44px 바에 맞춰 라벨을 줄인다
+    if (window.innerWidth <= 720) submitBtn.textContent = "제출";
     startTimer();
   } else {
     submitBtn.style.display = "none";

@@ -36,25 +36,45 @@
     <div class="header-tools"><a class="hub-link" href="https://eum-studio.github.io/" target="_blank" rel="noopener">이음 허브 ↗</a><button class="icon-btn" id="themeBtn" aria-label="테마 전환"></button></div>
   </div>
 </header>
-<div class="exam-bar">
-  <div class="wrap">
-    <a class="icon-btn" href="./broker/index.html" aria-label="공인중개사 기출 목록으로" style="text-decoration:none">←</a>
+<div class="exam-bar" id="examBar">
+  <div class="wrap exam-bar-top">
+    <a class="icon-btn exam-back" href="./broker/index.html" aria-label="공인중개사 기출 목록으로">←</a>
     <label class="exam-select-wrap"><span class="scHdn">회차·교시 선택</span>
       <select id="examSelect" class="exam-select"><optgroup label="2026년 제37회"><option value="j37-1st">1차 1교시 · 80문항</option></optgroup><optgroup label="2025년 제36회"><option value="j36-1st">1차 1교시 · 80문항</option></optgroup><optgroup label="2024년 제35회"><option value="j35-1st">1차 1교시 · 80문항</option></optgroup><optgroup label="2023년 제34회"><option value="j34-1st">1차 1교시 · 80문항</option><option value="j34-2nd">2차 1교시 · 80문항</option><option value="j34-2nd2">2차 2교시 · 40문항</option></optgroup></select></label>
-    <div>
+    <div class="exam-meta">
       <div class="exam-title" id="examTitle">2026년 제37회 공인중개사 1차 1교시</div>
       <div class="exam-sub" id="examSub">전체 과목 · 80문항</div>
     </div>
-    <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
-    <div class="timer" id="timer" style="display:none">--:--</div>
-    <button class="btn btn-primary btn-sm" id="submitBtn" style="display:none">답안 제출</button>
   </div>
   <div class="wrap subj-bar" id="subjectChips" aria-label="과목 선택"></div>
 </div>
 
+<div class="exam-dock" id="examDock">
+  <div class="dock-inner">
+    <span class="dock-title" id="dockTitle">2026년 제37회 공인중개사 1차 1교시</span>
+    <div class="timer" id="timer" style="display:none">--:--</div>
+    <span class="dock-mode" id="dockMode">문제 풀이</span>
+    <span class="dock-count" id="dockCount"><b>1</b> / 80</span>
+    <button class="btn btn-primary btn-sm dock-submit" id="submitBtn" style="display:none">답안 제출</button>
+  </div>
+  <div class="progress dock-progress" aria-hidden="true"><i id="progressBar"></i></div>
+</div>
+
 <main class="wrap">
   <div class="cbt-shell">
-    <section id="questionArea" aria-live="polite"></section>
+    <div class="cbt-main">
+      <section id="questionArea" aria-live="polite"></section>
+      <!-- 문항 묶음 사이 비침해 광고: 문제 카드 아래(본문 흐름)에만 둔다.
+           광고 단위가 없으면 CSS 기본값(display:none)으로 아무 자리도 차지하지 않는다. -->
+      <div class="ad-band" id="qAdBand" hidden>
+        <div class="ad-slot" data-ad="cbt-feed"><div class="ad-inner">광고</div></div>
+        <div class="partner-slot" data-partner data-title="쿠팡 추천 상품"></div>
+      </div>
+      <div class="ad-band" id="resultAd" hidden>
+        <div class="ad-slot" data-ad="cbt-result"><div class="ad-inner">광고</div></div>
+        <div class="partner-slot" data-partner data-title="쿠팡 추천 상품"></div>
+      </div>
+    </div>
     <aside class="omr" id="omr">
       <div class="omr-card">
         <h3>답안지 (OMR)</h3>
@@ -67,6 +87,7 @@
         </div>
         <div class="omr-sub" id="omrStats"></div>
       </div>
+      <div class="ad-slot rail-ad" data-ad="cbt-rail"><div class="ad-inner">광고</div></div>
     </aside>
   </div>
 </main>
@@ -106,5 +127,6 @@
 
 <script src="./assets/js/data.js"></script>
 <script src="./assets/js/app.js"></script>
+<script src="./assets/js/ads.js"></script>
 </body>
 </html>
