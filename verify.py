@@ -15,7 +15,17 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE_URL = "https://eum-studio.github.io/Prize"
 DATA = os.path.join(ROOT, "data")
 CIRC = ["①", "②", "③", "④", "⑤"]
+STAGE_ORDER = ["1-1", "2-1", "2-2"]
+STAGE_NUM = {"1-1": 1, "2-1": 2, "2-2": 2}
 fails, warns = [], []
+
+
+def stage_no(key):
+    return STAGE_NUM.get(key, 1)
+
+
+def stage_key_of(e):
+    return e.get("stageKey") or ("2-1" if (e.get("track") or "1차") == "2차" else "1-1")
 
 
 def fail(msg):
@@ -176,9 +186,9 @@ def check_seo(exams):
 
 
 def check_structure(exams):
-    """상위 허브·자격증 페이지·교시 탭이 실제 데이터와 맞는지 확인한다."""
+    """상위 허브·자격증 페이지·순차 선택 흐름이 실제 데이터와 맞는지 확인한다."""
     idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-    for frag in ('href="broker/index.html"', 'cert-grid', "자격증 선택"):
+    for frag in ('href="broker/index.html"', 'cert-grid', "자격증 선택", 'data-cert-chip', 'id="select"'):
         if frag not in idx:
             fail(f"허브(index.html) 누락: {frag}")
     br = os.path.join(ROOT, "broker", "index.html")
@@ -187,14 +197,72 @@ def check_structure(exams):
         return
     bt = open(br, encoding="utf-8").read()
     stages = {e.get("stageKey") for e in exams}
-    for k in ("1-1", "2-1", "2-2"):
-        if f'id="tab-{k}"' not in bt:
-            fail(f"broker/index.html 교시 탭 누락: {k}")
-        if f'id="stage-{k}"' not in bt:
-            fail(f"broker/index.html 교시 패널 누락: {k}")
+    for frag in ('id="select"', "data-flow ", 'data-year-chip', 'data-stage-chip'):
+        if frag not in bt:
+            fail(f"broker/index.html 순차 선택 흐름 누락: {frag}")
+    if "data-cert-chip" not in idx:
+        fail("index.html 순차 선택 흐름 누락: data-cert-chip")
+    for label in ("자격증", "연도", "차수"):
+        if f'class="fs-l">{label}</span>' not in bt:
+            fail(f"broker/index.html 단계 표시 누락: {label}")
     if stages - {"1-1", "2-1", "2-2"}:
         fail(f"알 수 없는 stageKey: {stages - {'1-1', '2-1', '2-2'}}")
-    print(f"  · 허브·자격증 페이지·교시 탭 확인(수록 교시 {len(stages)}개)")
+    print(f"  · 허브·자격증 페이지·순차 선택 흐름 확인(수록 교시 {len(stages)}개)")
+
+
+def check_flow_order(exams):
+    """차수를 고른 뒤 교시·과목이 1교시부터 오름차순으로 나오는지, 응시 화면 선택기도 같은 순서인지 확인."""
+    by_id = {e["id"]: e for e in exams}
+    for page in ("index.html", os.path.join("broker", "index.html")):
+        t = open(os.path.join(ROOT, page), encoding="utf-8").read()
+        chunks = t.split('<div class="flow-panel')[1:]
+        if not chunks:
+            fail(f"{page}: 순차 선택 패널 없음")
+            continue
+        seen_rows = set()
+        for ch in chunks:
+            head = ch[:260]
+            y = re.search(r'data-year="(\d+)"', head)
+            s = re.search(r'data-stage="(\d)"', head)
+            if not (y and s):
+                fail(f"{page}: 패널에 data-year/data-stage 없음")
+                continue
+            year, stage = int(y.group(1)), int(s.group(1))
+            keys = re.findall(r'data-stage-key="([\d-]+)"', ch)
+            idxs = [STAGE_ORDER.index(k) for k in keys if k in STAGE_ORDER]
+            if idxs != sorted(idxs):
+                fail(f"{page}: {year}년 {stage}차 패널의 교시 순서가 오름차순이 아님 → {keys}")
+            for k in keys:
+                if stage_no(k) != stage:
+                    fail(f"{page}: {year}년 {stage}차 패널에 {k} 교시가 들어 있음")
+                seen_rows.add((year, k))
+                if f'id="stage-{k}-{year}"' not in ch:
+                    fail(f"{page}: {year}년 {k} 교시 행의 id 누락")
+        for e in exams:
+            if (e["year"], stage_key_of(e)) not in seen_rows:
+                fail(f"{page}: {e['id']} 선택 항목 누락")
+        if "data-missing=\"1\"" not in t:
+            fail(f"{page}: 수록 전 차수의 ‘준비 중’ 안내 없음")
+    # 응시 화면 선택기: 연도 최신순 + 같은 연도 안에서 1교시 → 2교시 오름차순
+    cbt = open(os.path.join(ROOT, "cbt.html"), encoding="utf-8").read()
+    opts = re.findall(r'<option value="([^"]+)"', cbt)
+    if len(opts) != len(exams):
+        fail(f"cbt.html 선택지 {len(opts)}개 != 회차 {len(exams)}개")
+    prev = None
+    for oid in opts:
+        e = by_id.get(oid)
+        if not e:
+            fail(f"cbt.html 선택지에 없는 회차: {oid}")
+            continue
+        cur = (int(e.get("year") or 0), STAGE_ORDER.index(stage_key_of(e)) if stage_key_of(e) in STAGE_ORDER else 99)
+        if prev:
+            if cur[0] > prev[0] or (cur[0] == prev[0] and cur[1] < prev[1]):
+                fail(f"cbt.html 교시 선택기 순서 오류: {prev} → {cur}")
+        prev = cur
+    app = open(os.path.join(ROOT, "assets", "js", "app.js"), encoding="utf-8").read()
+    if "exam.subjects.forEach" not in app:
+        fail("app.js: 과목 칩을 데이터 순서(교시·과목 번호)로 만들지 않음")
+    print(f"  · 교시 오름차순(선택 패널·cbt.html 선택기 {len(opts)}개) 확인")
 
 
 def check_stage_totals(exams):
@@ -313,6 +381,7 @@ def main():
     check_links()
     check_seo(exams)
     check_structure(exams)
+    check_flow_order(exams)
     check_brand()
     check_rest_bridge()
     check_ads_config()
