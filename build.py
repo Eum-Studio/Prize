@@ -899,9 +899,9 @@ def hub_page(exams):
   <div>
     <span class="chip brand">{SITE} · 자격증 기출 CBT 허브</span>
     <h1 class="hero-h1"><span class="hl"><span class="nw">자격증마다 다른 시험을,</span></span><span class="hl"><span class="nw">하나의 CBT 화면으로</span></span></h1>
-    <p class="lead">국가·민간 자격증 기출문제를 한곳에서 풉니다. ① 자격증 → ② 연도 → ③ 차수 순서로 고르면 그 차수의 과목이 1교시부터 차례로 열리고, 타이머·OMR·자동 채점·문항별 해설이 같은 방식으로 이어집니다.</p>
+    <p class="lead">국가·민간 자격증 기출문제를 실제 CBT 화면으로 무료로 풉니다.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#select">3단계로 기출 고르기</a>
+      <a class="btn btn-primary" href="#select">기출문제 고르기</a>
       <a class="btn btn-ghost" href="cbt.html?exam={latest['id'] if latest else 'j37-1st'}&amp;mode=exam">최근 회차 바로 풀기</a>
     </div>
     <div class="stats">
