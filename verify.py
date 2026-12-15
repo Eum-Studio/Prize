@@ -12,7 +12,7 @@ import json, os, re, sys, html
 from urllib.parse import urlparse, unquote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-BASE_URL = "https://prize7777777.github.io/Prize"
+BASE_URL = "https://eum-studio.github.io/Prize"
 DATA = os.path.join(ROOT, "data")
 CIRC = ["①", "②", "③", "④", "⑤"]
 fails, warns = [], []
@@ -197,7 +197,7 @@ def check_rest_bridge():
     for frag in ('id="restCardTpl"', 'id="restStayBtn"', 'id="restGamesBtn"'):
         if frag not in cbt:
             fail(f"cbt.html 머리 식히기 카드 누락: {frag}")
-    if "https://prize7777777.github.io/Games/?from=cbt" not in cbt:
+    if "https://eum-studio.github.io/Games/?from=cbt" not in cbt:
         fail("cbt.html 하루이음 링크에 ?from=cbt 없음")
     if "오늘 문제 풀이를 완료하셨습니다! 잠깐 머리를 식히러 가시겠습니까?" not in cbt:
         fail("cbt.html 휴식 안내 문구 누락")

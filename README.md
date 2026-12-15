@@ -2,7 +2,7 @@
 
 공인중개사 기출문제 **제34회(2023) 1차 80+2차 40, 제35회(2024)·제36회(2025)·제37회(2026) 각 80, 모두 360문항**을 실제 CBT 화면으로 풀고, 문항별 해설·선지별 검토·오답노트·단원별 정답률을 제공하는 **정적 웹사이트**입니다. 서버·DB 없이 GitHub Pages에 그대로 올릴 수 있습니다.
 
-- 배포 주소: https://prize7777777.github.io/Prize/
+- 배포 주소: https://eum-studio.github.io/Prize/
 - 검증: `python3 verify.py` → 문항 360개, 정답 일치 360/360, 내부 링크 깨짐 0
 - 정답 근거: Q-Net 최종정답 PDF 전사본 `verify/official_answers.json`
 
@@ -38,8 +38,8 @@ cert-cbt/
 
 ```bash
 cd sites/cert-cbt
-python3 build.py --base https://prize7777777.github.io/cert-cbt
-python3 verify.py  --base https://prize7777777.github.io/cert-cbt
+python3 build.py --base https://eum-studio.github.io/cert-cbt
+python3 verify.py  --base https://eum-studio.github.io/cert-cbt
 ```
 
 `build.py`는 `data/*.json`을 읽어 `index.html`, `cbt.html`, `past/<회차>/*.html`, `assets/js/data.js`, `sitemap.xml`, `robots.txt`를 다시 만든다. 손으로 고친 HTML은 다음 빌드에서 덮어써지므로, 내용 수정은 `data/`에서 한다.

@@ -11,7 +11,7 @@ $ gh api -X POST /user/repos -f name=cert-cbt
 403 "Resource not accessible by integration"
 ```
 
-- `gh auth status` → `Prize7777777` 계정 인증은 정상(GH_TOKEN).
+- `gh auth status` → `Eum-Studio` 계정 인증은 정상(GH_TOKEN).
 - 그러나 Pickle의 GitHub 연결에 **저장소 생성 권한이 없고**, 계정에 기존 저장소가 0개라 push할 대상도 없다.
 - 해결(둘 중 하나):
   1. github.com에서 빈 **public** 저장소 `cert-cbt` 생성(README/라이선스 없이), 또는
@@ -21,38 +21,38 @@ $ gh api -X POST /user/repos -f name=cert-cbt
 
 ```bash
 cd sites/cert-cbt
-git remote add origin https://github.com/Prize7777777/Prize.git   # 이미 있으면 생략
+git remote add origin https://github.com/Eum-Studio/Prize.git   # 이미 있으면 생략
 git push -u origin main
 
 # GitHub Pages 켜기 (main 브랜치 루트)
-gh api -X POST repos/Prize7777777/Prize/pages \
+gh api -X POST repos/Eum-Studio/Prize/pages \
   -f 'source[branch]=main' -f 'source[path]=/' 
 # 또는
-gh api -X POST repos/Prize7777777/Prize/pages -f build_type=legacy -f 'source[branch]=main' -f 'source[path]=/'
+gh api -X POST repos/Eum-Studio/Prize/pages -f build_type=legacy -f 'source[branch]=main' -f 'source[path]=/'
 ```
 
 - `.nojekyll` 포함되어 있어 Jekyll 처리 없이 그대로 배포된다.
 - 1~2분 뒤 확인:
 
 ```bash
-curl -sI https://prize7777777.github.io/Prize/ | head -1          # 200
-curl -sI https://prize7777777.github.io/Prize/past/j36-1st/civil.html | head -1
-curl -s  https://prize7777777.github.io/Prize/assets/js/data.js | head -c 200
-curl -s  https://prize7777777.github.io/Prize/sitemap.xml | grep -c "<loc>"   # 14
+curl -sI https://eum-studio.github.io/Prize/ | head -1          # 200
+curl -sI https://eum-studio.github.io/Prize/past/j36-1st/civil.html | head -1
+curl -s  https://eum-studio.github.io/Prize/assets/js/data.js | head -c 200
+curl -s  https://eum-studio.github.io/Prize/sitemap.xml | grep -c "<loc>"   # 14
 ```
 
 ## 3. 검색엔진 등록
 
 ### Google Search Console (로그인 상태 확인됨)
 - 이 브라우저는 **이상만 / dltkdaks1008@gmail.com** 으로 이미 로그인되어 있다(2026-12-13 확인).
-- `https://search.google.com/search-console` → **웹사이트 추가** → **URL 접두어** 방식으로 `https://prize7777777.github.io/Prize/` 입력
+- `https://search.google.com/search-console` → **웹사이트 추가** → **URL 접두어** 방식으로 `https://eum-studio.github.io/Prize/` 입력
 - 소유권 확인: **HTML 태그** 방식을 고르면 `<meta name="google-site-verification" content="...">`가 발급된다. 그 값을 `build.py`의 `index_page()` head에 넣거나 `index.html`에 직접 추가 → push → Search Console에서 **확인** 클릭.
   - 대안: GitHub Pages라면 **HTML 파일** 업로드 방식도 가능(발급 파일을 사이트 루트에 두고 push).
 - 확인 후 **Sitemaps**에 `sitemap.xml` 제출.
 
 ### 네이버 서치어드바이저 (완료 · 2026-12-13)
 - 네이버는 로그인 단계에서 “이 환경에서는 로그인할 수 없어요”로 차단되어, **사용자가 폰에서 직접** 등록·소유확인·사이트맵 제출을 마쳤다.
-- 등록 단위는 **호스트** `https://prize7777777.github.io`(경로 입력은 호스트로 정규화됨). 루트 허브 저장소 `Prize7777777.github.io`가 이 호스트를 담당한다.
+- 등록 단위는 **호스트** `https://eum-studio.github.io`(경로 입력은 호스트로 정규화됨). 루트 허브 저장소 `eum-studio.github.io`가 이 호스트를 담당한다.
 - 소유확인: **HTML 태그** 방식, 토큰 `cbdb818aa2982820022f46deac7fc4cd27b72416` — 루트 `index.html`과 `/Prize/index.html`(이 저장소 `build.py`의 `VERIFY["naver"]`) 양쪽에 동일하게 반영됨.
 - 사이트맵: **`sitemap.xml` 제출 완료**(루트 기준, 루트 1 + `/Prize/` 14 = 15 URL). 루트·`/Prize/` 두 주소 모두 200이라 어느 쪽으로 제출해도 같은 내용이다.
 - 수집 요청: 주요 URL(홈·회차 3·과목 6) 안내 완료.
@@ -72,10 +72,10 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 
 ## 4. 배포 후 확인 체크리스트
 
-- [ ] `https://prize7777777.github.io/Prize/` 200
+- [ ] `https://eum-studio.github.io/Prize/` 200
 - [ ] 회차 3개 페이지·과목 6개 페이지 200, 각 페이지 문항 수 40
 - [ ] `assets/js/data.js` 로드(문제 풀이 동작)
-- [ ] `robots.txt` → `Sitemap: https://prize7777777.github.io/Prize/sitemap.xml`
+- [ ] `robots.txt` → `Sitemap: https://eum-studio.github.io/Prize/sitemap.xml`
 - [x] Search Console 소유확인 + sitemap 제출
 - [x] 네이버 소유확인 + sitemap 제출 (사용자 폰에서 완료)
 - [ ] AdSense 신청(승인 후 `assets/js/ads.js` CONFIG 채우기)
@@ -87,8 +87,8 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 
 | 항목 | 결과 |
 |---|---|
-| 저장소 | https://github.com/Prize7777777/Prize (public, main) |
-| 배포 URL | https://prize7777777.github.io/Prize/ |
+| 저장소 | https://github.com/Eum-Studio/Prize (public, main) |
+| 배포 URL | https://eum-studio.github.io/Prize/ |
 | Pages | 사용자가 Settings → Pages에서 main / (root) 활성화 |
 | 검증 | index·cbt·회차 3·과목 6·sitemap·robots·data.js·CSS·OG 이미지 모두 200 |
 | Google Search Console | URL 접두어 속성 등록 + HTML 태그 소유권 확인 완료, `sitemap.xml` 제출, 홈 URL 색인 생성 요청 |

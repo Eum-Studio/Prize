@@ -9,11 +9,11 @@ BASE_URL 은 배포 도메인이 정해지면 --base 로 넘기거나 아래 기
 import json, os, sys, html, datetime, re
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-BASE_URL = "https://prize7777777.github.io/Prize"
+BASE_URL = "https://eum-studio.github.io/Prize"
 DATA_DIR = os.path.join(ROOT, "data")
 CIRC = ["①", "②", "③", "④", "⑤"]
 SITE = "기출이음"
-BLOG_URL = "https://prize7777777.github.io/Blog/"
+BLOG_URL = "https://eum-studio.github.io/Blog/"
 BLOG_NAME = "기준이음"
 YOUTUBE_URL = "https://www.youtube.com/channel/UCwHVXyWldxmwQq6mH-HA8TQ"
 YOUTUBE_NAME = "피치"
@@ -657,7 +657,7 @@ def cbt_page(exams):
     </div>
     <div class="rest-card-actions">
       <button class="btn btn-ghost btn-sm" type="button" id="restStayBtn">다시 풀기 · 오답 검토</button>
-      <a class="btn btn-primary btn-sm" id="restGamesBtn" href="https://prize7777777.github.io/Games/?from=cbt" target="_blank" rel="noopener">☕ 하루이음에서 머리 식히기 ↗</a>
+      <a class="btn btn-primary btn-sm" id="restGamesBtn" href="https://eum-studio.github.io/Games/?from=cbt" target="_blank" rel="noopener">☕ 하루이음에서 머리 식히기 ↗</a>
     </div>
   </div>
 </template>

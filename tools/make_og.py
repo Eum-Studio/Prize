@@ -79,7 +79,7 @@ def main():
     f_g = font(27)
     d.text((76, 536), "실전 CBT 100분 · OMR 자동채점 · 오답노트", font=f_g, fill=(198, 236, 229, 210))
 
-    d.text((1124, 560), "prize7777777.github.io/Prize", font=font(24), fill=(255, 255, 255, 130), anchor="rs")
+    d.text((1124, 560), "eum-studio.github.io/Prize", font=font(24), fill=(255, 255, 255, 130), anchor="rs")
 
     img.convert("RGB").save(OUT, "PNG", optimize=True)
     print("wrote", OUT)
