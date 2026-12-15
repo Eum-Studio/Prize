@@ -197,6 +197,19 @@ def check_structure(exams):
     print(f"  · 허브·자격증 페이지·교시 탭 확인(수록 교시 {len(stages)}개)")
 
 
+def check_stage_totals(exams):
+    """교시별 공식 문항 수(1차 1교시 80·2차 1교시 80·2차 2교시 40)와 일치하는지 확인한다."""
+    want = {"1-1": 80, "2-1": 80, "2-2": 40}
+    labels = {"1-1": "1차 1교시", "2-1": "2차 1교시", "2-2": "2차 2교시"}
+    for e in exams:
+        k = e.get("stageKey") or "1-1"
+        if k in want and e["questionCount"] != want[k]:
+            fail(f"{e['id']}: {labels[k]} 문항 {e['questionCount']} != 공식 {want[k]}")
+        if e.get("stage") and e["stage"] != labels.get(k):
+            fail(f"{e['id']}: stage '{e['stage']}' != stageKey {k}({labels.get(k)})")
+    print("  · 교시별 문항 수·표기 확인")
+
+
 def check_no_claim():
     """‘정확성 99%’ 같은 확신 문구를 페이지에 표시하지 않는다."""
     for path in iter_html():
@@ -304,6 +317,7 @@ def main():
     check_rest_bridge()
     check_ads_config()
     check_counts_in_html(exams)
+    check_stage_totals(exams)
     check_no_claim()
     print()
     if warns:
