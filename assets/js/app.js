@@ -29,9 +29,13 @@
       var m2 = rest.match(/^[\s\S]*?[.?](?=\s|$)/);
       if (m2) first += " " + m2[0].trim();
     }
-    if (first.length > 160) {
-      var cut = first.slice(0, 160);
-      first = cut.slice(0, cut.lastIndexOf(" ")) + "…";
+    if (first.length > 210) {
+      var cut = first.slice(0, 210);
+      var marks = ["다. ", ". ", "? ", "! "];
+      for (var i = 0; i < marks.length; i++) {
+        var idx = cut.lastIndexOf(marks[i]);
+        if (idx > 90) { first = cut.slice(0, idx + marks[i].length).trim(); break; }
+      }
     }
     return first;
   }

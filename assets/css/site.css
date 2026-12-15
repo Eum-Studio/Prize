@@ -620,3 +620,8 @@ html[data-theme="dark"] .ans-tag{color:#04201c}
 .subj-chip:hover{border-color:var(--brand);color:var(--brand-ink)}
 .subj-chip.on{background:var(--brand-soft);border-color:transparent;color:var(--brand-ink)}
 .subj-chip.on span{color:var(--brand-ink)}
+
+/* ---- 좁은 화면에서 긴 법령명·선지가 가로로 넘치지 않도록 ---- */
+.choices{grid-template-columns:minmax(0,1fr)}
+.qitem .txt,.qitem .material>div,.qitem .q-unit,.exp-core p,.exp-picks li,.exp-more p,.exp-refs .ref,.stuff{overflow-wrap:anywhere}
+.qitem .choice>span:last-child,.choice>span:last-child{min-width:0}
