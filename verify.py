@@ -42,6 +42,10 @@ def check_data(exams):
     total = 0
     noted_exams = set()
     for e in exams:
+        if not e.get("cert"):
+            fail(f"{e['id']}: cert 없음")
+        if e.get("stageKey") not in {None, "1-1", "2-1", "2-2"}:
+            fail(f"{e['id']}: stageKey 값 오류({e.get('stageKey')})")
         qs = [q for s in e["subjects"] for q in s["questions"]]
         total += len(qs)
         if len(qs) != e["questionCount"]:
@@ -65,13 +69,20 @@ def check_data(exams):
                     fail(f"{where}: 정답 {a} 범위 오류(보기 {n}개)")
             if not q.get("explain") or len(q["explain"]) < 60:
                 fail(f"{where}: 해설 누락 또는 과소")
+            if "core" in q and (len(q["core"]) < 8 or len(q["core"]) > 200):
+                warn(f"{where}: core 길이 {len(q['core'])}")
+            for b in q.get("basis") or []:
+                if isinstance(b, dict) and b.get("kind") not in ("law", "case"):
+                    fail(f"{where}: basis kind 오류({b.get('kind')})")
+            if q.get("notes") and len(q["notes"]) not in (len(q["choices"]),) and len(q["notes"]) < 2:
+                warn(f"{where}: notes {len(q['notes'])}개(선지 수와 불일치)")
             if e["id"] in ref_ids:
                 if not q.get("notes") or len(q["notes"]) < 3:
                     fail(f"{where}: 선지별 검토 누락")
             elif not q.get("notes") and e["id"] not in noted_exams:
                 noted_exams.add(e["id"])
                 gap = sum(1 for x in [y for sub in e["subjects"] for y in sub["questions"]] if not x.get("notes"))
-                warn(f"{e['id']}: 선지별 검토 없는 문항 {gap}개(기존 회차·해설만 수록)")
+                warn(f"{e['id']}: 선지별 쟁점 없는 문항 {gap}개")
     want_total = sum(e["questionCount"] for e in exams)
     if total != want_total:
         fail(f"전체 문항 합계 {total} != questionCount 합계 {want_total}")
@@ -138,7 +149,7 @@ def check_links():
 def check_seo(exams):
     sm = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
     locs = re.findall(r"<loc>([^<]+)</loc>", sm)
-    need = [f"{BASE_URL}/"] + [f"{BASE_URL}/past/{e['id']}/" for e in exams]
+    need = [f"{BASE_URL}/", f"{BASE_URL}/broker/"] + [f"{BASE_URL}/past/{e['id']}/" for e in exams]
     for e in exams:
         for s in e["subjects"]:
             need.append(f"{BASE_URL}/past/{e['id']}/{s['id']}.html")
@@ -162,6 +173,38 @@ def check_seo(exams):
             if not can.startswith(BASE_URL):
                 fail(f"canonical 불일치: {os.path.relpath(path, ROOT)} → {can}")
     print(f"  · sitemap URL {len(locs)}개, robots/canonical 확인")
+
+
+def check_structure(exams):
+    """상위 허브·자격증 페이지·교시 탭이 실제 데이터와 맞는지 확인한다."""
+    idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    for frag in ('href="broker/index.html"', 'cert-grid', "자격증 선택"):
+        if frag not in idx:
+            fail(f"허브(index.html) 누락: {frag}")
+    br = os.path.join(ROOT, "broker", "index.html")
+    if not os.path.exists(br):
+        fail("broker/index.html 없음")
+        return
+    bt = open(br, encoding="utf-8").read()
+    stages = {e.get("stageKey") for e in exams}
+    for k in ("1-1", "2-1", "2-2"):
+        if f'id="tab-{k}"' not in bt:
+            fail(f"broker/index.html 교시 탭 누락: {k}")
+        if f'id="stage-{k}"' not in bt:
+            fail(f"broker/index.html 교시 패널 누락: {k}")
+    if stages - {"1-1", "2-1", "2-2"}:
+        fail(f"알 수 없는 stageKey: {stages - {'1-1', '2-1', '2-2'}}")
+    print(f"  · 허브·자격증 페이지·교시 탭 확인(수록 교시 {len(stages)}개)")
+
+
+def check_no_claim():
+    """‘정확성 99%’ 같은 확신 문구를 페이지에 표시하지 않는다."""
+    for path in iter_html():
+        t = open(path, encoding="utf-8").read()
+        for bad in ("정확성 99", "99% 이상", "100% 일치", "정확도 99"):
+            if bad in t:
+                fail(f"금지 문구 노출({bad}): {os.path.relpath(path, ROOT)}")
+    print("  · 확신·확률 문구 미노출 확인")
 
 
 def check_brand():
@@ -231,13 +274,17 @@ def check_counts_in_html(exams):
             n = t.count('<article class="qitem"')
             if n != s["count"]:
                 fail(f"{os.path.relpath(p, ROOT)}: qitem {n}개 != {s['count']}")
-            if t.count('class="ans"') != s["count"]:
-                fail(f"{os.path.relpath(p, ROOT)}: 정답 표기 {t.count('class=\"ans\"')}개")
+            if t.count('class="ans-tag"') != s["count"]:
+                fail(f"{os.path.relpath(p, ROOT)}: 정답 표기 {t.count('class=\"ans-tag\"')}개 != {s['count']}")
             has_review = any(q.get("notes") for q in s["questions"])
-            if has_review and t.count('class="review"') < s["count"]:
-                fail(f"{os.path.relpath(p, ROOT)}: 선지별 검토 블록 부족")
-            if not has_review and "선지별" in t:
-                fail(f"{os.path.relpath(p, ROOT)}: 선지별 검토가 없는 회차인데 문구가 실려 있음")
+            if t.count('class="exp"') < s["count"]:
+                fail(f"{os.path.relpath(p, ROOT)}: 해설 블록 부족({t.count('class=\"exp\"')}/{s['count']})")
+            if t.count('class="exp-core"') < s["count"]:
+                fail(f"{os.path.relpath(p, ROOT)}: 핵심 이유 블록 부족")
+            if has_review and t.count('class="exp-picks"') < s["count"]:
+                fail(f"{os.path.relpath(p, ROOT)}: 선지별 쟁점 블록 부족")
+            if not has_review and "선지별 쟁점" in t:
+                fail(f"{os.path.relpath(p, ROOT)}: 선지별 쟁점이 없는 회차인데 문구가 실려 있음")
     print("  · 과목 페이지 문항/정답/검토 블록 수 확인")
 
 
@@ -252,10 +299,12 @@ def main():
     m, t = check_answers(exams)
     check_links()
     check_seo(exams)
+    check_structure(exams)
     check_brand()
     check_rest_bridge()
     check_ads_config()
     check_counts_in_html(exams)
+    check_no_claim()
     print()
     if warns:
         print("경고", len(warns), "건")

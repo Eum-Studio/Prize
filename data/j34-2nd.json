@@ -832,5 +832,7 @@
   "examUrl": "https://www.q-net.or.kr/cst003.do?artlSeq=5212459&boardId=Q004&gId=08&gSite=L&id=cst00302&menuType=cst00309",
   "answerUrl": "https://www.q-net.or.kr/cst003.do?artlSeq=5212816&boardId=Q004&gId=08&gSite=L&id=cst00302&menuType=cst00310",
   "note": "2023년 제34회 시험문제지와 최종정답 PDF를 내려받아 문항·정답을 대조했습니다."
- }
+ },
+ "cert": "broker",
+ "stageKey": "2-1"
 }

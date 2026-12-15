@@ -419,7 +419,7 @@ html[data-theme="dark"] .choice.sel .num{color:#04201c}
 .qitem .choices{font-size:14.5px}
 .qitem .choice{cursor:default;padding:9px 12px}
 .qitem .ans{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--ok);background:var(--ok-soft);padding:5px 10px;border-radius:8px;font-size:13px;margin-top:12px}
-.qitem .exp{margin-top:12px;color:var(--ink-2);font-size:14.5px;line-height:1.75;border-left:3px solid var(--brand-soft);padding-left:12px}
+.qitem .exp{margin-top:12px}
 .toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 .toc a{font-size:12.5px;padding:5px 9px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
 .toc a:hover{border-color:var(--brand);color:var(--brand-ink)}
@@ -518,3 +518,105 @@ html[data-theme="dark"] .choice.sel .num{color:#04201c}
   .prose .answer-table th,.prose .answer-table td{padding:6px 3px}
   .prose .answer-table th{font-size:11px}
 }
+
+/* ============================================================
+   자격증 상위 허브 · 교시 선택 · 해설 개편 (2026-12-15)
+   ============================================================ */
+
+/* ---- 자격증 카드 ---- */
+.cert-grid{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.cert-card{gap:2px}
+.cert-card.open{border-color:color-mix(in srgb,var(--brand) 26%,var(--line))}
+.cert-card .cert-foot{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--sub)}
+.cert-card.soon{background:var(--surface-2);box-shadow:none}
+.cert-card.soon h3{color:var(--ink-2)}
+.cert-card.soon .btn[disabled]{opacity:.55}
+.cert-card.empty{justify-content:center;text-align:center;border-style:dashed;box-shadow:none}
+
+/* ---- 헤더의 상위 허브 링크 ---- */
+.hub-link{font-size:12px;font-weight:700;color:var(--sub);padding:6px 11px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.hub-link:hover{color:var(--brand-ink);border-color:var(--brand)}
+@media (max-width:860px){.hub-link{display:none}}
+
+/* ---- 교시 탭 (CSS만으로 동작 — JS 없이도 전환) ---- */
+.stagetabs{position:relative}
+.stagetabs > input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.stagetabs > label{
+  display:inline-flex;flex-direction:column;gap:1px;padding:10px 16px;margin:0 8px 8px 0;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;
+  transition:.15s ease;min-width:132px;
+}
+.stagetabs > label b{font-size:14.5px;letter-spacing:-.02em;color:var(--ink)}
+.stagetabs > label span{font-size:11.5px;color:var(--sub)}
+.stagetabs > label:hover{border-color:var(--brand);color:var(--brand-ink)}
+.stagetabs > input:focus-visible + label{outline:2px solid var(--brand);outline-offset:2px}
+.stagetabs > input:checked + label{background:var(--grad-brand);border-color:transparent;box-shadow:0 8px 20px rgba(14,143,154,.22)}
+.stagetabs > input:checked + label b,.stagetabs > input:checked + label span{color:#fff}
+html[data-theme="dark"] .stagetabs > input:checked + label b,
+html[data-theme="dark"] .stagetabs > input:checked + label span{color:#04201c}
+.stagepanel{display:none}
+.stagetabs > #tab-1-1:checked ~ .stagetabs-body #stage-1-1,
+.stagetabs > #tab-2-1:checked ~ .stagetabs-body #stage-2-1,
+.stagetabs > #tab-2-2:checked ~ .stagetabs-body #stage-2-2{display:block}
+.stage-head h2{font-size:19.5px;letter-spacing:-.03em;margin:14px 0 3px}
+.stage-head p{color:var(--sub);font-size:13.5px;margin:0 0 16px}
+.soon-note{margin:16px 0 0;font-size:13px;line-height:1.65;color:var(--sub);
+  background:var(--surface-2);border:1px dashed var(--line-2);border-radius:11px;padding:10px 14px}
+
+/* ---- 회차 카드 안의 과목 링크 ---- */
+.subj-links{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.subj-link{display:inline-flex;gap:7px;align-items:baseline;font-size:12.5px;font-weight:700;
+  color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:6px 10px}
+.subj-link span{font-size:11px;font-weight:600;color:var(--sub)}
+.subj-link:hover{border-color:var(--brand);color:var(--brand-ink)}
+
+/* ---- 같은 회차 다른 교시 ---- */
+.stage-siblings{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--sub)}
+.chip-stage{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;
+  color:var(--ink-2);background:var(--surface)}
+.chip-stage:hover{border-color:var(--brand);color:var(--brand-ink)}
+
+/* ---- 해설 개편: 핵심 이유 · 근거 · 선지별 쟁점 · 자세히 ---- */
+.exp{margin-top:14px;border-top:1px dashed var(--line-2);padding-top:14px}
+.qitem .exp{margin-top:14px}
+.explain .exp{border-top:none;padding-top:2px}
+.exp-core{display:flex;gap:10px;align-items:flex-start;background:var(--brand-soft);
+  border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.exp-core p{margin:0 !important;font-size:14.8px;line-height:1.72;color:var(--ink);font-weight:650}
+.ans-tag{flex:0 0 auto;font-size:12px;font-weight:800;color:#fff;background:var(--brand);
+  border-radius:7px;padding:4px 8px;white-space:nowrap;letter-spacing:-.01em}
+html[data-theme="dark"] .ans-tag{color:#04201c}
+.exp-refs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+.exp-refs-k{font-size:11px;font-weight:800;color:var(--sub);letter-spacing:.06em}
+.exp-refs .ref{display:inline-flex;gap:5px;align-items:baseline;font-size:12px}
+.ref-k{font-size:9.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);
+  border-radius:5px;padding:1px 4px;letter-spacing:.02em}
+.exp-picks{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.exp-picks-t{font-size:11px;font-weight:800;color:var(--sub);letter-spacing:.06em;margin-bottom:6px}
+.exp-picks ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.exp-picks li{display:flex;gap:8px;font-size:13.6px;line-height:1.58;color:var(--ink-2)}
+.exp-picks li .nm{flex:0 0 17px;height:17px;border-radius:50%;background:var(--line);color:var(--sub);
+  font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.exp-picks li.ok{color:var(--brand-ink);font-weight:650}
+.exp-picks li.ok .nm{background:var(--brand);color:#fff}
+.explain .exp-picks li{font-size:13.4px}
+.exp-more{margin-top:10px}
+.exp-more summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--brand-ink);list-style:none}
+.exp-more summary::-webkit-details-marker{display:none}
+.exp-more summary:before{content:"＋ ";font-weight:800}
+.exp-more[open] summary:before{content:"－ "}
+.exp-more p{margin:8px 0 0 !important;font-size:14px;line-height:1.78;color:var(--ink-2)}
+@media (max-width:560px){
+  .exp-core{flex-direction:column;gap:8px;padding:12px}
+  .exp-core p{font-size:14.4px}
+}
+
+/* ---- 응시 화면 과목 칩 ---- */
+.subj-bar{display:flex;gap:6px;flex-wrap:wrap;padding:0 20px 10px}
+.exam-bar .subj-bar{padding-bottom:10px}
+.subj-chip{display:inline-flex;gap:7px;align-items:center;font-size:12.5px;font-weight:700;
+  color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 11px;white-space:nowrap}
+.subj-chip span{font-size:10.5px;font-weight:700;color:var(--sub)}
+.subj-chip:hover{border-color:var(--brand);color:var(--brand-ink)}
+.subj-chip.on{background:var(--brand-soft);border-color:transparent;color:var(--brand-ink)}
+.subj-chip.on span{color:var(--brand-ink)}

@@ -16,6 +16,59 @@
   function isRight(q, chosen) { return chosen !== undefined && chosen !== null && answerSet(q).indexOf(chosen + 1) > -1; }
   function answerText(q) { return answerSet(q).map(function (n) { return CIRC[n - 1]; }).join(" · "); }
 
+  /* 해설 — 핵심 이유 한 줄 + 근거 조항·판례 + 선지별 쟁점 + 자세히 보기(접힘).
+     data에 core·basis가 없으면 기존 explain·refs로 같은 구조를 만든다. */
+  function coreOf(q) {
+    if (q.core) return q.core;
+    var t = (q.explain || "").trim();
+    if (!t) return "";
+    var m = t.match(/^[\s\S]*?[.?](?=\s|$)/);
+    var first = m ? m[0].trim() : t;
+    if (first.length < 60) {
+      var rest = t.slice(first.length).trim();
+      var m2 = rest.match(/^[\s\S]*?[.?](?=\s|$)/);
+      if (m2) first += " " + m2[0].trim();
+    }
+    if (first.length > 160) {
+      var cut = first.slice(0, 160);
+      first = cut.slice(0, cut.lastIndexOf(" ")) + "…";
+    }
+    return first;
+  }
+  function basisOf(q) {
+    if (q.basis && q.basis.length) {
+      return q.basis.map(function (b) {
+        return typeof b === "string" ? { kind: "law", label: b } : { kind: b.kind || "law", label: b.label || "" };
+      });
+    }
+    return (q.refs || []).map(function (r) { return { kind: "law", label: r }; });
+  }
+  function explanationHTML(q) {
+    var html = "";
+    var core = coreOf(q);
+    if (core) {
+      html += '<div class="exp-core"><span class="ans-tag">정답 ' + esc(answerText(q)) + '</span><p>' + esc(core) + "</p></div>";
+    }
+    var basis = basisOf(q);
+    if (basis.length) {
+      html += '<div class="exp-refs"><span class="exp-refs-k">근거</span>' + basis.map(function (b) {
+        return '<span class="ref"><b class="ref-k">' + (b.kind === "case" ? "판례" : "법령") + "</b>" + esc(b.label) + "</span>";
+      }).join("") + "</div>";
+    }
+    if (q.notes && q.notes.length) {
+      var numbered = q.notes.length === q.choices.length;
+      html += '<div class="exp-picks"><div class="exp-picks-t">' + (numbered ? "선지별 쟁점" : "구성 지문") + "</div><ul>" +
+        q.notes.map(function (n, i) {
+          var mark = numbered && answerSet(q).indexOf(i + 1) > -1 ? " class=\"ok\"" : "";
+          return '<li' + mark + '><span class="nm">' + (numbered ? (i + 1) : "·") + "</span>" + esc(n) + "</li>";
+        }).join("") + "</ul></div>";
+    }
+    if (q.explain) {
+      html += '<details class="exp-more"><summary>해설 자세히 보기</summary><p>' + esc(q.explain) + "</p></details>";
+    }
+    return html;
+  }
+
   /* ---------- storage ---------- */
   function read(key, fallback) {
     try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -177,18 +230,7 @@
       var ok = isRight(q, chosen);
       html += '<div class="verdict ' + (ok ? "ok" : "no") + '">' + (ok ? "정답입니다" : "오답입니다") +
         " · 정답 " + answerText(q) + "</div>";
-      html += "<p>" + esc(q.explain) + "</p>";
-      if (q.notes && q.notes.length) {
-        var numbered = q.notes.length === q.choices.length;
-        html += '<div class="review"><div class="review-t">' + (numbered ? "선지별 검토" : "구성 지문 검토") + "</div><ul>" +
-          q.notes.map(function (n, i) {
-            var mark = numbered && answerSet(q).indexOf(i + 1) > -1 ? "ok" : "";
-            return '<li class="' + mark + '"><span class="nm">' + (numbered ? (i + 1) : "·") + "</span>" + esc(n) + "</li>";
-          }).join("") + "</ul></div>";
-      }
-      if (q.refs && q.refs.length) {
-        html += '<div class="refs">' + q.refs.map(function (r) { return '<span class="ref">' + esc(r) + "</span>"; }).join("") + "</div>";
-      }
+      html += explanationHTML(q);
     }
     html += "</div>";
 
@@ -485,8 +527,22 @@
     sel.onchange = function () {
       var p = new URLSearchParams(location.search);
       p.set("exam", sel.value);
+      p.delete("q");
       location.search = p.toString();
     };
+  }
+
+  /* 과목 선택 칩 — 전체 / 과목별로 그 교시 문항을 좁혀 풀 수 있다 */
+  var chips = document.getElementById("subjectChips");
+  if (chips) {
+    var items = [{ id: "all", name: "전체 문항", n: questions.length }];
+    exam.subjects.forEach(function (s) { items.push({ id: s.id, name: s.name, n: s.questions.length }); });
+    chips.innerHTML = items.map(function (it) {
+      var on = (subjectParam === it.id) ? " on" : "";
+      return '<a class="subj-chip' + on + '" href="?exam=' + exam.id + '&mode=' + mode +
+        (it.id === "all" ? "" : "&subject=" + it.id) + '">' + esc(it.name) +
+        '<span>' + it.n + '</span></a>';
+    }).join("");
   }
   var tb = document.getElementById("themeBtn");
   if (tb) tb.onclick = toggleTheme;
