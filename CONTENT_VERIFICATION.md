@@ -160,8 +160,8 @@ $ python3 verify.py
 $ python3 verify.py
   · 문항 440개 구조 검사 완료
   · 정답 대조: 440/440
-  · 내부 링크: 1000개 이상 검사, 깨짐 0개
-  · sitemap URL 27개, robots/canonical 확인
+  · 내부 링크: 891개 검사, 깨짐 0개
+  · sitemap URL 23개, robots/canonical 확인
   · 허브·자격증 페이지·교시 탭 확인(수록 교시 3개)
   · 확신·확률 문구 미노출 확인
 모두 통과 · 문항 440개 · 정답 일치 440/440
