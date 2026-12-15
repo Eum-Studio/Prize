@@ -1046,8 +1046,8 @@ def cbt_page(exams):
   </div>
 </template>
 
-<script src="./assets/js/data.js"></script>
-<script src="./assets/js/app.js"></script>
+<script src="./assets/js/data.js?v={ASSET_VER}"></script>
+<script src="./assets/js/app.js?v={ASSET_VER}"></script>
 <script src="./assets/js/ads.js"></script>
 </body>
 </html>

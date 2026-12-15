@@ -169,7 +169,15 @@
   if (subjectParam !== "all") scope = scope.filter(function (q) { return q.__subjectId === subjectParam; });
   if (mode === "wrong") scope = scope.filter(function (q) { return !!wrongMap[qid(q)]; });
   if (mode === "bookmarks") scope = scope.filter(isBookmarked);
+  var modeLabel = { exam: "시험 모드", study: "학습 모드", wrong: "오답노트", bookmarks: "북마크" }[mode] || "문제 풀이";
   if (!scope.length) {
+    /* 보여 줄 문항이 없어도 고정 바의 모드 칠과 상단 요약은 현재 모드를 말해야 한다 */
+    var dm0 = document.getElementById("dockMode");
+    if (dm0) { dm0.textContent = modeLabel; dm0.style.display = (mode === "exam") ? "none" : ""; }
+    var es0 = document.getElementById("examSub");
+    if (es0) es0.textContent = "0문항";
+    var dc0 = document.getElementById("dockCount");
+    if (dc0) dc0.style.display = "none";
     document.getElementById("questionArea").innerHTML =
       '<div class="q-card"><h2 style="margin:0 0 8px">표시할 문제가 없습니다.</h2><p style="color:var(--sub);margin:0 0 18px">' +
       (mode === "wrong" ? "아직 오답노트에 저장된 문제가 없습니다. 문제를 풀고 틀리면 자동으로 쌓입니다." : "북마크한 문제가 없습니다.") +
@@ -191,7 +199,6 @@
   var durationMin = (mode === "exam") ? (subjectParam === "all" ? exam.durationMin : Math.round(exam.durationMin / 2)) : 0;
 
   /* ---------- header ---------- */
-  var modeLabel = { exam: "시험 모드", study: "학습 모드", wrong: "오답노트", bookmarks: "북마크" }[mode] || "문제 풀이";
   /* 상단은 두 줄: 회차·교시 선택기(닫힌 값이 시험 이름) + 문항 요약. 모드는 고정 바의 칠으로 표시한다. */
   var examSub = document.getElementById("examSub");
   if (examSub) {
