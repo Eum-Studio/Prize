@@ -72,9 +72,6 @@ STAGE_ORDER = ["1-1", "2-1", "2-2"]
 STAGE_ROW = {"1-1": "1교시", "2-1": "1교시", "2-2": "2교시"}
 STAGE_NUM = {"1-1": 1, "2-1": 2, "2-2": 2}
 
-# 상위(GitHub) 허브 — 기출이음은 이 허브의 하위 사이트다.
-HUB_URL = "https://eum-studio.github.io/"
-HUB_NAME = "이음 허브"
 GAMES_URL = "https://eum-studio.github.io/Games/"
 # 워드마크: '기출'은 본문 잉크색, '이음'은 포인트 컬러 + 얇은 밑줄 액센트(.wm-b)
 WORDMARK = '<span class="wm-a">기출</span><span class="wm-b">이음</span>'
@@ -400,7 +397,6 @@ def footer(rel="", exams=None):
       <a href="{rel}terms.html">이용약관</a>
       <a href="{rel}contact.html">문의</a>
       <a href="{BLOG_URL}" target="_blank" rel="noopener">{BLOG_NAME} 블로그</a>
-      <a href="{HUB_URL}" target="_blank" rel="noopener">{HUB_NAME} — 루트 사이트</a>
       <a href="{YOUTUBE_URL}" target="_blank" rel="noopener">유튜브 ‘{YOUTUBE_NAME}’ 쇼츠</a></div>
   </div>
   <div class="wrap" style="margin-top:22px">
@@ -910,7 +906,7 @@ def hub_page(exams):
       <a class="btn btn-primary" href="#certs">자격증 고르기</a>
     </div>
     <div class="stats">
-      <div><b>{len(CERTS)}</b><span>자격증 (수록 {open_n})</span></div>
+      <div><b>{open_n}</b><span>자격증</span></div>
       <div><b>{total_q}</b><span>수록 문항</span></div>
       <div><b>{broker['rounds']}</b><span>회차</span></div>
       <div><b>0원</b><span>이용료</span></div>
