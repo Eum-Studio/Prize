@@ -826,9 +826,15 @@ def check_hub_tiles():
     if "기출 공개 확인" in idx:
         fail("허브 히어로 통계에 ‘기출 공개 확인’ 항목이 남아 있음")
     css = open(os.path.join(ROOT, "assets", "css", "site.css"), encoding="utf-8").read()
+    # 2026-12-16 (5차) 지시: 자격명 22px→중간값 19.5px(모바일 18.5px), 회차·문항 수 배지와 수직 중심 정렬.
     nm = re.search(r'\.cert-tile \.ct-name\{[^}]*font-size:(\d+(?:\.\d+)?)px', css)
-    if not nm or float(nm.group(1)) < 21:
-        fail(f"허브 자격명(.ct-name) 글자 크기가 21px 미만: {nm.group(1) if nm else '없음'}")
+    if not nm or abs(float(nm.group(1)) - 19.5) > 0.01:
+        fail(f"허브 자격명(.ct-name) 글자 크기가 19.5px가 아님: {nm.group(1) if nm else '없음'}")
+    nm_sm = re.search(r'\.cert-tile \.ct-name\{font-size:(\d+(?:\.\d+)?)px', css)
+    if not nm_sm or abs(float(nm_sm.group(1)) - 18.5) > 0.01:
+        fail(f"모바일 허브 자격명(.ct-name) 글자 크기가 18.5px가 아님: {nm_sm.group(1) if nm_sm else '없음'}")
+    if not re.search(r'\.cert-tile \.ct-head\{[^}]*align-items:center', css):
+        fail("site.css: .ct-head 자격명·배지 수직 중심 정렬(align-items:center) 규칙 없음")
     if not re.search(r'\.cert-tile \.ct-head\{[^}]*justify-content:space-between', css):
         fail("site.css: .ct-head 자격명 오른쪽 배치(space-between) 규칙 없음")
     print(f"  · 허브 분류 탭 {len(tabs)}개(기본 전문자격) · 타일 {block.count('<a class=\"cert-tile')}개 링크 · "
