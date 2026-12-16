@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="./assets/css/site.css?v=20261216f">
+<link rel="stylesheet" href="./assets/css/site.css?v=20261216g">
 <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
 <link rel="apple-touch-icon" href="./assets/img/apple-touch-icon.png">
 <!-- Google tag (gtag.js) -->
@@ -26,14 +26,21 @@
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="./index.html" aria-label="기출이음 자격증 기출 홈"><svg class="lm" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="lmGrad" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" class="lm-s1"/><stop offset="1" class="lm-s2"/></linearGradient><mask id="lmMask" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><rect width="32" height="32" fill="#000"/><path d="M8.6 23.4V15A7.4 7.4 0 0 1 23.4 15v8.4z" fill="#fff"/><path d="M12.4 18.2 15 20.7l4.8-4.9" fill="none" stroke="#000" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><rect width="32" height="32" rx="9" fill="url(#lmGrad)"/><rect width="32" height="32" rx="9" fill="#fff" mask="url(#lmMask)"/></svg><span class="logo-word"><span class="wm-a">기출</span><span class="wm-b">이음</span></span></a>
-    <nav class="nav" aria-label="주요 메뉴">
-      <a href="./index.html">자격증</a>
-      <a href="./broker/index.html">공인중개사</a>
-      <a href="./cbt.html?exam=j37-1st&amp;mode=study" aria-current="page">문제풀이</a>
-      <a href="./cbt.html?exam=j37-1st&amp;mode=wrong">오답노트</a>
-      <a href="./about.html">소개</a>
-    </nav>
-    <div class="header-tools"><button class="icon-btn" id="themeBtn" aria-label="테마 전환"></button></div>
+  <nav class="nav" id="siteNav" aria-label="주요 메뉴">
+    <div class="nav-drop" data-drop><button type="button" class="nav-drop-btn" data-drop-btn aria-expanded="false" aria-haspopup="true" aria-controls="navMenuNational">전문자격<span class="nav-caret" aria-hidden="true"></span></button><div class="nav-menu" id="navMenuNational" aria-label="전문자격 목록"><span class="nav-menu-head">국가전문자격</span>
+        <a class="nav-sub" href="./appraiser/index.html" role="menuitem"><span class="ns-nm">감정평가사</span><span class="ns-tag">준비 중</span></a>
+        <a class="nav-sub" href="./broker/index.html" role="menuitem"><span class="ns-nm">공인중개사</span><span class="ns-tag is-open">수록 중</span></a>
+        <a class="nav-sub" href="./housing/index.html" role="menuitem"><span class="ns-nm">주택관리사</span><span class="ns-tag">준비 중</span></a>
+        <a class="nav-sub" href="./admin/index.html" role="menuitem"><span class="ns-nm">행정사</span><span class="ns-tag">준비 중</span></a></div></div>
+    <div class="nav-drop" data-drop><button type="button" class="nav-drop-btn" data-drop-btn aria-expanded="false" aria-haspopup="true" aria-controls="navMenuTech">기술자격<span class="nav-caret" aria-hidden="true"></span></button><div class="nav-menu" id="navMenuTech" aria-label="기술자격 목록"><span class="nav-menu-head">국가기술자격</span>
+        <a class="nav-sub" href="./arch/index.html" role="menuitem"><span class="ns-nm">건축기사</span><span class="ns-tag">준비 중</span></a>
+        <a class="nav-sub" href="./elec/index.html" role="menuitem"><span class="ns-nm">전기기사</span><span class="ns-tag">준비 중</span></a>
+        <a class="nav-sub" href="./eip/index.html" role="menuitem"><span class="ns-nm">정보처리기사</span><span class="ns-tag">준비 중</span></a>
+        <a class="nav-sub" href="./com1/index.html" role="menuitem"><span class="ns-nm">컴퓨터활용능력 1급</span><span class="ns-tag">준비 중</span></a></div></div>
+    <a class="nav-link" href="./wrong/index.html">오답노트</a>
+    <a class="nav-link" href="./about.html">소개</a>
+  </nav>
+    <div class="header-tools"><button class="icon-btn nav-toggle" id="navToggle" data-nav-toggle aria-expanded="false" aria-controls="siteNav" aria-label="메뉴 열기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="icon-btn" id="themeBtn" aria-label="테마 전환"></button></div>
   </div>
 </header>
 <div class="exam-bar" id="examBar">
@@ -121,8 +128,8 @@
   </div>
 </template>
 
-<script src="./assets/js/data.js?v=20261216f"></script>
-<script src="./assets/js/app.js?v=20261216f"></script>
+<script src="./assets/js/data.js?v=20261216g"></script>
+<script src="./assets/js/app.js?v=20261216g"></script>
 <script src="./assets/js/ads.js"></script>
 </body>
 </html>

@@ -540,6 +540,303 @@ def check_counts_in_html(exams):
     print("  · 과목 페이지 문항/정답/검토 블록 수 확인")
 
 
+def check_jsonld():
+    """JSON-LD(Quiz·FAQPage·BreadcrumbList·CollectionPage)의 URL이 개편된 주소 구조와 맞는지.
+
+    · 이 사이트를 가리키는 모든 URL은 실제 파일(/{slug}/ → {slug}/index.html)이 있어야 한다
+    · 페이지 종류 객체(WebPage·CollectionPage·Quiz)의 url은 canonical과 같아야 한다
+    · 사이트맵에 들어가는 주소는 sitemap에도 있어야 한다(색인 제외 페이지는 제외)
+    · 허브의 ItemList는 자격증 8종을 각자의 /{slug}/로 가리킨다
+    """
+    sm = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
+    locs = set(re.findall(r"<loc>([^<]+)</loc>", sm))
+    import urllib.parse as _upref
+    checked, blocks = 0, 0
+
+    def local(url):
+        rel = url[len(BASE_URL) + 1:] if url.startswith(BASE_URL + "/") else None
+        if rel is None:
+            return None
+        if rel == "":
+            return os.path.join(ROOT, "index.html")
+        if rel.endswith("/"):
+            return os.path.join(ROOT, rel, "index.html")
+        return os.path.join(ROOT, _upref.unquote(rel.split("?")[0]))
+
+    def walk(node, rel_path, out):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k in ("url", "item", "@id") and isinstance(v, str) and v.startswith(BASE_URL):
+                    out.append((k, v))
+                else:
+                    walk(v, rel_path, out)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v, rel_path, out)
+
+    for path in iter_html():
+        t = open(path, encoding="utf-8").read()
+        rel = os.path.relpath(path, ROOT)
+        can = re.search(r'rel="canonical" href="([^"]+)"', t)
+        can = can.group(1) if can else None
+        for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', t, re.S):
+            blocks += 1
+            try:
+                data = json.loads(m.group(1))
+            except Exception as e:
+                fail(f"JSON-LD 파싱 실패({rel}): {e}")
+                continue
+            urls = []
+            walk(data, rel, urls)
+            for key, url in urls:
+                checked += 1
+                target = local(url)
+                if target is None:
+                    fail(f"JSON-LD 사이트 밖 URL({rel}): {key}={url}")
+                elif not os.path.exists(target):
+                    fail(f"JSON-LD URL이 없는 페이지를 가리킴({rel}): {url}")
+                elif url not in locs and not any(x in url for x in ("cbt.html", "/wrong/")):
+                    fail(f"JSON-LD URL이 sitemap에 없음({rel}): {url}")
+            # 페이지 종류 객체의 url == canonical
+            objs = data if isinstance(data, list) else [data]
+            for o in objs:
+                if not isinstance(o, dict):
+                    continue
+                if o.get("@type") in ("WebPage", "CollectionPage", "Quiz", "WebSite") and o.get("url"):
+                    if can and o["url"] != can:
+                        fail(f"JSON-LD url != canonical({rel}): {o['url']} vs {can}")
+    # 허브 ItemList
+    idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    itemlist = re.search(r'"@type": "ItemList"[\s\S]*?\]\s*\}', idx)
+    if not itemlist:
+        fail("index.html: ItemList JSON-LD 없음")
+    else:
+        listed = re.findall(r'"url": "([^"]+)"', itemlist.group(0))
+        for slug in ("broker", "appraiser", "housing", "admin", "arch", "elec", "eip", "com1"):
+            if f"{BASE_URL}/{slug}/" not in listed:
+                fail(f"허브 ItemList에 /{slug}/ 없음")
+        if len(listed) != 8:
+            fail(f"허브 ItemList 항목 {len(listed)}개 != 8개")
+    print(f"  · JSON-LD {blocks}블록 · 사이트 내부 URL {checked}개 주소 구조 대조")
+
+
+def check_result_share():
+    """채점 결과의 ‘결과 한 줄 복사’ 버튼 — 한 줄 문구 형식과 클립보드·토스트 피드백."""
+    app = open(os.path.join(ROOT, "assets", "js", "app.js"), encoding="utf-8").read()
+    for frag, why in (('id="shareBtn"', "결과 버튼줄의 복사 버튼"),
+                      ("결과 한 줄 복사", "버튼 라벨"),
+                      ("function copyShare", "복사 처리"),
+                      ("navigator.clipboard.writeText", "클립보드 API"),
+                      ("document.execCommand(\"copy\")", "클립보드 실패 시 대체 처리"),
+                      ("결과 한 줄을 복사했습니다", "토스트 피드백"),
+                      ("복사됨", "버튼 라벨 피드백"),
+                      ('"[기출이음 · "', "한 줄 문구 형식"),
+                      ("exam.title || exam.label", "시험 이름 삽입")):
+        if frag not in app:
+            fail(f"app.js: 결과 한 줄 복사 누락 — {why} → {frag}")
+    print("  · 채점 결과 ‘결과 한 줄 복사’ 버튼(클립보드·토스트 피드백) 확인")
+
+
+def check_static_titles(exams):
+    """회차·과목 정적 페이지의 <title>과 <h1>에 연도·회차·과목명이 들어 있는지."""
+    for e in exams:
+        p = os.path.join(ROOT, "past", e["id"], "index.html")
+        t = open(p, encoding="utf-8").read()
+        title = re.search(r"<title>([^<]*)</title>", t).group(1)
+        h1 = re.search(r"<h1>([\s\S]*?)</h1>", t).group(1)
+        for word in (str(e["year"]), f"제{e['round']}회", "공인중개사"):
+            if word not in title:
+                fail(f"past/{e['id']}/index.html: title에 '{word}' 없음 → {title}")
+            if word not in h1:
+                fail(f"past/{e['id']}/index.html: h1에 '{word}' 없음 → {h1.strip()}")
+        for s in e["subjects"]:
+            p = os.path.join(ROOT, "past", e["id"], f"{s['id']}.html")
+            t = open(p, encoding="utf-8").read()
+            title = re.search(r"<title>([^<]*)</title>", t).group(1)
+            h1 = re.search(r"<h1>([\s\S]*?)</h1>", t).group(1)
+            for word in (str(e["year"]), f"제{e['round']}회", s["name"]):
+                if word not in title:
+                    fail(f"past/{e['id']}/{s['id']}.html: title에 '{word}' 없음 → {title}")
+                if word not in h1:
+                    fail(f"past/{e['id']}/{s['id']}.html: h1에 '{word}' 없음 → {h1.strip()}")
+    print("  · 회차·과목 페이지 title/h1 연도·회차·과목명 확인")
+
+
+def check_nav_menu():
+    """상단 메뉴 개편(2026-12-16) — 전문자격 · 기술자격 · 오답노트 · 소개만 남았는지 확인.
+
+      · 서순: 전문자격 → 기술자격 → 오답노트 → 소개
+      · 지운 메뉴(자격증·공인중개사·문제풀이)가 남아 있지 않다
+      · 두 메뉴가 하위 메뉴를 갖고, 항목은 가나다 오름차순이며 aria-expanded/aria-controls가 있다
+      · 하위 메뉴 항목은 그 자격의 전용 페이지(/{slug}/)를 가리킨다
+    """
+    idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    nav = re.search(r'<nav class="nav"[\s\S]*?</nav>', idx)
+    if not nav:
+        fail("index.html: 상단 메뉴(nav) 없음")
+        return
+    nav = nav.group(0)
+    for gone in (">자격증</a>", ">문제풀이</a>", ">공인중개사</a>"):
+        if gone in nav:
+            fail(f"상단 메뉴에 지운 항목이 남아 있음: {gone}")
+    order = [nav.find(">전문자격<সpan") if False else nav.find(">전문자격<"),
+             nav.find(">기술자격<"), nav.find(">오답노트</a>"), nav.find(">소개</a>")]
+    if -1 in order or order != sorted(order):
+        fail(f"상단 메뉴 서순이 전문자격→기술자격→오답노트→소개가 아님 {order}")
+    if 'href="wrong/index.html"' not in nav:
+        fail("상단 메뉴 오답노트가 전용 페이지(/wrong/)를 가리키지 않음")
+    # 하위 메뉴 2개와 접근성 속성
+    if nav.count('class="nav-drop"') != 2:
+        fail(f"하위 메뉴 묶음이 2개가 아님({nav.count('class=\"nav-drop\"')}개)")
+    for mid, expect in (("navMenuNational", ["감정평가사", "공인중개사", "주택관리사", "행정사"]),
+                        ("navMenuTech", ["건축기사", "전기기사", "정보처리기사", "컴퓨터활용능력 1급"])):
+        m = re.search(r'<div class="nav-menu" id="' + mid + r'"[^>]*>([\s\S]*?)</div>', nav)
+        if not m:
+            fail(f"하위 메뉴 {mid} 없음")
+            continue
+        names = re.findall(r'class="ns-nm">([^<]+)<', m.group(1))
+        if names != sorted(names):
+            fail(f"하위 메뉴 {mid}가 가나다 오름차순이 아님: {names}")
+        if set(names) != set(expect):
+            fail(f"하위 메뉴 {mid} 항목 불일치: {names} != {expect}")
+        if f'aria-controls="{mid}"' not in nav:
+            fail(f"하위 메뉴 버튼에 aria-controls={mid} 없음")
+    if nav.count('aria-expanded="false"') < 2 or 'aria-haspopup="true"' not in nav:
+        fail("하위 메뉴 버튼에 aria-expanded/aria-haspopup 없음")
+    if 'assets/js/nav.js' not in idx:
+        fail("index.html: nav.js 미포함")
+    js = open(os.path.join(ROOT, "assets", "js", "nav.js"), encoding="utf-8").read()
+    for frag, why in (('classList.toggle("is-open"', "하위 메뉴 토글"),
+                      ('"Escape"', "ESC 닫기"),
+                      ('document.addEventListener("click"', "바깥 클릭 닫기"),
+                      ('aria-expanded', "접근성 상태")):
+        if frag not in js:
+            fail(f"nav.js: {why} 코드 누락 → {frag}")
+    # 자격증 전용 페이지에서는 그 자격이 현재 항목으로 표시된다
+    bt = open(os.path.join(ROOT, "broker", "index.html"), encoding="utf-8").read()
+    if 'class="nav-sub" href="../broker/index.html"' not in bt or not re.search(
+            r'<a class="nav-sub" href="../broker/index.html"[^>]*aria-current="page"', bt):
+        fail("broker/index.html: 하위 메뉴에 현재 자격(공인중개사) 표시 없음")
+    print("  · 상단 메뉴(전문·기술 하위 메뉴 가나다순·오답노트·소개) 확인")
+
+
+def check_hub_tiles():
+    """허브 자격증 박스 — 교시 나열 없이 ‘N개 회차 · M문항’ 또는 준비 상태만 보이는지."""
+    import re as _re
+    idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    m = _re.search(r'<div class="cert-tiles">([\s\S]*?)</div>\s*</section>', idx)
+    if not m:
+        fail("index.html: 자격증 타일 묶음 없음")
+        return
+    tiles = m.group(1)
+    for bad in ("1차 1교시", "2차 1교시", "2차 2교시"):
+        if bad in tiles:
+            fail(f"허브 자격증 박스에 교시 문구가 남아 있음: {bad}")
+    if re.search(r"[12]\s*차\s*[1-3]\s*교시", tiles):
+        fail(f"허브 자격증 박스에 교시 나열이 남아 있음: {re.search(r'[12]\\s*차\\s*[1-3]\\s*교시', tiles).group(0)}")
+    if "개 회차 · " not in tiles:
+        fail("허브 자격증 박스에 ‘N개 회차 · M문항’ 표기가 없음")
+    n_tiles = tiles.count('class="cert-tile')
+    if n_tiles != 8:
+        fail(f"허브 자격증 타일 {n_tiles}개 != 8개")
+    for slug in ("broker", "appraiser", "housing", "admin", "arch", "elec", "eip", "com1"):
+        if f'href="{slug}/index.html"' not in tiles:
+            fail(f"허브 자격증 박스가 {slug}/ 로 연결되지 않음")
+    if tiles.count("<a class=\"cert-tile") != n_tiles:
+        fail("허브 자격증 타일 중 링크가 아닌 것이 있음")
+    print(f"  · 허브 자격증 박스(링크 {n_tiles}개 · 교시 나열 없음) 확인")
+
+
+def check_cert_pages():
+    """자격증별 전용 페이지 — 짧은 슬러그·맞춤 헤드라인·시험 구성·연도/회차 선택 영역."""
+    CERTS = [
+        ("broker", "공인중개사"), ("appraiser", "감정평가사"), ("housing", "주택관리사"),
+        ("admin", "행정사"), ("arch", "건축기사"), ("elec", "전기기사"),
+        ("eip", "정보처리기사"), ("com1", "컴퓨터활용능력 1급"),
+    ]
+    sm = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
+    for slug, name in CERTS:
+        p = os.path.join(ROOT, slug, "index.html")
+        if not os.path.exists(p):
+            fail(f"{slug}/index.html 없음")
+            continue
+        t = open(p, encoding="utf-8").read()
+        if '<h1 class="hero-h1">' not in t:
+            fail(f"{slug}/index.html: 히어로 헤드라인(h1) 없음")
+        if name not in t:
+            fail(f"{slug}/index.html: 자격 이름 '{name}' 없음")
+        if "시험 구성" not in t:
+            fail(f"{slug}/index.html: 시험 구성 안내 없음")
+        if "data-flow" not in t or 'data-year-chip' not in t:
+            fail(f"{slug}/index.html: 연도·회차 선택 영역 없음")
+        if f"<loc>{BASE_URL}/{slug}/</loc>" not in sm:
+            fail(f"sitemap에 {slug}/ 누락")
+        if f'rel="canonical" href="{BASE_URL}/{slug}/"' not in t:
+            fail(f"{slug}/index.html: canonical 불일치")
+        if 'class="stage-table"' not in t:
+            fail(f"{slug}/index.html: 시험 구성표(stage-table) 없음")
+    # 수록 전 자격은 “준비 중”을 분명히 밝힌다(있는 문제인 척하지 않는다)
+    for slug in ("appraiser", "housing", "admin", "arch", "elec", "eip", "com1"):
+        p = os.path.join(ROOT, slug, "index.html")
+        if os.path.exists(p):
+            t = open(p, encoding="utf-8").read()
+            if "준비 중" not in t:
+                fail(f"{slug}/index.html: 수록 준비 중 안내 없음")
+    print("  · 자격증별 페이지 8개(헤드라인·시험 구성·연도/회차 선택·canonical) 확인")
+
+
+def check_headline_tracking():
+    """모든 헤드라인의 자간을 ‘아주 약간’ 넓혔는지 CSS 값으로 확인한다.
+
+    기준: 헤드라인 규칙(h1·h2·h3·.sec-title·.ct-name 등)의 letter-spacing은 -0.022em ~ +0.02em.
+    예전 값(-0.03em 이하)이 남아 있으면 실패.
+    """
+    css = open(os.path.join(ROOT, "assets", "css", "site.css"), encoding="utf-8").read()
+    head_words = ("h1", "h2", "h3", ".sec-title", ".ct-name", ".hero-h1", ".card-t")
+    found = 0
+    for m in re.finditer(r'([^{}\n]+)\{([^{}]*?letter-spacing:(-?[\d.]+)em[^{}]*?)\}', css):
+        sel, body, val = m.group(1).strip(), m.group(2), float(m.group(3))
+        if not any(w in sel for w in head_words):
+            continue
+        found += 1
+        if val < -0.022 or val > 0.02:
+            fail(f"site.css 헤드라인 자간 범위 밖: {sel} → {val}em")
+    if found < 6:
+        fail(f"site.css: 헤드라인 자간 규칙이 너무 적음({found}건)")
+    for old in ("letter-spacing:-.035em", "letter-spacing:-.03em"):
+        if old in css:
+            for m in re.finditer(r'([^{}\n]+)\{[^{}]*?' + re.escape(old), css):
+                if any(w in m.group(1) for w in head_words):
+                    fail(f"site.css: 옛 좁은 자간 잔존 {m.group(1).strip()}")
+    print(f"  · 헤드라인 자간({found}개 규칙, -0.022em~+0.02em) 확인")
+
+
+def check_wrong_page():
+    """오답노트 전용 페이지와 응시 화면의 문항 필터 연동을 확인한다."""
+    p = os.path.join(ROOT, "wrong", "index.html")
+    if not os.path.exists(p):
+        fail("wrong/index.html 없음")
+        return
+    t = open(p, encoding="utf-8").read()
+    for frag in ('id="wnPanel"', "assets/js/data.js", "assets/js/wrong.js", "오답노트"):
+        if frag not in t:
+            fail(f"wrong/index.html 누락: {frag}")
+    js = open(os.path.join(ROOT, "assets", "js", "wrong.js"), encoding="utf-8").read()
+    for frag, why in (("cbt.wrong.v1", "오답 기록 키"), ("mode=wrong", "오답 다시 풀기 진입"),
+                      ("mode=study", "해설 학습 진입"), ("data-view", "묶어 보기 탭"),
+                      ("data-filter", "자격·회차·과목 필터"), ("아직 저장된 오답이 없습니다", "빈 상태 안내")):
+        if frag not in js:
+            fail(f"wrong.js: {why} 누락 → {frag}")
+    app = open(os.path.join(ROOT, "assets", "js", "app.js"), encoding="utf-8").read()
+    for frag, why in (('params.get("nos")', "문항 번호 필터"), ('params.get("no")', "시작 문항 지정")):
+        if frag not in app:
+            fail(f"app.js: {why} 미지원 → {frag}")
+    rb = open(os.path.join(ROOT, "robots.txt"), encoding="utf-8").read()
+    if "Disallow: /wrong/" not in rb:
+        fail("robots.txt: /wrong/ 색인 제외 없음(개인 기록 화면)")
+    print("  · 오답노트 페이지(기록 읽기·필터·풀이 진입·빈 상태) 확인")
+
+
 def main():
     global BASE_URL
     if "--base" in sys.argv:
@@ -552,6 +849,14 @@ def main():
     check_links()
     check_seo(exams)
     check_structure(exams)
+    check_nav_menu()
+    check_hub_tiles()
+    check_cert_pages()
+    check_headline_tracking()
+    check_wrong_page()
+    check_result_share()
+    check_jsonld()
+    check_static_titles(exams)
     check_step_reveal()
     check_no_latest_shortcut()
     check_compact_css()

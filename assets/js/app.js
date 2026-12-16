@@ -169,6 +169,20 @@
   if (subjectParam !== "all") scope = scope.filter(function (q) { return q.__subjectId === subjectParam; });
   if (mode === "wrong") scope = scope.filter(function (q) { return !!wrongMap[qid(q)]; });
   if (mode === "bookmarks") scope = scope.filter(isBookmarked);
+  /* 오답노트(/wrong/)에서 넘어온 문항 필터
+     · nos=3,14,27  → 그 번호만 골라 보여 준다(오답 다시 풀기)
+     · no=14        → 그 번호 문항에서 시작한다(해설 학습) */
+  var nosParam = (params.get("nos") || "").split(",").map(function (x) { return parseInt(x, 10); })
+    .filter(function (n) { return n > 0; });
+  if (nosParam.length && mode !== "exam") {
+    scope = scope.filter(function (q) { return nosParam.indexOf(q.no) > -1; });
+  }
+  var noParam = parseInt(params.get("no") || "0", 10);
+  if (noParam && mode !== "exam") {
+    for (var qi = 0; qi < scope.length; qi++) {
+      if (scope[qi].no === noParam) { startNo = qi + 1; break; }
+    }
+  }
   var modeLabel = { exam: "시험 모드", study: "학습 모드", wrong: "오답노트", bookmarks: "북마크" }[mode] || "문제 풀이";
   if (!scope.length) {
     /* 보여 줄 문항이 없어도 고정 바의 모드 칠과 상단 요약은 현재 모드를 말해야 한다 */
@@ -440,6 +454,49 @@
     var avg = rows.length ? Math.round(rows.reduce(function (a, r) { return a + r.p; }, 0) / rows.length * 10) / 10 : 0;
     var pass = rows.every(function (r) { return !r.fail; }) && avg >= 60;
 
+    /* 결과 한 줄 복사 — [기출이음 · 2024년 제35회 공인중개사 1차 1교시] 72.5점 · 자격 페이지 주소
+       (공유·기록용 한 줄. 클립보드가 막히면 예전 방식으로 한 번 더 시도한다.) */
+    function shareLine() {
+      var certId = exam.cert || "broker";
+      var cert = (window.CBT_CERTS || []).filter(function (c) { return c.id === certId; })[0];
+      var slug = cert ? cert.slug : certId;
+      var base = location.origin + location.pathname.replace(/[^/]*$/, "");
+      return "[기출이음 · " + (exam.title || exam.label) + "] " + pct + "점 · " + base + slug + "/";
+    }
+    function copyShare() {
+      var text = shareLine();
+      var btn = document.getElementById("shareBtn");
+      function done(ok) {
+        toast(ok ? "결과 한 줄을 복사했습니다" : "복사하지 못했습니다. 길게 눌러 복사해 주세요");
+        if (btn && ok) {
+          var old = btn.textContent;
+          btn.textContent = "복사됨 ✓";
+          btn.disabled = true;
+          setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 1600);
+        }
+      }
+      function fallback() {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-1000px";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          done(ok);
+        } catch (e) { done(false); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+      } else {
+        fallback();
+      }
+    }
+
     var html = '<div class="result-hero">';
     html += '<div class="score-ring" style="--p:' + pct + '"><div><b>' + pct + "</b><span>점 (100점 환산)</span></div></div>";
     html += '<div class="badge-pass ' + (pass ? "ok" : "no") + '">' + (pass ? "합격권" : "불합격권") + "</div>";
@@ -472,6 +529,7 @@
     html += '<button class="btn btn-primary" id="reviewBtn">해설 보며 복습</button>';
     html += '<button class="btn btn-ghost" id="wrongOnlyBtn">틀린 문제만 다시 풀기</button>';
     html += '<button class="btn btn-ghost" id="retryBtn">처음부터 다시</button>';
+    html += '<button class="btn btn-ghost" id="shareBtn" title="시험 이름·점수·자격 페이지 주소를 한 줄로 복사">결과 한 줄 복사</button>';
     html += "</div></div>";
 
     // wrong list
@@ -507,6 +565,8 @@
       render();
     };
     document.getElementById("retryBtn").onclick = function () { location.reload(); };
+    var shareBtn = document.getElementById("shareBtn");
+    if (shareBtn) shareBtn.onclick = copyShare;
     area.querySelectorAll("[data-jump]").forEach(function (b) {
       b.onclick = function () {
         state.idx = parseInt(b.dataset.jump, 10);

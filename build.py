@@ -23,15 +23,22 @@ SITE_ALT = ["기출이음 CBT", "중개사 기출이음", "자격증 기출이�
 # ── 자격증 레지스트리 ────────────────────────────────────────────────
 # 상위 허브(/Prize/)가 자격증을 먼저 고르고, 자격증 페이지가 회차·교시를 고른다.
 # 새 자격증을 실제로 수록할 때는 exams 에 data/*.json 을 넣고 status 를 "open" 으로 바꾼다.
+#
+# 2026-12-16 개편 — 상단 메뉴를 '전문자격 · 기술자격(하위 메뉴) · 오답노트 · 소개'로 바꾸고
+# 자격증마다 짧은 슬러그 디렉터리(/{slug}/)에 전용 페이지를 둔다.
+# 시험 구성(과목·문항·시간)은 시행기관 공고와 Q-Net 자격정보로 확인한 값만 적는다.
 CERTS = [
     {
         "id": "broker",
+        "slug": "broker",
         "name": "공인중개사",
         "status": "open",
         "kind": "국가전문자격",
+        "group": "national",
         "host": "한국산업인력공단 Q-Net",
-        "desc": "1차 1교시(부동산학개론·민법)부터 2차 2교시(부동산공시·부동산세법)까지, 회차별 기출을 실제 CBT 화면으로 풀고 문항별 해설로 복습합니다.",
-        "stages": [
+        "headline": ["공인중개사 기출,", "1차부터 2차 마지막 교시까지"],
+        "lead": "연도 → 차수를 고르면 그 차수의 과목이 1교시부터 차례로 열립니다. 교시마다 실제 시험 시간에 맞춰 풀고, 정답은 공단 최종정답과 전수 대조했습니다.",
+        "desc": "부동산학개론·민법부터 중개사법·부동산공법·공시법·세법까지, 회차별 기출을 실제 CBT 화면으로 풀고 문항별 해설로 복습합니다.",        "stages": [
             {"key": "1-1", "label": "1차 1교시", "subjects": "부동산학개론 40 · 민법 및 민사특별법 40", "names": "부동산학개론 · 민법 및 민사특별법", "count": 80, "minutes": 100},
             {"key": "2-1", "label": "2차 1교시", "subjects": "공인중개사법령 및 중개실무 40 · 부동산공법 40", "names": "공인중개사법령 및 중개실무 · 부동산공법", "count": 80, "minutes": 100},
             {"key": "2-2", "label": "2차 2교시", "subjects": "부동산공시에 관한 법령 및 부동산 관련 세법 40", "names": "부동산공시에 관한 법령 및 부동산 관련 세법", "count": 40, "minutes": 50},
@@ -39,32 +46,176 @@ CERTS = [
     },
     {
         "id": "appraiser",
+        "slug": "appraiser",
         "name": "감정평가사",
         "status": "soon",
         "kind": "국가전문자격",
+        "group": "national",
         "host": "한국산업인력공단 Q-Net",
-        "desc": "1차(민법·경제학·부동산학·감정평가론 등)와 2차 논술·실무 과목을 같은 화면 구조로 담을 예정입니다.",
+        "headline": ["감정평가사 1차 5과목,", "2차 논술 3교시까지"],
+        "lead": "1차는 교시별 객관식 5과목, 2차는 논술 3교시로 나뉩니다. 연도를 고르면 그 해 1차·2차 교시 선택지가 열리고, 수록이 끝난 교시부터 바로 풀 수 있습니다.",
+        "desc": "1차 5과목 200문항과 2차 논술 과목을 담습니다. 기출 수록을 준비하고 있습니다.",
         "note": "기출 수록 준비 중",
+        "stages": [
+            {"key": "1-1", "label": "1차 1교시", "subjects": "민법(총칙·물권) 40 · 경제학원론 40 · 부동산학원론 40", "count": 120, "minutes": 120},
+            {"key": "1-2", "label": "1차 2교시", "subjects": "감정평가관계법규 40 · 회계학 40", "count": 80, "minutes": 80},
+            {"key": "2-1", "label": "2차 1교시", "subjects": "감정평가실무 4문항(논술)", "count": 4, "minutes": 100},
+            {"key": "2-2", "label": "2차 2교시", "subjects": "감정평가이론 4문항(논술)", "count": 4, "minutes": 100},
+            {"key": "2-3", "label": "2차 3교시", "subjects": "감정평가 및 보상법규 4문항(논술)", "count": 4, "minutes": 100},
+        ],
+        "rounds": [
+            {"stage": 1, "label": "1차", "sub": "1·2교시 5과목"},
+            {"stage": 2, "label": "2차", "sub": "1·2·3교시 논술"},
+        ],
+        "pass": "1차는 영어를 제외한 과목에서 과목당 40점 이상·전 과목 평균 60점 이상, 2차는 과목당 40점 이상·평균 60점 이상입니다. 2차는 최소합격인원(2026년 180명) 제도가 있습니다.",
     },
     {
         "id": "housing",
+        "slug": "housing",
         "name": "주택관리사",
         "status": "soon",
         "kind": "국가전문자격",
+        "group": "national",
         "host": "한국산업인력공단 Q-Net",
-        "desc": "1차(민법·회계원리·주택관리관계법규)와 2차(주택관리실무)를 교시·과목 단위로 풀 수 있게 준비하고 있습니다.",
+        "headline": ["주택관리사 1차 3과목,", "2차 법규·실무까지"],
+        "lead": "1차는 회계원리·공동주택시설개론·민법 3과목, 2차는 주택관리 관계법규·공동주택관리실무 2과목입니다. 교시별 문항 수와 시간이 달라 교시 단위로 담습니다.",
+        "desc": "1차 3과목 120문항, 2차 2과목 80문항을 담습니다. 기출 수록을 준비하고 있습니다.",
         "note": "기출 수록 준비 중",
+        "stages": [
+            {"key": "1-1", "label": "1차 1교시", "subjects": "회계원리 40 · 공동주택시설개론 40", "count": 80, "minutes": 100},
+            {"key": "1-2", "label": "1차 2교시", "subjects": "민법(총칙·물권·채권 일부) 40", "count": 40, "minutes": 50},
+            {"key": "2-1", "label": "2차 1교시", "subjects": "주택관리 관계법규 40 · 공동주택관리실무 40 (객관식 24·주관식 16씩)", "count": 80, "minutes": 100},
+        ],
+        "rounds": [
+            {"stage": 1, "label": "1차", "sub": "1·2교시 3과목"},
+            {"stage": 2, "label": "2차", "sub": "1교시 2과목"},
+        ],
+        "pass": "1차는 과목당 40점 이상·평균 60점 이상, 2차는 같은 기준을 넘은 사람 가운데 선발예정인원 안에서 총득점 고득점 순으로 결정합니다.",
     },
     {
         "id": "admin",
+        "slug": "admin",
         "name": "행정사",
         "status": "soon",
         "kind": "국가전문자격",
+        "group": "national",
         "host": "한국산업인력공단 Q-Net",
-        "desc": "1차(민법총칙·행정법·행정학)와 2차(행정사실무법 등)를 같은 CBT 형식으로 제공할 예정입니다.",
+        "headline": ["행정사 1차 75문항,", "2차 논술 2교시까지"],
+        "lead": "1차는 민법(총칙)·행정법·행정학개론 3과목 75문항, 2차는 교시마다 논술 4문항씩 2교시입니다. 응시자격 제한이 없어 첫 국가전문자격으로 고르는 사람이 많습니다.",
+        "desc": "1차 3과목 75문항과 2차 논술 과목을 담습니다. 기출 수록을 준비하고 있습니다.",
         "note": "기출 수록 준비 중",
+        "stages": [
+            {"key": "1-1", "label": "1차 1교시", "subjects": "민법(총칙) 25 · 행정법 25 · 행정학개론 25", "count": 75, "minutes": 75},
+            {"key": "2-1", "label": "2차 1교시", "subjects": "민법(계약) 4 · 행정절차론 4 (논술 1·약술 3씩)", "count": 8, "minutes": 100},
+            {"key": "2-2", "label": "2차 2교시", "subjects": "사무관리론 4 · 행정사실무법 4 (논술 1·약술 3씩)", "count": 8, "minutes": 100},
+        ],
+        "rounds": [
+            {"stage": 1, "label": "1차", "sub": "1교시 3과목"},
+            {"stage": 2, "label": "2차", "sub": "1·2교시 논술"},
+        ],
+        "pass": "1차와 2차 모두 과목당 40점 이상·전 과목 평균 60점 이상이면 합격입니다. 2차는 최소선발인원을 정한 경우 그 인원까지 고득점 순으로 추가 결정합니다.",
+    },
+    {
+        "id": "arch",
+        "slug": "arch",
+        "name": "건축기사",
+        "status": "soon",
+        "kind": "국가기술자격",
+        "group": "tech",
+        "host": "한국산업인력공단 Q-Net",
+        "headline": ["건축기사 필기 5과목,", "실기 필답까지 한 화면에"],
+        "lead": "필기는 건축계획·건축시공·건축구조·건축설비·건축관계법규 5과목 100문항, 실기는 건축시공실무 필답형입니다. 연도를 고르면 필기·실기 선택지가 열립니다.",
+        "desc": "필기 5과목 100문항과 실기 건축시공실무를 구분해 담습니다. 국가기술자격은 시험문제가 공개되지 않아 자체 문제로 준비합니다.",
+        "note": "자체 문제 준비 중",
+        "stages": [
+            {"key": "w", "label": "필기", "subjects": "건축계획 20 · 건축시공 20 · 건축구조 20 · 건축설비 20 · 건축관계법규 20", "count": 100, "minutes": 150},
+            {"key": "p", "label": "실기", "subjects": "건축시공실무 (필답형)", "count": 0, "minutes": 180},
+        ],
+        "rounds": [
+            {"stage": 1, "label": "필기", "sub": "5과목 100문항"},
+            {"stage": 2, "label": "실기", "sub": "건축시공실무"},
+        ],
+        "pass": "필기는 과목당 40점 이상·평균 60점 이상, 실기는 100점 만점에 60점 이상입니다.",
+        "cautions": ["2027년 1월 1일부터 필기가 4과목·80문항·2시간으로 바뀌고 건축관계법규가 빠집니다(국가기술자격법 시행규칙 개정)."],
+    },
+    {
+        "id": "elec",
+        "slug": "elec",
+        "name": "전기기사",
+        "status": "soon",
+        "kind": "국가기술자격",
+        "group": "tech",
+        "host": "한국산업인력공단 Q-Net",
+        "headline": ["전기기사 필기 5과목,", "실기 설계·관리까지"],
+        "lead": "필기는 전기자기학·전력공학·전기기기·회로이론 및 제어공학·전기설비기술기준 5과목 100문항, 실기는 전기설비설계 및 관리 필답형입니다.",
+        "desc": "필기 5과목 100문항과 실기 전기설비설계 및 관리를 구분해 담습니다. 국가기술자격은 시험문제가 공개되지 않아 자체 문제로 준비합니다.",
+        "note": "자체 문제 준비 중",
+        "stages": [
+            {"key": "w", "label": "필기", "subjects": "전기자기학 20 · 전력공학 20 · 전기기기 20 · 회로이론 및 제어공학 20 · 전기설비기술기준 20", "count": 100, "minutes": 150},
+            {"key": "p", "label": "실기", "subjects": "전기설비설계 및 관리 (필답형)", "count": 0, "minutes": 150},
+        ],
+        "rounds": [
+            {"stage": 1, "label": "필기", "sub": "5과목 100문항"},
+            {"stage": 2, "label": "실기", "sub": "전기설비설계 및 관리"},
+        ],
+        "pass": "필기는 과목당 40점 이상·평균 60점 이상, 실기는 100점 만점에 60점 이상입니다.",
+    },
+    {
+        "id": "eip",
+        "slug": "eip",
+        "name": "정보처리기사",
+        "status": "soon",
+        "kind": "국가기술자격",
+        "group": "tech",
+        "host": "한국산업인력공단 Q-Net",
+        "headline": ["정보처리기사 필기 5과목,", "실기 정보처리 실무까지"],
+        "lead": "필기는 소프트웨어 설계·개발, 데이터베이스 구축, 프로그래밍 언어 활용, 정보시스템 구축관리 5과목 100문항, 실기는 정보처리 실무 필답형입니다.",
+        "desc": "필기 5과목 100문항과 실기 정보처리 실무를 구분해 담습니다. 국가기술자격은 시험문제가 공개되지 않아 자체 문제로 준비합니다.",
+        "note": "자체 문제 준비 중",
+        "stages": [
+            {"key": "w", "label": "필기", "subjects": "소프트웨어 설계 20 · 소프트웨어 개발 20 · 데이터베이스 구축 20 · 프로그래밍 언어 활용 20 · 정보시스템 구축관리 20", "count": 100, "minutes": 150},
+            {"key": "p", "label": "실기", "subjects": "정보처리 실무 (필답형)", "count": 0, "minutes": 150},
+        ],
+        "rounds": [
+            {"stage": 1, "label": "필기", "sub": "5과목 100문항"},
+            {"stage": 2, "label": "실기", "sub": "정보처리 실무"},
+        ],
+        "pass": "필기는 과목당 40점 이상·평균 60점 이상, 실기는 100점 만점에 60점 이상입니다.",
+        "cautions": ["2027년 1월 1일부터 필기가 4과목·80문항·2시간으로 바뀝니다(소프트웨어 설계가 다른 과목에 흡수)."],
+    },
+    {
+        "id": "com1",
+        "slug": "com1",
+        "name": "컴퓨터활용능력 1급",
+        "status": "soon",
+        "kind": "국가기술자격",
+        "group": "tech",
+        "host": "대한상공회의소 자격평가사업단",
+        "headline": ["컴활 1급 필기 3과목,", "실기 두 과목까지"],
+        "lead": "필기는 컴퓨터 일반·스프레드시트 일반·데이터베이스 일반 3과목 60문항 60분, 실기는 스프레드시트 실무·데이터베이스 실무 작업형 90분입니다.",
+        "desc": "필기 3과목 60문항과 실기 두 과목을 구분해 담습니다. 시험문제가 공개되지 않아 자체 문제로 준비합니다.",
+        "note": "자체 문제 준비 중",
+        "stages": [
+            {"key": "w", "label": "필기", "subjects": "컴퓨터 일반 20 · 스프레드시트 일반 20 · 데이터베이스 일반 20", "count": 60, "minutes": 60},
+            {"key": "p", "label": "실기", "subjects": "스프레드시트 실무 · 데이터베이스 실무 (작업형 10문항 이내)", "count": 0, "minutes": 90},
+        ],
+        "rounds": [
+            {"stage": 1, "label": "필기", "sub": "3과목 60문항"},
+            {"stage": 2, "label": "실기", "sub": "작업형 2과목"},
+        ],
+        "pass": "필기는 과목당 40점 이상·평균 60점 이상, 실기는 두 과목 모두 70점 이상이어야 합니다.",
     },
 ]
+GROUP_LABEL = {"national": "전문자격", "tech": "기술자격"}
+# 가나다 오름차순 — 상단 하위 메뉴와 허브 타일의 순서를 데이터에서 바로 만든다.
+for _g in ("national", "tech"):
+    _sorted = sorted([c for c in CERTS if c["group"] == _g], key=lambda c: c["name"])
+    CERTS[:] = [c for c in CERTS if c["group"] != _g]
+    # 자리 유지를 위해 그룹 순서대로 다시 끼워 넣는다(전문자격 먼저, 기술자격 다음)
+    if _g == "national":
+        CERTS[0:0] = _sorted
+    else:
+        CERTS.extend(_sorted)
 CERT_BY_ID = {c["id"]: c for c in CERTS}
 STAGE_LABEL = {"1-1": "1차 1교시", "2-1": "2차 1교시", "2-2": "2차 2교시"}
 STAGE_ORDER = ["1-1", "2-1", "2-2"]
@@ -96,7 +247,7 @@ GTAG_HEAD = ("<!-- Google tag (gtag.js) -->\n"
 KEYWORDS = "기출이음, 자격증 기출문제, 기출문제 CBT, 국가자격 기출, 민간자격 기출, 무료 모의고사, 공인중개사 기출"
 
 # 검색엔진 소유확인 토큰 (발급 후 여기에 넣고 build.py 재실행)
-ASSET_VER = "20261216f"
+ASSET_VER = "20261216g"
 VERIFY = {
     "google": "-vf8beqqq_z0qIx0wGO8GoXndQF-ZUNi3xJti7qgkY8",
     "naver": "cbdb818aa2982820022f46deac7fc4cd27b72416",
@@ -346,21 +497,45 @@ THEME_SCRIPT = """<script>
 </script>"""
 
 
-def header(rel="", active="", exam=None):
-    def cls(k):
-        return ' aria-current="page"' if k == active else ""
-    exam = exam or {"id": "j37-1st", "title": "공인중개사 기출"}
+def nav_html(rel="", active="", cert=None):
+    """상단 메뉴 — 전문자격 · 기술자격(하위 메뉴) · 오답노트 · 소개.
+
+    2026-12-16 사용자 지시: 기존 `자격증`·`공인중개사`·`문제풀이`를 지우고 `전문자격`·`기술자격`
+    두 메뉴를 신설한다. 누르면 아래로 하위 메뉴가 펼쳐지고, 하위 메뉴의 자격은 가나다
+    오름차순으로 놓는다. 하위 메뉴의 자격을 누르면 그 자격의 전용 페이지로 바로 간다.
+    """
+    def group_drop(group, label, group_label):
+        cs = [c for c in CERTS if c["group"] == group]
+        on_group = bool(cert) and any(c["id"] == cert for c in cs)
+        items = "".join(
+            f'\n        <a class="nav-sub" href="{rel}{c["slug"]}/index.html" role="menuitem"'
+            + (' aria-current="page"' if c["id"] == cert else "")
+            + f'><span class="ns-nm">{esc(c["name"])}</span>'
+            f'<span class="ns-tag{" is-open" if c["status"] == "open" else ""}">'
+            f'{"수록 중" if c["status"] == "open" else "준비 중"}</span></a>'
+            for c in cs)
+        mid = "navMenuNational" if group == "national" else "navMenuTech"
+        return (f'\n    <div class="nav-drop" data-drop>'
+                f'<button type="button" class="nav-drop-btn{" is-active" if on_group else ""}" data-drop-btn '
+                f'aria-expanded="false" aria-haspopup="true" aria-controls="{mid}">{label}'
+                f'<span class="nav-caret" aria-hidden="true"></span></button>'
+                f'<div class="nav-menu" id="{mid}" aria-label="{label} 목록">'
+                f'<span class="nav-menu-head">{group_label}</span>{items}</div></div>')
+    wrong_cur = ' aria-current="page"' if active == "wrong" else ""
+    about_cur = ' aria-current="page"' if active == "about" else ""
+    return (f'<nav class="nav" id="siteNav" aria-label="주요 메뉴">'
+            + group_drop("national", "전문자격", "국가전문자격")
+            + group_drop("tech", "기술자격", "국가기술자격")
+            + f'\n    <a class="nav-link" href="{rel}wrong/index.html"{wrong_cur}>오답노트</a>'
+            + f'\n    <a class="nav-link" href="{rel}about.html"{about_cur}>소개</a>\n  </nav>')
+
+
+def header(rel="", active="", exam=None, cert=None):
     return f"""<header class="site-header">
   <div class="wrap">
     <a class="logo" href="{rel}index.html" aria-label="{SITE} 자격증 기출 홈">{LOGO_MARK}<span class="logo-word">{WORDMARK}</span></a>
-    <nav class="nav" aria-label="주요 메뉴">
-      <a href="{rel}index.html"{cls('certs')}>자격증</a>
-      <a href="{rel}broker/index.html"{cls('past')}>공인중개사</a>
-      <a href="{rel}cbt.html?exam={exam['id']}&amp;mode=study"{cls('study')}>문제풀이</a>
-      <a href="{rel}cbt.html?exam={exam['id']}&amp;mode=wrong">오답노트</a>
-      <a href="{rel}about.html"{cls('about')}>소개</a>
-    </nav>
-    <div class="header-tools"><button class="icon-btn" id="themeBtn" aria-label="테마 전환"></button></div>
+  {nav_html(rel, active, cert)}
+    <div class="header-tools"><button class="icon-btn nav-toggle" id="navToggle" data-nav-toggle aria-expanded="false" aria-controls="siteNav" aria-label="메뉴 열기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="icon-btn" id="themeBtn" aria-label="테마 전환"></button></div>
   </div>
 </header>"""
 
@@ -374,20 +549,19 @@ def footer(rel="", exams=None):
         f'      <a href="{rel}past/{e["id"]}/civil.html">제{e["round"]}회 민법</a>\n'
         for e in exams[:1])
     latest = exams[0]["id"] if exams else "j37-1st"
+    cert_links = "".join(
+        f'      <a href="{rel}{c["slug"]}/index.html">{esc(c["name"])}</a>\n' for c in CERTS)
     return f"""<footer class="site-footer">
   <div class="wrap footer-grid">
     <div><div class="brandline">{WORDMARK}</div>
       <small>자격증 기출문제를 실제 CBT 화면으로 풀고, 문항별 해설과 오답노트로 복습하는 학습 사이트입니다. 시험문제지와 정답은 한국산업인력공단 Q-Net의 공공누리 제 #1유형 자료를 이용했습니다.</small></div>
     <div><h4>자격증</h4>
       <a href="{rel}index.html">자격증 선택</a>
-      <a href="{rel}broker/index.html">공인중개사 1차·2차</a>
-      <a href="{rel}broker/index.html#stage-1-1">1차 1교시 기출</a>
-      <a href="{rel}broker/index.html#stage-2-1">2차 1교시 기출</a>
-      <a href="{rel}broker/index.html#stage-2-2">2차 2교시 기출</a></div>
+{cert_links}    </div>
     <div><h4>문제 풀이</h4>
       <a href="{rel}cbt.html?exam={latest}&amp;mode=exam">실전 모의고사</a>
       <a href="{rel}cbt.html?exam={latest}&amp;mode=study">학습 모드</a>
-      <a href="{rel}cbt.html?exam={latest}&amp;mode=wrong">오답노트</a>
+      <a href="{rel}wrong/index.html">오답노트</a>
       <a href="{rel}cbt.html?exam={latest}&amp;mode=bookmarks">북마크</a></div>
     <div><h4>기출·해설</h4>
 {rounds}{specials}    </div>
@@ -404,11 +578,12 @@ def footer(rel="", exams=None):
   </div>
 </footer>
 {THEME_SCRIPT}
+<script src="{rel}assets/js/nav.js?v={ASSET_VER}" defer></script>
 <script src="{rel}assets/js/flow.js?v={ASSET_VER}" defer></script>
 <script src="{rel}assets/js/ads.js?v={ASSET_VER}" defer></script>"""
 
 
-def page(title, desc, body, rel="", active="", jsonld=None, canonical="", exams=None, extra_head="", ogtype="article"):
+def page(title, desc, body, rel="", active="", jsonld=None, canonical="", exams=None, extra_head="", ogtype="article", cert=None):
     can = f'<link rel="canonical" href="{BASE_URL}/{canonical}">\n' 
     ld = ""
     if jsonld:
@@ -433,7 +608,7 @@ def page(title, desc, body, rel="", active="", jsonld=None, canonical="", exams=
 {ADSENSE_HEAD}{can}{ld}</head>
 <body>
 <a class="skip" href="#main">본문으로 바로 가기</a>
-{header(rel, active)}
+{header(rel, active, cert=cert)}
 {body}
 {footer(rel, exams)}
 </body>
@@ -814,30 +989,31 @@ def _cert_stats(exams, cid):
 
 
 def cert_tiles(exams):
-    """허브의 자격증 선택 타일 — 수록이 끝난 자격증은 전용 화면(/{id}/)으로 넘긴다.
+    """허브의 자격증 선택 타일 — 자격은 모두 전용 화면(/{slug}/)으로 넘긴다.
 
     허브에는 자격증만 둔다. 연도·차수·교시 선택은 자격증 전용 화면이 맡는다(2026-12-16 개편).
+    타일에는 교시를 나열하지 않고 ‘N개 회차 · M문항’처럼 회차와 문항 수만 적는다
+    (2026-12-16 추가 지시). 수록 전 자격은 준비 상태만 간결히 보인다.
     """
     tiles = ""
     for c in CERTS:
         if c["status"] == "open":
             st = _cert_stats(exams, c["id"])
-            stage_chips = "".join(f'<span class="ct-chip">{esc(s["label"])}</span>' for s in c.get("stages", []))
-            tiles += f"""<a class="cert-tile is-open" href="{c['id']}/index.html">
+            tiles += f"""<a class="cert-tile is-open" href="{c['slug']}/index.html">
   <span class="ct-top"><span class="chip ok">수록 중</span><span class="chip">{esc(c['kind'])}</span></span>
   <h3 class="ct-name">{esc(c['name'])}</h3>
   <p class="ct-desc">{esc(c['desc'])}</p>
-  <span class="ct-meta">{stage_chips}<span class="ct-chip is-strong">{st['rounds']}개 회차</span><span class="ct-chip is-strong">{st['q']}문항</span></span>
+  <span class="ct-meta"><span class="ct-chip is-strong">{st['rounds']}개 회차 · {st['q']:,}문항</span></span>
   <span class="ct-foot">출처 · {esc(c['host'])} (공공누리 제1유형)</span>
 </a>"""
         else:
-            tiles += f"""<div class="cert-tile is-soon" aria-disabled="true">
+            tiles += f"""<a class="cert-tile is-soon" href="{c['slug']}/index.html">
   <span class="ct-top"><span class="chip">준비 중</span><span class="chip">{esc(c['kind'])}</span></span>
   <h3 class="ct-name">{esc(c['name'])}</h3>
   <p class="ct-desc">{esc(c['desc'])}</p>
   <span class="ct-meta"><span class="ct-chip">{esc(c.get('note', '기출 수록 준비 중'))}</span></span>
-  <span class="ct-foot">같은 구조로 교시·과목 단위 풀이를 제공할 예정입니다</span>
-</div>"""
+  <span class="ct-foot">시험 구성·일정 보기 →</span>
+</a>"""
     return f'<div class="cert-tiles">{tiles}</div>'
 
 
@@ -856,10 +1032,10 @@ def hub_page(exams):
         stage_rows += (f"<tr><td><b>{esc(s['label'])}</b></td><td>{esc(s['subjects'])}</td>"
                        f"<td style=\"text-align:center\">{s['count']}문항</td>"
                        f"<td style=\"text-align:center\">{s['minutes']}분</td></tr>")
-    title = brand_title("국가·민간 자격증 기출문제 CBT — 자격증을 고르면 연도 → 차수 → 교시 순서로")
+    title = brand_title("전문자격·기술자격 기출문제 CBT — 자격증을 고르면 연도 → 차수 → 교시 순서로")
     desc = (f"{SITE}은 자격증별 기출문제를 한곳에서 실제 CBT 화면으로 푸는 무료 학습 허브입니다. "
             f"자격증을 고르면 그 자격증 기출 화면에서 연도를 고르고, 이어 차수와 교시·과목을 차례로 골라 풉니다. "
-            f"국가·민간 자격증을 같은 화면·같은 해설 형식으로 담고, 지금은 {len(CERTS)}종 가운데 {open_n}종"
+            f"국가전문자격 4종과 국가기술자격 4종을 같은 화면·같은 해설 형식으로 담고, 지금은 {len(CERTS)}종 가운데 {open_n}종"
             f"(공인중개사 {broker['rounds']}개 회차 {total_q}문항)을 수록했습니다. "
             "타이머·OMR·자동 채점·문항별 해설·오답노트를 모든 자격증에 똑같이 제공합니다.")
     jsonld = [
@@ -879,7 +1055,7 @@ def hub_page(exams):
             "name": "자격증 선택",
             "itemListElement": [
                 {"@type": "ListItem", "position": i + 1, "name": c["name"],
-                 "url": f"{BASE_URL}/{c['id']}/" if c["status"] == "open" else f"{BASE_URL}/"}
+                 "url": f"{BASE_URL}/{c['slug']}/"}
                 for i, c in enumerate(CERTS)
             ],
         },
@@ -888,7 +1064,7 @@ def hub_page(exams):
             "@type": "FAQPage",
             "mainEntity": [
                 {"@type": "Question", "name": "어떤 자격증 기출문제를 풀 수 있나요?",
-                 "acceptedAnswer": {"@type": "Answer", "text": f"지금은 공인중개사 {broker['rounds']}개 회차 {total_q}문항을 수록했습니다. 감정평가사·주택관리사·행정사는 같은 화면 구조로 순차 추가합니다."}},
+                 "acceptedAnswer": {"@type": "Answer", "text": f"지금은 공인중개사 {broker['rounds']}개 회차 {total_q}문항을 수록했습니다. 감정평가사·주택관리사·행정사(국가전문자격)와 건축기사·전기기사·정보처리기사·컴퓨터활용능력 1급(국가기술자격)은 시험 구성 안내와 함께 순차 추가합니다."}},
                 {"@type": "Question", "name": "공인중개사는 몇 교시까지 있나요?",
                  "acceptedAnswer": {"@type": "Answer", "text": "1차 1교시(부동산학개론 40·민법 및 민사특별법 40, 80문항 100분), 2차 1교시(공인중개사법령 및 중개실무 40·부동산공법 40, 80문항 100분), 2차 2교시(부동산공시에 관한 법령 및 부동산 관련 세법 40문항, 50분)입니다."}},
                 {"@type": "Question", "name": "회원가입이나 결제가 필요한가요?",
@@ -929,7 +1105,7 @@ def hub_page(exams):
   <h2 class="sec-title">공인중개사 교시 구성</h2>
   <p class="sec-sub">공인중개사는 1차 1교시, 2차 1교시, 2차 2교시로 나뉩니다. 교시마다 과목과 문항 수, 시험 시간이 다릅니다.</p>
   <div class="prose" style="max-width:none">
-    <table>
+    <table class="stage-table">
       <thead><tr><th>교시</th><th>과목</th><th style="text-align:center">문항</th><th style="text-align:center">시간</th></tr></thead>
       <tbody>{stage_rows}</tbody>
     </table>
@@ -950,7 +1126,7 @@ def hub_page(exams):
   <h2>왜 자격증 → 연도 → 차수 순서인가</h2>
   <p><b><span class="wm-a">기출</span><span class="wm-em">이음</span></b>은 자격증마다 다른 시험 구조를 그대로 담습니다. 공인중개사는 1차·2차와 교시가 나뉘고, 자격증이 바뀌면 과목 이름과 문항 수가 달라집니다. 그래서 ① 자격증을 고르고 ② 연도를 고른 뒤 ③ 차수를 고르면, 그 차수의 과목이 1교시부터 차례로 열립니다. 자격증과 연도·차수를 한 화면에 몰아 두지 않고, 자격증을 고르면 그 자격증 기출 화면으로 옮겨 가서 고르게 한 것도 같은 이유입니다. 새 자격증이 늘어도 같은 화면과 같은 해설 형식을 그대로 쓰기 때문에, 한 번 익힌 사용법이 다른 자격증에서도 통합니다.</p>
   <h2>자주 묻는 질문</h2>
-  <p><b>다른 자격증은 언제 열리나요?</b> 감정평가사·주택관리사·행정사를 같은 구조로 준비하고 있습니다. 시험문제지와 정답의 이용 조건(공공누리 유형)을 확인한 뒤 수록하며, 준비가 끝난 자격증부터 타일이 열립니다.</p>
+  <p><b>다른 자격증은 언제 열리나요?</b> 국가전문자격(감정평가사·공인중개사·주택관리사·행정사)과 국가기술자격(건축기사·전기기사·정보처리기사·컴퓨터활용능력 1급)을 같은 구조로 준비하고 있습니다. 자격마다 시험 구성과 문항 수가 달라, 자격증 페이지에 과목·문항·시간을 먼저 정리해 두고 수록이 끝난 교시부터 하나씩 열립니다.</p>
   <p><b>정답은 어떻게 확인했나요?</b> 한국산업인력공단 Q-Net 자료실의 시험문제지와 최종정답 PDF를 내려받아 문항별로 대조했습니다. 복수정답으로 처리된 문항도 그대로 반영합니다.</p>
   <p><b>저작권 문제는 없나요?</b> 국가전문자격 시험문제지·최종정답은 공공누리 제1유형(출처표시)으로 공개되어 상업적 이용과 변경이 가능합니다. 출처를 표시하고 해설은 이 사이트가 직접 작성했습니다.</p>
 </div></section>
@@ -1017,15 +1193,15 @@ def broker_page(exams, cert=None):
 <section class="hero"><div class="wrap hero-grid">
   <div>
     <span class="chip brand">공인중개사 · 국가전문자격</span>
-    <h1 class="hero-h1"><span class="hl"><span class="nw">공인중개사 기출,</span> <span class="nw">1차부터</span></span><span class="hl"><span class="nw">2차 마지막 교시까지</span></span></h1>
-    <p class="lead">연도 → 차수를 고르면 그 차수의 과목이 1교시부터 차례로 열립니다. 교시마다 실제 시험 시간에 맞춰 풀고, 정답은 공단 최종정답과 전수 대조했습니다.</p>
+    {hero_headline(cert)}
+    <p class="lead">{esc(cert.get('lead', ''))}</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="#select">연도 → 차수 고르기</a>
     </div>
     <div class="stats">
       <div><b>{total_q}</b><span>수록 문항</span></div>
       <div><b>{len(rounds)}</b><span>회차</span></div>
-      <div><b>3</b><span>교시</span></div>
+      <div><b>{len(cert.get('stages', []))}</b><span>교시</span></div>
       <div><b>0원</b><span>이용료</span></div>
     </div>
   </div>
@@ -1033,6 +1209,16 @@ def broker_page(exams, cert=None):
     <div class="row"><span class="chip brand">수록</span><span class="chip">{years[0]}–{years[-1]}년</span></div>
     <h3>{len(rounds)}개 회차 · {len(cert.get('stages', []))}교시 · {total_q}문항</h3>
     <ul class="recap">{recap}</ul>
+  </div>
+</div></section>
+
+<section id="cfg"><div class="wrap">
+  <h2 class="sec-title">시험 구성</h2>
+  <p class="sec-sub">공인중개사는 1차 1교시, 2차 1교시, 2차 2교시로 나뉩니다. 교시마다 과목과 문항 수, 시험 시간이 다릅니다.</p>
+  <div class="prose" style="max-width:none">
+    {stage_table(cert)}
+    <p>과목별 100점 환산 40점 이상, 전 과목 평균 60점 이상이면 합격입니다. 한 과목이라도 40점 미만이면 불합격이므로, 교시별로 약한 과목을 먼저 확인하는 편이 좋습니다.</p>
+    <p style="color:var(--sub)">출처: {esc(cert['host'])}. 시험 일정과 출제범위는 회차마다 공고로 달라지므로 원서접수 전에 시행기관 공고를 확인하세요.</p>
   </div>
 </div></section>
 
@@ -1065,7 +1251,247 @@ def broker_page(exams, cert=None):
 </div></section>
 </main>"""
     write("broker/index.html", page(title, desc, body, rel="../", active="past", jsonld=jsonld,
-                                   canonical="broker/", exams=exams))
+                                   canonical="broker/", exams=exams, cert="broker"))
+
+
+def hero_headline(cert):
+    """자격증별 히어로 헤드라인 — 자격마다 다른 문장을 두 줄로 나눠 넣는다."""
+    lines = cert.get("headline") or [cert["name"], "기출문제를 한 화면에"]
+    spans = "".join(f'<span class="hl"><span class="nw">{esc(l)}</span></span>' for l in lines)
+    return f'<h1 class="hero-h1">{spans}</h1>'
+
+
+def stage_table(cert):
+    """시험 구성표 — 교시·구분 / 과목 / 문항 / 시간."""
+    rows = ""
+    for s in cert.get("stages", []):
+        cnt = f"{s['count']}문항" if s.get("count") else "필답·작업형"
+        rows += (f"<tr><td><b>{esc(s['label'])}</b></td><td>{esc(s['subjects'])}</td>"
+                 f"<td style=\"text-align:center\">{cnt}</td>"
+                 f"<td style=\"text-align:center\">{s['minutes']}분</td></tr>")
+    return ("<table class=\"stage-table\"><thead><tr><th>교시·구분</th><th>과목</th>"
+            "<th style=\"text-align:center\">문항</th>"
+            "<th style=\"text-align:center\">시간</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table>")
+
+
+def soon_select_note(cert):
+    if cert["group"] == "tech":
+        return ("국가기술자격은 시험문제와 답안을 공개하지 않습니다(문제은행·CBT 방식). "
+                "그래서 공단 출제기준에 맞춘 자체 문제로 교시·과목 단위 풀이를 준비하고 있습니다.")
+    return ("시험문제지 공개 범위와 이용 조건을 확인한 뒤, 수록이 끝난 교시부터 차례로 엽니다. "
+            "그 전에도 연도를 골라 그 해 시험 구성을 확인할 수 있습니다.")
+
+
+def soon_flow(cert, rel="../"):
+    """미수록 자격의 연도·회차 선택 영역.
+
+    수록된 자격(공인중개사)과 같은 화면 구조로 연도 → 차수/구분을 고르게 하되, 아직 문항이
+    없으므로 고른 단계마다 ‘준비 중’ 안내와 그 차수의 시험 구성을 보여 준다.
+    같은 flow.js를 그대로 쓰기 위해 패널에 data-missing="1"을 붙인다.
+    """
+    years = [2026, 2025, 2024]
+    rounds = cert.get("rounds") or [{"stage": 1, "label": "1차", "sub": ""}]
+    year_chips = "".join(
+        f'<button type="button" class="fchip" data-year-chip data-year="{y}" aria-pressed="false">'
+        f'<b>{y}년</b><span class="fc-sub">기출 준비 중</span></button>' for y in years)
+    stage_chips = "".join(
+        f'<button type="button" class="fchip" data-stage-chip data-stage="{r["stage"]}" '
+        f'data-sub="{esc(r["sub"])}" aria-pressed="false"><b>{esc(r["label"])}</b>'
+        f'<span class="fc-sub">{esc(r["sub"])}</span></button>' for r in rounds)
+    panels = ""
+    note = esc(soon_select_note(cert))
+    for y in years:
+        for r in rounds:
+            st = [s for s in cert.get("stages", [])
+                  if (r["label"] == "1차" and s["label"].startswith("1차"))
+                  or (r["label"] == "2차" and s["label"].startswith("2차"))
+                  or (r["label"] in ("필기", "실기") and s["label"] == r["label"])]
+            line = " · ".join(f'{s["label"]} {s["subjects"]}' for s in st) or esc(r["sub"])
+            total = sum(s["count"] for s in st)
+            tot = f" · {total}문항" if total else ""
+            panels += (f'<div class="flow-panel" data-cert="{cert["id"]}" data-year="{y}" '
+                       f'data-stage="{r["stage"]}" data-missing="1">'
+                       f'<div class="flow-empty"><h3>{y}년 {esc(r["label"])}는 준비 중입니다</h3>'
+                       f'<p>{line}{tot}</p>'
+                       f'<p style="margin-top:6px">{note}</p></div></div>')
+    steps = ('<li class="flow-step is-done"><span class="fs-n">1</span><span class="fs-t">'
+             f'<span class="fs-l">자격증</span><b class="fs-v">{esc(cert["name"])}</b></span></li>'
+             '<li class="flow-step"><span class="fs-n">2</span><span class="fs-t">'
+             '<span class="fs-l">연도</span><b class="fs-v" data-val="year">선택 전</b></span></li>'
+             '<li class="flow-step"><span class="fs-n">3</span><span class="fs-t">'
+             '<span class="fs-l">차수</span><b class="fs-v" data-val="stage">선택 전</b></span></li>')
+    return f"""<section class="flow" id="select" data-flow data-cert="{cert["id"]}" data-cert-name="{esc(cert["name"])}">
+  <h2 class="sec-title">기출문제 선택</h2>
+  <p class="sec-sub">연도를 고르면 차수 선택지가 열립니다. 지금은 수록 준비 중이라 연도·차수를 고르면 그 회차의 시험 구성과 준비 상태를 보여 줍니다.</p>
+  <ol class="flow-steps">{steps}</ol>
+  <div class="flow-row" data-row="year"><div class="flow-label"><span class="fl-n">2</span>연도</div>
+    <div class="flow-chips">{year_chips}</div></div>
+  <div class="flow-row" data-row="stage"><div class="flow-label"><span class="fl-n">3</span>차수</div>
+    <div class="flow-chips">{stage_chips}</div>
+    <p class="flow-hint" data-hint hidden></p></div>
+  <p class="flow-live" data-live aria-live="polite"></p>
+  <div class="flow-out">{panels}</div>
+</section>"""
+
+
+def soon_cert_page(exams, cert):
+    """수록 전 자격의 전용 페이지 — 자격에 맞춘 헤드라인·시험 구성·연도/회차 선택 영역."""
+    slug = cert["slug"]
+    stages = cert.get("stages", [])
+    total_q = sum(s.get("count") or 0 for s in stages)
+    kind = cert["kind"]
+    same_group = [c for c in CERTS if c["group"] == cert["group"] and c["id"] != cert["id"]]
+    group_links = "".join(
+        f'<a class="chip-stage" href="../{c["slug"]}/index.html">{esc(c["name"])}</a>' for c in same_group)
+    other_group = "tech" if cert["group"] == "national" else "national"
+    other_links = "".join(
+        f'<a class="chip-stage" href="../{c["slug"]}/index.html">{esc(c["name"])}</a>'
+        for c in CERTS if c["group"] == other_group)
+    cautions = "".join(f"<p>{esc(x)}</p>" for x in cert.get("cautions", []))
+    pass_line = f"<p>{esc(cert['pass'])}</p>" if cert.get("pass") else ""
+    title = brand_title(f"{cert['name']} 기출문제 — 시험 구성·문항·시간 안내 (수록 준비 중)")
+    desc = (f"{SITE} {cert['name']}({kind}) 기출문제 안내 페이지입니다. "
+            f"{esc(cert.get('lead', ''))} "
+            f"교시·구분 {len(stages)}개, 문항 합계 {total_q}문항. 기출문제는 수록을 준비하고 있습니다. "
+            f"시행기관: {cert['host']}.")
+    jsonld = [
+        {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": title,
+            "url": f"{BASE_URL}/{slug}/",
+            "inLanguage": "ko",
+            "description": desc,
+            "isPartOf": {"@type": "WebSite", "name": SITE, "url": BASE_URL + "/"},
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "자격증", "item": BASE_URL + "/"},
+                {"@type": "ListItem", "position": 2, "name": cert["name"], "item": f"{BASE_URL}/{slug}/"},
+            ],
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {"@type": "Question", "name": f"{cert['name']} 시험은 몇 과목·몇 문항인가요?",
+                 "acceptedAnswer": {"@type": "Answer", "text": " ".join(
+                     f"{s['label']} {s['subjects']} ({s['minutes']}분)" for s in stages)}},
+                {"@type": "Question", "name": f"{cert['name']} 기출문제는 언제 풀 수 있나요?",
+                 "acceptedAnswer": {"@type": "Answer", "text": cert.get("note", "기출 수록 준비 중") + "입니다. 수록이 끝난 교시부터 이 화면에서 연도·차수를 골라 바로 풉니다."}},
+            ],
+        },
+    ]
+    body = f"""<main id="main">
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <span class="chip brand">{esc(cert['name'])} · {esc(kind)}</span>
+    {hero_headline(cert)}
+    <p class="lead">{esc(cert.get('lead', ''))}</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#select">연도 → 차수 고르기</a>
+      <a class="btn btn-ghost" href="#exam">시험 구성 보기</a>
+    </div>
+    <div class="stats">
+      <div><b>{len(stages)}</b><span>교시·구분</span></div>
+      <div><b>{total_q}</b><span>문항 합계</span></div>
+      <div><b>준비 중</b><span>기출 수록</span></div>
+      <div><b>0원</b><span>이용료</span></div>
+    </div>
+  </div>
+  <div class="hero-card">
+    <div class="row"><span class="chip brand">{esc(kind)}</span><span class="chip">{esc(cert.get('note', '기출 수록 준비 중'))}</span></div>
+    <h3>{esc(cert['host'])}</h3>
+    <p>수록이 끝나면 이 화면에서 연도와 차수를 골라 실제 시험 시간에 맞춰 풀 수 있습니다. 정답·해설도 같은 형식으로 정리합니다.</p>
+  </div>
+</div></section>
+
+<section id="exam"><div class="wrap">
+  <h2 class="sec-title">시험 구성</h2>
+  <p class="sec-sub">교시·구분마다 과목과 문항 수, 시험 시간이 다릅니다. 시행기관 공고와 Q-Net 자격정보로 확인한 값입니다.</p>
+  <div class="prose" style="max-width:none">
+    {stage_table(cert)}
+    {pass_line}
+    {cautions}
+    <p style="color:var(--sub)">출처: {esc(cert['host'])}. 시험 일정과 출제범위는 회차마다 공고로 달라지므로 원서접수 전에 시행기관 공고를 확인하세요.</p>
+  </div>
+</div></section>
+
+<section id="rounds" aria-label="기출문제 선택"><div class="wrap">
+  {soon_flow(cert, rel="../")}
+  <div class="ad-slot" data-ad="home-mid"><div class="ad-inner">광고 영역</div></div>
+</div></section>
+
+<section><div class="wrap prose">
+  <h2>{esc(cert['name'])} 기출문제, 무엇부터 볼까</h2>
+  <p>수록이 끝난 교시부터 이 화면에서 바로 풀 수 있습니다. 그 전에는 위 시험 구성표로 과목과 문항 수를 먼저 확인하고, 교시별 시간 배분을 미리 정해 두면 실제 응시 때 도움이 됩니다.</p>
+  <h2>다른 {esc(kind)}</h2>
+  <div class="stage-siblings" style="margin-top:8px"><span>{esc(cert['kind'])}</span>{group_links}</div>
+  <div class="stage-siblings" style="margin-top:6px"><span>다른 자격 구분</span>{other_links}</div>
+  <p style="margin-top:12px"><a href="../index.html">자격증 전체 보기</a></p>
+</div></section>
+</main>"""
+    write(f"{slug}/index.html",
+          page(title, desc, body, rel="../", active="past", jsonld=jsonld,
+               canonical=f"{slug}/", exams=exams, cert=cert["id"]))
+
+
+def wrong_page(exams):
+    """오답노트 전용 페이지 — 브라우저에 저장된 풀이·오답 기록을 자격·회차·과목별로 보여 준다.
+
+    기록은 응시 화면(app.js)이 localStorage(cbt.wrong.v1)에 남긴다. 이 페이지는 읽기만 하고,
+    고른 범위로 응시 화면(mode=wrong / mode=study)에 바로 들어가는 링크를 만든다.
+    """
+    title = brand_title("오답노트 — 자격·회차·과목별 틀린 문항 모아 보기")
+    desc = (f"{SITE} 오답노트입니다. 문제를 풀며 틀린 문항을 자격시험별·회차별·과목별로 모아 보고, "
+            "같은 문항을 다시 풀거나 해설로 복습합니다. 기록은 이 브라우저에만 저장됩니다.")
+    jsonld = {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": title,
+        "url": f"{BASE_URL}/wrong/",
+        "inLanguage": "ko",
+        "description": desc,
+        "isPartOf": {"@type": "WebSite", "name": SITE, "url": BASE_URL + "/"},
+    }
+    body = f"""<main id="main">
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <span class="chip brand">오답노트</span>
+    <h1 class="hero-h1"><span class="hl"><span class="nw">틀린 문항만 모아,</span></span><span class="hl"><span class="nw">다시 풀고 해설로 복습</span></span></h1>
+    <p class="lead">문제를 풀다 틀린 문항은 자동으로 이 브라우저에 쌓입니다. 자격시험·회차·과목별로 모아 보고, 그 자리에서 다시 풀거나 해설로 넘어갑니다.</p>
+    <div class="hero-actions">
+      <a class="btn btn-ghost" href="../index.html">자격증 선택</a>
+    </div>
+    <div class="stats" id="wnStats">
+      <div><b id="wnCnt">0</b><span>틀린 문항</span></div>
+      <div><b id="wnExams">0</b><span>회차</span></div>
+      <div><b id="wnSubj">0</b><span>과목</span></div>
+      <div><b>이 브라우저</b><span>저장 위치</span></div>
+    </div>
+  </div>
+  <div class="hero-card">
+    <div class="row"><span class="chip brand">기록 안내</span><span class="chip">회원가입 없이</span></div>
+    <h3>기록은 이 기기에만 저장됩니다</h3>
+    <p>오답 기록은 브라우저 저장소(localStorage)에만 남습니다. 다른 기기나 다른 브라우저에서는 보이지 않고, 방문 기록·사이트 데이터를 지우면 함께 지워집니다.</p>
+  </div>
+</div></section>
+
+<section id="wnBody"><div class="wrap">
+  <div class="wn-panel" id="wnPanel">
+    <p class="wn-loading">불러오는 중…</p>
+  </div>
+  <div class="ad-slot" data-ad="home-mid"><div class="ad-inner">광고 영역</div></div>
+</div></section>
+</main>
+<script src="../assets/js/data.js?v={ASSET_VER}"></script>
+<script src="../assets/js/wrong.js?v={ASSET_VER}" defer></script>"""
+    write("wrong/index.html",
+          page(title, desc, body, rel="../", active="wrong", jsonld=jsonld,
+               canonical="wrong/", exams=exams))
 
 
 def cbt_page(exams):
@@ -1192,12 +1618,19 @@ def cbt_page(exams):
 
 
 def data_js(exams):
-    write("assets/js/data.js", "window.CBT_EXAMS = " + json.dumps(exams, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    certs = [{"id": c["id"], "name": c["name"], "kind": c["kind"], "group": c["group"],
+              "slug": c["slug"], "status": c["status"], "host": c["host"]} for c in CERTS]
+    write("assets/js/data.js",
+          "window.CBT_EXAMS = " + json.dumps(exams, ensure_ascii=False, separators=(",", ":")) + ";\n"
+          + "window.CBT_CERTS = " + json.dumps(certs, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
 
 def sitemap(exams):
     today = datetime.date.today().isoformat()
-    urls = [("", "1.0"), ("broker/", "0.95"), ("about.html", "0.5"), ("privacy.html", "0.3"), ("terms.html", "0.3"), ("contact.html", "0.4")]
+    urls = [("", "1.0")]
+    for c in CERTS:
+        urls.append((f"{c['slug']}/", "0.95" if c["status"] == "open" else "0.6"))
+    urls += [("about.html", "0.5"), ("privacy.html", "0.3"), ("terms.html", "0.3"), ("contact.html", "0.4")]
     for e in exams:
         urls.append((f"past/{e['id']}/", "0.9"))
         for s in e["subjects"]:
@@ -1209,9 +1642,38 @@ def sitemap(exams):
     write("robots.txt", f"""User-agent: *
 Allow: /
 Disallow: /cbt.html
+Disallow: /wrong/
 
 Sitemap: {BASE_URL}/sitemap.xml
 """)
+
+
+def sync_static_pages():
+    """정적 페이지(소개·약관·방침·문의)의 상단 메뉴를 새 메뉴로 맞춘다.
+
+    이 네 페이지는 build.py가 본문을 만들지 않고 손으로 관리되므로, 배포 직전에
+    헤더 안의 nav 블록과 nav.js 참조만 같춰 준다(본문은 그대로 둔다).
+    """
+    pages = (("about.html", "about"), ("privacy.html", ""),
+             ("terms.html", ""), ("contact.html", ""))
+    for name, active in pages:
+        path = os.path.join(ROOT, name)
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        new_nav = nav_html("./", active)
+        text, n = re.subn(r'<nav class="nav"[\s\S]*?</nav>', new_nav, text, count=1)
+        if n != 1:
+            print("warn: nav 를 찾지 못함 —", name)
+        text = text.replace('href="./cbt.html?exam=j37-1st&amp;mode=wrong">오답노트',
+                            'href="./wrong/index.html">오답노트')
+        if "assets/js/nav.js" not in text:
+            text = text.replace("</body>",
+                                f'<script src="./assets/js/nav.js?v={ASSET_VER}" defer></script>\n</body>')
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        print("synced nav", name)
 
 
 def main():
@@ -1223,12 +1685,17 @@ def main():
     data_js(exams)
     hub_page(exams)
     broker_page(exams)
+    for c in CERTS:
+        if c["status"] != "open":
+            soon_cert_page(exams, c)
+    wrong_page(exams)
     cbt_page(exams)
     for e in exams:
         round_page(e, exams)
         for s in e["subjects"]:
             subject_page(e, s, exams)
     sitemap(exams)
+    sync_static_pages()
     print("done. BASE_URL =", BASE_URL, "| exams:", [e["id"] for e in exams])
 
 
