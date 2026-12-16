@@ -265,41 +265,11 @@ def _new_national(gid, slug, name, tracks):
 for _gid, _slug, _name, _tracks in _NATIONAL_ADD:
     CERTS.append(_new_national(_gid, _slug, _name, _tracks))
 
-# 국가공인 민간자격 — 기출 공개·이용 조건을 확인한 결과를 페이지에 그대로 적는다.
-# (슬러그, 이름, 시행기관, 확인 결과)
-_PUBLIC_ADD = [
-    ("tradeeng", "무역영어", "대한상공회의소",
-     "상시검정은 문제은행 방식이라 시험문제를 공개하지 않습니다. 정기검정 문제도 시험 종료 후 7일간만 "
-     "공개되고, 공개된 문제를 상업적·비상업적으로 복사·활용·출판하는 행위는 저작권법 위반으로 안내하고 있습니다."),
-    ("dist", "유통관리사", "대한상공회의소",
-     "정기검정 필기 문제가 시험 종료 후 7일간만 공개되고, 공개된 문제를 복사해 비축·활용·출판하는 행위는 "
-     "저작권법 위반으로 안내하고 있어 수록하지 않습니다."),
-    ("sqld", "SQL 개발자", "한국데이터산업진흥원",
-     "시험문제와 답안을 공개하지 않으며(관리운영 규정·정보공개법 제9조제1항제5호), 문제를 복원해 "
-     "배포하는 행위를 부정행위로 안내하고 있어 기출을 확보할 수 없습니다."),
-    ("aim", "투자자산운용사", "한국금융투자협회",
-     "「금융투자전문인력과 자격시험에 관한 규정」 제4-13조가 정답지 비공개를, 제4-20조가 시험물 회수를 "
-     "정하고 있어 시험문제지와 정답을 확보할 수 없습니다."),
-]
-for _slug, _name, _host, _why in _PUBLIC_ADD:
-    CERTS.append({
-        "id": _slug, "slug": _slug, "name": _name, "status": "soon",
-        "kind": "국가공인자격", "group": "public", "host": _host,
-        "headline": [f"{_name},", "국가공인 민간자격"],
-        "lead": (f"{_host}가 시행하는 국가공인 민간자격입니다. 기출문제 공개 여부와 이용 조건을 확인한 결과를 "
-                 "이 화면에 그대로 적어 두었습니다. 조건이 확인되면 다른 자격과 같은 CBT 화면으로 수록합니다."),
-        "desc": "기출 이용 조건을 확인한 결과를 안내합니다.",
-        "note": "기출 비공개 확인",
-        "block": _why,
-        "rounds": [{"stage": 1, "label": "필기", "sub": "객관식"}],
-    })
-
-GROUP_LABEL = {"national": "전문자격", "tech": "기술자격", "public": "공인자격"}
-GROUP_ORDER = ["national", "tech", "public"]
+GROUP_LABEL = {"national": "전문자격", "tech": "기술자격"}
+GROUP_ORDER = ["national", "tech"]
 GROUP_DESC = {
     "national": "국가전문자격 기출 CBT",
     "tech": "국가기술자격 기출 CBT",
-    "public": "국가공인자격 기출 CBT",
 }
 
 # 가나다 오름차순 — 상단 하위 메뉴와 허브 타일의 순서를 데이터에서 바로 만든다.
@@ -690,7 +660,7 @@ def nav_html(rel="", active="", cert=None):
             f'<span class="ns-tag{" is-open" if c["status"] == "open" else ""}">'
             f'{"수록 중" if c["status"] == "open" else "준비 중"}</span></a>'
             for c in cs)
-        mid = {"national": "navMenuNational", "tech": "navMenuTech", "public": "navMenuPublic"}[group]
+        mid = {"national": "navMenuNational", "tech": "navMenuTech"}[group]
         return (f'\n    <div class="nav-drop" data-drop>'
                 f'<button type="button" class="nav-drop-btn{" is-active" if on_group else ""}" data-drop-btn '
                 f'aria-expanded="false" aria-haspopup="true" aria-controls="{mid}">{label}'
@@ -702,7 +672,6 @@ def nav_html(rel="", active="", cert=None):
     return (f'<nav class="nav" id="siteNav" aria-label="주요 메뉴">'
             + group_drop("national", "전문자격", "국가전문자격")
             + group_drop("tech", "기술자격", "국가기술자격")
-            + group_drop("public", "공인자격", "국가공인 민간자격")
             + f'\n    <a class="nav-link" href="{rel}wrong/index.html"{wrong_cur}>오답노트</a>'
             + f'\n    <a class="nav-link" href="{rel}about.html"{about_cur}>소개</a>\n  </nav>')
 
@@ -1170,7 +1139,7 @@ def _cert_stats(exams, cid):
 
 
 def cert_tiles(exams):
-    """허브의 자격증 선택 — ① 분류 탭(전문자격·기술자격·공인자격) → ② 그 분류의 자격 타일.
+    """허브의 자격증 선택 — ① 분류 탭(전문자격·기술자격) → ② 그 분류의 자격 타일.
 
     2026-12-16 사용자 지시: `자격증 선택` 아래에 세 분류 탭을 두고 기본값은 `전문자격`,
     분류를 고르면 그 분류의 자격 박스만 가나다 오름차순으로 보인다. 타일을 누르면 자격증
@@ -1229,9 +1198,9 @@ def hub_page(exams):
         stage_rows += (f"<tr><td><b>{esc(s['label'])}</b></td><td>{esc(s['subjects'])}</td>"
                        f"<td style=\"text-align:center\">{s['count']}문항</td>"
                        f"<td style=\"text-align:center\">{s['minutes']}분</td></tr>")
-    title = brand_title("전문자격·기술자격·공인자격 기출문제 CBT — 자격증을 고르면 연도 → 차수 순서로")
+    title = brand_title("전문자격·기술자격 기출문제 CBT — 자격증을 고르면 연도 → 차수 순서로")
     desc = (f"{SITE}은 자격증별 기출문제를 한곳에서 실제 CBT 화면으로 푸는 무료 학습 허브입니다. "
-            f"전문자격 {group_n['national']}종·기술자격 {group_n['tech']}종·공인자격 {group_n['public']}종을 "
+            f"전문자격 {group_n['national']}종·기술자격 {group_n['tech']}종을 "
             f"분류 탭으로 나누어 보여 주고, 자격증을 고르면 그 자격증 기출 화면에서 연도를 고르고 "
             f"이어 차수와 교시·과목을 차례로 골라 풉니다. 지금은 {len(CERTS)}종 가운데 {open_n}종"
             f"(공인중개사 {broker['rounds']}개 회차 {total_q}문항)을 수록했습니다. "
@@ -1275,7 +1244,7 @@ def hub_page(exams):
   <div>
     <span class="chip brand">{SITE} · 자격증 기출 CBT 허브</span>
     <h1 class="hero-h1"><span class="hl"><span class="nw">자격증마다 다른 시험을,</span></span><span class="hl"><span class="nw">하나의 CBT 화면으로</span></span></h1>
-    <p class="lead">전문자격·기술자격·공인자격 기출문제를 실제 CBT 화면으로 무료로 풉니다.</p>
+    <p class="lead">전문자격·기술자격 기출문제를 실제 CBT 화면으로 무료로 풉니다.</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="#certs">자격증 고르기</a>
     </div>
@@ -1295,7 +1264,7 @@ def hub_page(exams):
 
 <section id="certs"><div class="wrap">
   <h2 class="sec-title">자격증 선택</h2>
-  <p class="sec-sub">분류(<b>전문자격·기술자격·공인자격</b>)를 먼저 고르면 그 분류의 자격이 가나다순으로 나옵니다. 자격증을 고르면 연도 → 차수 → 교시·과목 순서로 기출을 고릅니다.</p>
+  <p class="sec-sub">분류(<b>전문자격·기술자격</b>)를 먼저 고르면 그 분류의 자격이 가나다순으로 나옵니다. 자격증을 고르면 연도 → 차수 → 교시·과목 순서로 기출을 고릅니다.</p>
   {tiles}
 </div></section>
 
@@ -1326,7 +1295,7 @@ def hub_page(exams):
   <h2>왜 자격증 → 연도 → 차수 순서인가</h2>
   <p><b><span class="wm-a">기출</span><span class="wm-em">이음</span></b>은 자격증마다 다른 시험 구조를 그대로 담습니다. 공인중개사는 1차·2차와 교시가 나뉘고, 자격증이 바뀌면 과목 이름과 문항 수가 달라집니다. 그래서 ① 자격증을 고르고 ② 연도를 고른 뒤 ③ 차수를 고르면, 그 차수의 과목이 1교시부터 차례로 열립니다. 자격증과 연도·차수를 한 화면에 몰아 두지 않고, 자격증을 고르면 그 자격증 기출 화면으로 옮겨 가서 고르게 한 것도 같은 이유입니다. 새 자격증이 늘어도 같은 화면과 같은 해설 형식을 그대로 쓰기 때문에, 한 번 익힌 사용법이 다른 자격증에서도 통합니다.</p>
   <h2>자주 묻는 질문</h2>
-  <p><b>다른 자격증은 언제 열리나요?</b> 국가전문자격 {group_n['national']}종은 문제지 전사와 공단 최종정답 대조를 마친 교시부터 차례로 엽니다. 국가기술자격 {group_n['tech']}종은 출제기준에 맞춘 자체 문제로 준비하고, 공인자격 {group_n['public']}종은 수록 준비 중입니다. 자세한 준비 현황은 각 자격 페이지에서 확인할 수 있습니다.</p>
+  <p><b>다른 자격증은 언제 열리나요?</b> 국가전문자격 {group_n['national']}종은 문제지 전사와 공단 최종정답 대조를 마친 교시부터 차례로 엽니다. 국가기술자격 {group_n['tech']}종은 출제기준에 맞춘 자체 문제로 준비합니다. 자세한 준비 현황은 각 자격 페이지에서 확인할 수 있습니다.</p>
   <p><b>정답은 어떻게 확인했나요?</b> 한국산업인력공단 Q-Net의 시험문제지와 최종정답을 문항별로 대조했습니다. 복수정답으로 처리된 문항도 그대로 반영합니다.</p>
   <p><b>저작권 문제는 없나요?</b> 수록한 기출문제는 한국산업인력공단 Q-Net의 시험문제지를 바탕으로 하며, 출처를 표시하고 해설은 이 사이트가 직접 작성했습니다.</p>
 </div></section>

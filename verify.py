@@ -25,7 +25,7 @@ try:  # 자격증 목록·분류는 build.py 한 곳에서 관리한다(검사 �
     GROUP_LABEL = _build.GROUP_LABEL
     GROUP_ORDER = _build.GROUP_ORDER
 except Exception:  # pragma: no cover
-    CERTS, GROUP_LABEL, GROUP_ORDER = [], {}, ["national", "tech", "public"]
+    CERTS, GROUP_LABEL, GROUP_ORDER = [], {}, ["national", "tech"]
 
 
 def stage_no(key):
@@ -671,11 +671,11 @@ def check_static_titles(exams):
 
 
 def check_nav_menu():
-    """상단 메뉴 — 전문자격 · 기술자격 · 공인자격 · 오답노트 · 소개.
+    """상단 메뉴 — 전문자격 · 기술자격 · 오답노트 · 소개.
 
-      · 순서: 전문자격 → 기술자격 → 공인자격 → 오답노트 → 소개
-      · 지운 메뉴(자격증·공인중개사·문제풀이)가 남아 있지 않다
-      · 세 분류가 각각 하위 메뉴를 갖고, 항목은 build.py 의 CERTS 와 같으며 가나다 오름차순이다
+      · 순서: 전문자격 → 기술자격 → 오답노트 → 소개
+      · 지운 메뉴(자격증·공인중개사·문제풀이·공인자격)가 남아 있지 않다
+      · 두 분류가 각각 하위 메뉴를 갖고, 항목은 build.py 의 CERTS 와 같으며 가나다 오름차순이다
       · 하위 메뉴 항목은 그 자격의 전용 페이지(/{slug}/)를 가리킨다
     """
     idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
@@ -684,18 +684,20 @@ def check_nav_menu():
         fail("index.html: 상단 메뉴(nav) 없음")
         return
     nav = nav.group(0)
-    for gone in (">자격증</a>", ">문제풀이</a>", ">공인중개사</a>"):
+    for gone in (">자격증</a>", ">문제풀이</a>", ">공인중개사</a>", ">공인자격<"):
         if gone in nav:
             fail(f"상단 메뉴에 지운 항목이 남아 있음: {gone}")
-    order = [nav.find(">전문자격<"), nav.find(">기술자격<"), nav.find(">공인자격<"),
+    order = [nav.find(">전문자격<"), nav.find(">기술자격<"),
              nav.find(">오답노트</a>"), nav.find(">소개</a>")]
     if -1 in order or order != sorted(order):
-        fail(f"상단 메뉴 순서가 전문자격→기술자격→공인자격→오답노트→소개가 아님 {order}")
+        fail(f"상단 메뉴 순서가 전문자격→기술자격→오답노트→소개가 아님 {order}")
+    if GROUP_ORDER != ["national", "tech"]:
+        fail(f"자격 분류가 전문자격·기술자격 두 개가 아님: {GROUP_ORDER}")
     if 'href="wrong/index.html"' not in nav:
         fail("상단 메뉴 오답노트가 전용 페이지(/wrong/)를 가리키지 않음")
-    if nav.count('class="nav-drop"') != 3:
-        fail(f"하위 메뉴 묶음이 3개가 아님({nav.count('class=\"nav-drop\"')}개)")
-    mids = {"national": "navMenuNational", "tech": "navMenuTech", "public": "navMenuPublic"}
+    if nav.count('class="nav-drop"') != 2:
+        fail(f"하위 메뉴 묶음이 2개가 아님({nav.count('class=\"nav-drop\"')}개)")
+    mids = {"national": "navMenuNational", "tech": "navMenuTech"}
     for g in GROUP_ORDER:
         mid = mids[g]
         m = re.search(r'<div class="nav-menu" id="' + mid + r'"[^>]*>([\s\S]*?)</div>', nav)
@@ -713,7 +715,7 @@ def check_nav_menu():
         for c in CERTS:
             if c["group"] == g and f'href="../{c["slug"]}/index.html"' in nav and False:
                 pass
-    if nav.count('aria-expanded="false"') < 3 or 'aria-haspopup="true"' not in nav:
+    if nav.count('aria-expanded="false"') < 2 or 'aria-haspopup="true"' not in nav:
         fail("하위 메뉴 버튼에 aria-expanded/aria-haspopup 없음")
     if 'assets/js/nav.js' not in idx:
         fail("index.html: nav.js 미포함")
@@ -728,11 +730,11 @@ def check_nav_menu():
     if 'class="nav-sub" href="../broker/index.html"' not in bt or not re.search(
             r'<a class="nav-sub" href="../broker/index.html"[^>]*aria-current="page"', bt):
         fail("broker/index.html: 하위 메뉴에 현재 자격(공인중개사) 표시 없음")
-    print("  · 상단 메뉴(전문·기술·공인자격 하위 메뉴 가나다순·오답노트·소개) 확인")
+    print("  · 상단 메뉴(전문·기술자격 하위 메뉴 가나다순·오답노트·소개) 확인")
 
 
 def check_hub_tiles():
-    """허브 자격증 선택 — 세 분류 탭(기본 전문자격)과 그 분류의 타일만 보이는지 확인한다."""
+    """허브 자격증 선택 — 두 분류 탭(전문자격·기술자격, 기본 전문자격)과 그 분류의 타일만 보이는지 확인한다."""
     idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     m = re.search(r'<div class="cert-tabs"[\s\S]*?</section>', idx)
     if not m:

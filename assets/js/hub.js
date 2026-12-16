@@ -1,6 +1,6 @@
-/* 허브 자격증 분류 탭 — 전문자격(기본) · 기술자격 · 공인자격.
+/* 허브 자격증 분류 탭 — 전문자격(기본) · 기술자격.
    2026-12-16 사용자 지시: 분류를 누르면 그 분류의 자격 박스만 보인다. JS가 없으면
-   build.py가 넣은 <noscript> 스타일로 세 분류가 모두 펼쳐진다. */
+   build.py가 넣은 <noscript> 스타일로 두 분류가 모두 펼쳐진다. */
 (function () {
   var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-cert-tab]"));
   if (!tabs.length) return;
