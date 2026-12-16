@@ -256,11 +256,41 @@ def check_compact_css():
 
     val(r"\nsection\{padding:(\d+)px 0\}", "섹션 상하 여백", 28)
     val(r"\.hero\{position:relative;overflow:hidden;padding:(\d+)px 0", "히어로 위 여백", 24)
-    val(r"\.flow\{[^}]*padding:(\d+)px", "선택 블록 안쪽 여백", 15)
-    val(r"\.stage-row\{position:relative;padding:(\d+)px", "교시 카드 안쪽 여백", 11)
+    # 2026-12-16 (2차) — 선택 블록 안쪽 여백 13/15 → 18/20, 교시 카드 9/11 → 12/13.
+    val(r"\.flow\{[^}]*padding:(\d+)px", "선택 블록 안쪽 여백", 20)
+    val(r"\.stage-row\{position:relative;padding:(\d+)px", "교시 카드 안쪽 여백", 13)
     val(r"\.flow-chips\{display:flex;flex-wrap:wrap;gap:(\d+)px", "선택 칩 간격", 7)
     val(r"\.cards\{display:grid;grid-template-columns:repeat\(auto-fit,minmax\(\d+px,1fr\)\);gap:(\d+)px", "카드 그리드 간격", 14)
     print("  · 콤팩트 여백 기준 확인")
+
+
+def check_flow_type():
+    """'기출문제 선택' 박스 내부 글자 크기(2026-12-16 사용자 지시로 한 단계 확대)를 지킨다.
+
+    박스 안 객체(제목·안내·단계·칩·교시·과목·버튼)의 기본 폰트가 확대 후 하한보다 작아지면 실패.
+    값은 미디어 쿼리 앞의 기본 규칙에서 읽는다.
+    """
+    css = open(os.path.join(ROOT, "assets", "css", "site.css"), encoding="utf-8").read()
+
+    def floor(pattern, name, least):
+        m = re.search(pattern, css)
+        if not m:
+            fail(f"site.css: {name} 규칙을 찾을 수 없음")
+            return
+        got = float(m.group(1))
+        if got < least:
+            fail(f"site.css: {name} {got:g}px < 하한 {least:g}px")
+        else:
+            print(f"    - {name} {got:g}px (하한 {least:g}px 이상)")
+
+    floor(r"\.flow > \.sec-title\{[^}]*font-size:clamp\((\d+(?:\.\d+)?)px", "선택 블록 제목", 21)
+    floor(r"\.flow > \.sec-sub\{[^}]*font-size:(\d+(?:\.\d+)?)px", "선택 블록 안내 문구", 15)
+    floor(r"\.flow-step \.fs-v\{font-size:(\d+(?:\.\d+)?)px", "단계 값", 14)
+    floor(r"\.fchip b\{font-size:(\d+(?:\.\d+)?)px", "연도·차수 칩", 14.5)
+    floor(r"\.sr-head h3\{margin:0;font-size:(\d+(?:\.\d+)?)px", "교시 제목", 17.5)
+    floor(r"\.sc-main b\{font-size:(\d+(?:\.\d+)?)px", "과목 카드 이름", 15)
+    floor(r"\.sr-actions \.btn-sm\{font-size:(\d+(?:\.\d+)?)px", "시작하기·정답표 버튼", 14.5)
+    print("  · 선택 블록 글자 크기 확인")
 
 
 def check_step_reveal():
@@ -525,6 +555,7 @@ def main():
     check_step_reveal()
     check_no_latest_shortcut()
     check_compact_css()
+    check_flow_type()
     check_flow_order(exams)
     check_brand()
     check_rest_bridge()
