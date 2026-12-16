@@ -761,8 +761,11 @@ def check_cert_pages():
             fail(f"{slug}/index.html 없음")
             continue
         t = open(p, encoding="utf-8").read()
-        if '<h1 class="hero-h1">' not in t:
+        h1m = re.search(r'<h1 class="hero-h1">([\s\S]*?)</h1>', t)
+        if not h1m:
             fail(f"{slug}/index.html: 히어로 헤드라인(h1) 없음")
+        elif name not in re.sub(r"<[^>]+>", " ", h1m.group(1)):
+            fail(f"{slug}/index.html: h1에 자격 이름 '{name}' 없음")
         if name not in t:
             fail(f"{slug}/index.html: 자격 이름 '{name}' 없음")
         if "시험 구성" not in t:
