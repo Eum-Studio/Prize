@@ -914,7 +914,6 @@ def hub_page(exams):
   </div>
   <div class="hero-card hub-howto">
     <div class="row"><span class="chip brand">이용 방법</span><span class="chip">회원가입 없이</span></div>
-    <h3>자격증 → 연도 → 차수</h3>
     <ol class="mini-steps"><li><b>1</b>자격증 선택</li><li><b>2</b>연도 선택</li><li><b>3</b>차수·교시 선택</li></ol>
     <p>자격증을 고르면 기출 화면으로 이동합니다. 거기서 연도를 고르면 차수 선택지가 열리고, 차수까지 고르면 1교시부터 교시·과목과 ‘시작하기’ 버튼이 나옵니다.</p>
   </div>

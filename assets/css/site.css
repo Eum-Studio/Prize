@@ -871,10 +871,10 @@ html[data-theme="dark"] .sr-k{color:#04201c}
 .cert-tile.is-soon .ct-name{color:var(--ink-2)}
 
 /* 히어로 카드의 3단계 안내 (허브) */
-.mini-steps{list-style:none;margin:0 0 9px;padding:0;display:grid;gap:4px}
-.mini-steps li{display:flex;align-items:center;gap:7px;font-size:13.2px;font-weight:700;color:var(--ink-2)}
-.mini-steps b{width:18px;height:18px;border-radius:50%;background:var(--brand-soft);color:var(--brand-ink);
-  font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 18px}
+.mini-steps{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:7px}
+.mini-steps li{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700;color:var(--ink)}
+.mini-steps b{width:22px;height:22px;border-radius:50%;background:var(--brand-soft);color:var(--brand-ink);
+  font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 22px}
 
 /* 자격증 페이지 히어로 카드의 수록 회차 요약 */
 .recap{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:2px}
