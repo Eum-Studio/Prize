@@ -1030,3 +1030,34 @@ html[data-theme="dark"] .wn-tab.is-on{color:#04201c}
     font-size:12px;font-weight:700;color:var(--sub);text-align:left !important}
   .stage-table td:nth-child(4):before{content:"·";margin:0 6px;color:var(--line-2)}
 }
+/* ── 2026-12-16 (3차) 허브 분류 탭 + 기출 자료 현황·이용조건 박스 ───────────── */
+.cert-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.cert-tab{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink-2);
+  font:inherit;font-weight:750;font-size:13.6px;letter-spacing:-0.01em;cursor:pointer;
+  transition:background .12s ease,color .12s ease,border-color .12s ease}
+.cert-tab:hover{background:var(--surface-2);color:var(--ink)}
+.cert-tab .n{font-weight:800;font-size:11.5px;padding:1px 6px;border-radius:999px;
+  background:var(--surface-2);color:var(--sub)}
+.cert-tab.is-on{background:var(--brand);border-color:transparent;color:#fff}
+.cert-tab.is-on .n{background:rgba(255,255,255,.22);color:#fff}
+.cert-tab:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.cert-group{display:none}
+.cert-group.is-on{display:block}
+.cert-group-note{margin:0 0 8px;font-size:13.2px;line-height:1.5;color:var(--sub)}
+.cert-group + .cert-group{margin-top:0}
+.license-box,.cert-block{margin:0 0 14px;padding:13px 15px;border-radius:13px;
+  border:1px solid var(--line);background:var(--surface-2)}
+.license-box h3,.cert-block h3{margin:0 0 6px;font-size:14.5px;letter-spacing:-0.01em}
+.license-box p,.cert-block p{margin:0;font-size:13.4px;line-height:1.62;color:var(--ink-2)}
+.license-box .lic-q{margin:0 0 7px;padding:9px 11px;border-radius:10px;background:var(--surface);
+  border:1px dashed var(--line);font-weight:700;color:var(--ink)}
+.cert-block{border-color:color-mix(in srgb,var(--brand) 34%,var(--line));
+  background:color-mix(in srgb,var(--brand-soft) 60%,var(--surface))}
+.nav-menu{max-height:min(70vh,560px);overflow:auto;overscroll-behavior:contain}
+@media (max-width:720px){
+  .cert-tab{padding:7px 12px;font-size:13px}
+  .cert-tabs{gap:5px;margin-bottom:8px}
+  .nav-menu{max-height:none}
+  .license-box,.cert-block{padding:12px 13px}
+}

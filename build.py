@@ -32,6 +32,7 @@ CERTS = [
         "id": "broker",
         "slug": "broker",
         "name": "공인중개사",
+        "gid": "08",
         "status": "open",
         "kind": "국가전문자격",
         "group": "national",
@@ -48,6 +49,7 @@ CERTS = [
         "id": "appraiser",
         "slug": "appraiser",
         "name": "감정평가사",
+        "gid": "60",
         "status": "soon",
         "kind": "국가전문자격",
         "group": "national",
@@ -73,6 +75,7 @@ CERTS = [
         "id": "housing",
         "slug": "housing",
         "name": "주택관리사",
+        "gid": "59",
         "status": "soon",
         "kind": "국가전문자격",
         "group": "national",
@@ -96,6 +99,7 @@ CERTS = [
         "id": "admin",
         "slug": "admin",
         "name": "행정사",
+        "gid": "31",
         "status": "soon",
         "kind": "국가전문자격",
         "group": "national",
@@ -206,16 +210,108 @@ CERTS = [
         "pass": "필기는 과목당 40점 이상·평균 60점 이상, 실기는 두 과목 모두 70점 이상이어야 합니다.",
     },
 ]
-GROUP_LABEL = {"national": "전문자격", "tech": "기술자격"}
+QNET = "한국산업인력공단 Q-Net"
+
+# ── 2026-12-16 (3차) — Q-Net 국가전문자격 24종 + 국가공인자격 6종 추가 ────────────
+# 아래 종목은 Q-Net 「기출문제 내려받기」·「최종정답」 자료실에서 최근 회차 게시글을 직접 열어
+#   ① 시험문제지와 최종정답을 둘 다 내려받을 수 있고
+#   ② 두 게시글 본문에 「본 공공저작물은 공공누리 “출처표시” 조건에 따라 이용할 수 있습니다」
+#      (공공누리 제1유형 — 상업적 이용·변경 허용) 문구가 있음을 확인한 종목이다.
+# 게시글 번호·제목·이용조건 문구는 sources.json 에 그대로 보관한다(확인일 2026-12-16).
+_NATIONAL_ADD = [
+    # (Q-Net gId, 슬러그, 이름, 차수 목록)
+    ("05", "labor", "공인노무사", ["1차", "2차"]),
+    ("07", "franchise", "가맹거래사", ["1차", "2차"]),
+    ("09", "security", "경비지도사", ["1차", "2차"]),
+    ("22", "taxacct", "세무사", ["1차", "2차"]),
+    ("24", "customs", "관세사", ["1차", "2차"]),
+    ("34", "firedesign", "소방시설관리사", ["1차", "2차"]),
+    ("35", "curator", "박물관 및 미술관 준학예사", ["1차", "2차"]),
+    ("36", "koreanteach", "한국어교육능력검정", ["1차"]),
+    ("37", "tourguide", "관광통역안내사", ["1차"]),
+    ("42", "heritage", "국가유산수리기술자", ["1차", "2차"]),
+    ("45", "agriqc", "농산물품질관리사", ["1차", "2차"]),
+    ("46", "auction", "경매사", ["1차"]),
+    ("49", "bizconsult", "경영지도사", ["1차", "2차"]),
+    ("50", "techconsult", "기술지도사", ["1차", "2차"]),
+    ("51", "patent", "변리사", ["1차", "2차"]),
+    ("52", "socialwork", "사회복지사 1급", ["1차"]),
+    ("54", "water", "정수시설운영관리사", ["1차", "2차"]),
+    ("56", "safeadv", "산업안전지도사", ["1차", "2차"]),
+    ("57", "healthadv", "산업보건지도사", ["1차", "2차"]),
+    ("61", "logistics", "물류관리사", ["1차", "2차"]),
+    ("66", "youthlead", "청소년지도사", ["1차", "2차"]),
+    ("67", "youthcounsel", "청소년상담사", ["1차", "2차"]),
+    ("72", "fishqc", "수산물품질관리사", ["1차", "2차"]),
+    ("73", "lossadj", "손해평가사", ["1차", "2차"]),
+]
+
+
+def _new_national(gid, slug, name, tracks):
+    tlabel = "·".join(tracks)
+    return {
+        "id": slug, "slug": slug, "name": name, "status": "soon",
+        "kind": "국가전문자격", "group": "national", "host": QNET, "gid": gid,
+        "headline": [f"{name} 기출,", "문제지·최종정답 대조로"],
+        "lead": (f"{QNET}가 시행하는 국가전문자격입니다. {tlabel} 시험으로 나뉘고, Q-Net 기출문제 "
+                 "내려받기 자료실에 최근 회차 시험문제지와 최종정답이 공공누리 제1유형(출처표시)으로 "
+                 "공개되어 있습니다. 문제지를 전사하고 공단 최종정답과 문항별로 대조한 회차부터 차례로 엽니다."),
+        "desc": f"{tlabel} 기출을 문제지·최종정답 대조 후 차례로 수록합니다.",
+        "note": "기출 공개 확인 · 전사 대기",
+        "rounds": [{"stage": i + 1, "label": t, "sub": f"{t}시험 기출"} for i, t in enumerate(tracks)],
+    }
+
+
+for _gid, _slug, _name, _tracks in _NATIONAL_ADD:
+    CERTS.append(_new_national(_gid, _slug, _name, _tracks))
+
+# 국가공인 민간자격 — 기출 공개·이용 조건을 확인한 결과를 페이지에 그대로 적는다.
+# (슬러그, 이름, 시행기관, 확인 결과)
+_PUBLIC_ADD = [
+    ("kacct", "전산회계", "한국세무사회",
+     "기출문제와 확정답안은 공개되지만 한국세무사회 저작물이고 무료 회원 로그인 뒤에만 내려받을 수 있습니다. "
+     "재배포·상업적 이용을 허락하는 문구가 없어 수록하지 않습니다."),
+    ("ktax", "전산세무", "한국세무사회",
+     "기출문제와 확정답안은 공개되지만 한국세무사회 저작물이고 무료 회원 로그인 뒤에만 내려받을 수 있습니다. "
+     "재배포·상업적 이용을 허락하는 문구가 없어 수록하지 않습니다."),
+    ("tradeeng", "무역영어", "대한상공회의소",
+     "상시검정은 문제은행 방식이라 시험문제를 공개하지 않습니다. 정기검정 문제도 시험 종료 후 7일간만 "
+     "공개되고, 공개된 문제를 상업적·비상업적으로 복사·활용·출판하는 행위는 저작권법 위반으로 안내하고 있습니다."),
+    ("dist", "유통관리사", "대한상공회의소",
+     "정기검정 필기 문제가 시험 종료 후 7일간만 공개되고, 공개된 문제를 복사해 비축·활용·출판하는 행위는 "
+     "저작권법 위반으로 안내하고 있어 수록하지 않습니다."),
+    ("sqld", "SQL 개발자", "한국데이터산업진흥원",
+     "시험문제와 답안을 공개하지 않으며(관리운영 규정·정보공개법 제9조제1항제5호), 문제를 복원해 "
+     "배포하는 행위를 부정행위로 안내하고 있어 기출을 확보할 수 없습니다."),
+    ("aim", "투자자산운용사", "한국금융투자협회",
+     "「금융투자전문인력과 자격시험에 관한 규정」 제4-13조가 정답지 비공개를, 제4-20조가 시험물 회수를 "
+     "정하고 있어 시험문제지와 정답을 확보할 수 없습니다."),
+]
+for _slug, _name, _host, _why in _PUBLIC_ADD:
+    CERTS.append({
+        "id": _slug, "slug": _slug, "name": _name, "status": "soon",
+        "kind": "국가공인자격", "group": "public", "host": _host,
+        "headline": [f"{_name},", "국가공인 민간자격"],
+        "lead": (f"{_host}가 시행하는 국가공인 민간자격입니다. 기출문제 공개 여부와 이용 조건을 확인한 결과를 "
+                 "이 화면에 그대로 적어 두었습니다. 조건이 확인되면 다른 자격과 같은 CBT 화면으로 수록합니다."),
+        "desc": "기출 공개·이용 조건 확인 결과를 안내합니다.",
+        "note": "기출 비공개 확인",
+        "block": _why,
+        "rounds": [{"stage": 1, "label": "필기", "sub": "객관식"}],
+    })
+
+GROUP_LABEL = {"national": "전문자격", "tech": "기술자격", "public": "공인자격"}
+GROUP_ORDER = ["national", "tech", "public"]
+GROUP_DESC = {
+    "national": "Q-Net 자료실에 시험문제지와 최종정답이 공개된 국가전문자격",
+    "tech": "시험문제를 공개하지 않아 공단 출제기준에 맞춘 자체 문제로 준비하는 국가기술자격",
+    "public": "국가공인 민간자격 — 기출 공개·이용 조건을 확인한 결과를 안내",
+}
+
 # 가나다 오름차순 — 상단 하위 메뉴와 허브 타일의 순서를 데이터에서 바로 만든다.
-for _g in ("national", "tech"):
-    _sorted = sorted([c for c in CERTS if c["group"] == _g], key=lambda c: c["name"])
-    CERTS[:] = [c for c in CERTS if c["group"] != _g]
-    # 자리 유지를 위해 그룹 순서대로 다시 끼워 넣는다(전문자격 먼저, 기술자격 다음)
-    if _g == "national":
-        CERTS[0:0] = _sorted
-    else:
-        CERTS.extend(_sorted)
+_certs_by_group = {g: sorted([c for c in CERTS if c["group"] == g], key=lambda c: c["name"])
+                   for g in GROUP_ORDER}
+CERTS[:] = [c for g in GROUP_ORDER for c in _certs_by_group[g]]
 CERT_BY_ID = {c["id"]: c for c in CERTS}
 STAGE_LABEL = {"1-1": "1차 1교시", "2-1": "2차 1교시", "2-2": "2차 2교시"}
 STAGE_ORDER = ["1-1", "2-1", "2-2"]
@@ -247,7 +343,7 @@ GTAG_HEAD = ("<!-- Google tag (gtag.js) -->\n"
 KEYWORDS = "기출이음, 자격증 기출문제, 기출문제 CBT, 국가자격 기출, 민간자격 기출, 무료 모의고사, 공인중개사 기출"
 
 # 검색엔진 소유확인 토큰 (발급 후 여기에 넣고 build.py 재실행)
-ASSET_VER = "20261216g"
+ASSET_VER = "20261216h"
 VERIFY = {
     "google": "-vf8beqqq_z0qIx0wGO8GoXndQF-ZUNi3xJti7qgkY8",
     "naver": "cbdb818aa2982820022f46deac7fc4cd27b72416",
@@ -278,6 +374,92 @@ def load_exams():
             exams.append(d)
     exams.sort(key=lambda e: e.get("round", 0), reverse=True)
     return exams
+
+
+SOURCES = {}
+
+
+def load_sources():
+    """sources.json — Q-Net 종목별 기출 자료실 게시글(문제지·최종정답)과 이용조건 문구."""
+    global SOURCES
+    p = os.path.join(ROOT, "sources.json")
+    if os.path.exists(p):
+        with open(p, encoding="utf-8") as f:
+            SOURCES = json.load(f)
+    return SOURCES
+
+
+def src_of(cert):
+    gid = cert.get("gid")
+    return SOURCES.get(str(gid)) if gid else None
+
+
+def _round_key(title):
+    y = re.search(r"(20\d{2})년", title)
+    r = re.search(r"제\s*(\d+)\s*회", title)
+    if not y:
+        return None
+    return (int(y.group(1)), int(r.group(1)) if r else 0)
+
+
+def _track_of(title):
+    """게시글 제목에서 차수(1차·2차)를 읽는다. 1차 문제지와 2차 정답을 섞지 않기 위한 구분자."""
+    if re.search(r"1\s*[,·]\s*2차", title):
+        return "1·2차"
+    if re.search(r"3교시", title):
+        return "2차"
+    if re.search(r"2차|2교시", title):
+        return "2차"
+    if re.search(r"1차|1교시", title):
+        return "1차"
+    return ""
+
+
+def src_rounds(cert, limit=5):
+    """자료실 문제지 게시글을 연도·회차로 묶어 최신순으로 돌려준다(최종정답 짝 포함)."""
+    s = src_of(cert) or {}
+    q, a = s.get("q") or [], s.get("a") or []
+    seen, order = {}, []
+    for it in q:
+        k = _round_key(it["title"])
+        if not k:
+            continue
+        key = (k[0], k[1], _track_of(it["title"]))
+        if key in seen:
+            continue
+        seen[key] = {"year": k[0], "round": k[1], "track": key[2], "q": it, "a": None}
+        order.append(key)
+    rows = [seen[k] for k in sorted(order, reverse=True)][:limit]
+    for row in rows:
+        for it in a:
+            k = _round_key(it["title"])
+            if not k or k[0] != row["year"]:
+                continue
+            if row["round"] and k[1] not in (0, row["round"]):
+                continue
+            t = _track_of(it["title"])
+            if t and row["track"] and t != row["track"] and "·" not in t and "·" not in row["track"]:
+                continue
+            row["a"] = it
+            break
+    return rows
+
+
+def src_latest(cert):
+    rows = src_rounds(cert, 1)
+    return rows[0] if rows else None
+
+
+def src_stage_note(cert):
+    """자료실 게시글 제목에서 읽은 차수 구분(1차·2차 중 무엇이 공개되어 있는지)."""
+    s = src_of(cert) or {}
+    titles = " ".join(i["title"] for i in (s.get("q") or [])[:12])
+    out = []
+    if re.search(r"1차|1교시", titles):
+        out.append("1차")
+    if re.search(r"2차|2교시|3교시", titles):
+        out.append("2차")
+    return out
 
 
 def write(path, text):
@@ -514,7 +696,7 @@ def nav_html(rel="", active="", cert=None):
             f'<span class="ns-tag{" is-open" if c["status"] == "open" else ""}">'
             f'{"수록 중" if c["status"] == "open" else "준비 중"}</span></a>'
             for c in cs)
-        mid = "navMenuNational" if group == "national" else "navMenuTech"
+        mid = {"national": "navMenuNational", "tech": "navMenuTech", "public": "navMenuPublic"}[group]
         return (f'\n    <div class="nav-drop" data-drop>'
                 f'<button type="button" class="nav-drop-btn{" is-active" if on_group else ""}" data-drop-btn '
                 f'aria-expanded="false" aria-haspopup="true" aria-controls="{mid}">{label}'
@@ -526,6 +708,7 @@ def nav_html(rel="", active="", cert=None):
     return (f'<nav class="nav" id="siteNav" aria-label="주요 메뉴">'
             + group_drop("national", "전문자격", "국가전문자격")
             + group_drop("tech", "기술자격", "국가기술자격")
+            + group_drop("public", "공인자격", "국가공인 민간자격")
             + f'\n    <a class="nav-link" href="{rel}wrong/index.html"{wrong_cur}>오답노트</a>'
             + f'\n    <a class="nav-link" href="{rel}about.html"{about_cur}>소개</a>\n  </nav>')
 
@@ -550,14 +733,18 @@ def footer(rel="", exams=None):
         for e in exams[:1])
     latest = exams[0]["id"] if exams else "j37-1st"
     cert_links = "".join(
-        f'      <a href="{rel}{c["slug"]}/index.html">{esc(c["name"])}</a>\n' for c in CERTS)
+        f'      <a href="{rel}{c["slug"]}/index.html">{esc(c["name"])}</a>\n'
+        for c in CERTS if c["status"] == "open")
+    group_links_f = "".join(
+        f'      <a href="{rel}index.html#certs">{esc(GROUP_LABEL[g])} {sum(1 for c in CERTS if c["group"] == g)}종</a>\n'
+        for g in GROUP_ORDER)
     return f"""<footer class="site-footer">
   <div class="wrap footer-grid">
     <div><div class="brandline">{WORDMARK}</div>
       <small>자격증 기출문제를 실제 CBT 화면으로 풀고, 문항별 해설과 오답노트로 복습하는 학습 사이트입니다. 시험문제지와 정답은 한국산업인력공단 Q-Net의 공공누리 제 #1유형 자료를 이용했습니다.</small></div>
     <div><h4>자격증</h4>
       <a href="{rel}index.html">자격증 선택</a>
-{cert_links}    </div>
+{group_links_f}{cert_links}    </div>
     <div><h4>문제 풀이</h4>
       <a href="{rel}cbt.html?exam={latest}&amp;mode=exam">실전 모의고사</a>
       <a href="{rel}cbt.html?exam={latest}&amp;mode=study">학습 모드</a>
@@ -989,32 +1176,59 @@ def _cert_stats(exams, cid):
 
 
 def cert_tiles(exams):
-    """허브의 자격증 선택 타일 — 자격은 모두 전용 화면(/{slug}/)으로 넘긴다.
+    """허브의 자격증 선택 — ① 분류 탭(전문자격·기술자격·공인자격) → ② 그 분류의 자격 타일.
 
-    허브에는 자격증만 둔다. 연도·차수·교시 선택은 자격증 전용 화면이 맡는다(2026-12-16 개편).
-    타일에는 교시를 나열하지 않고 ‘N개 회차 · M문항’처럼 회차와 문항 수만 적는다
-    (2026-12-16 추가 지시). 수록 전 자격은 준비 상태만 간결히 보인다.
+    2026-12-16 사용자 지시: `자격증 선택` 아래에 세 분류 탭을 두고 기본값은 `전문자격`,
+    분류를 고르면 그 분류의 자격 박스만 가나다 오름차순으로 보인다. 타일을 누르면 자격증
+    전용 페이지로 이동하고, 연도·차수는 그 화면에서 고른다(허브에는 선택기를 두지 않는다).
+    JS가 없으면 세 분류를 모두 펼쳐 보여 준다(noscript).
     """
-    tiles = ""
-    for c in CERTS:
+    def tile(c):
         if c["status"] == "open":
             st = _cert_stats(exams, c["id"])
-            tiles += f"""<a class="cert-tile is-open" href="{c['slug']}/index.html">
+            return f"""<a class="cert-tile is-open" href="{c['slug']}/index.html">
   <span class="ct-top"><span class="chip ok">수록 중</span><span class="chip">{esc(c['kind'])}</span></span>
   <h3 class="ct-name">{esc(c['name'])}</h3>
   <p class="ct-desc">{esc(c['desc'])}</p>
   <span class="ct-meta"><span class="ct-chip is-strong">{st['rounds']}개 회차 · {st['q']:,}문항</span></span>
   <span class="ct-foot">출처 · {esc(c['host'])} (공공누리 제1유형)</span>
 </a>"""
+        latest = src_latest(c)
+        if latest:
+            meta = (f'<span class="ct-chip is-strong">{latest["year"]}년 제{latest["round"]}회까지 공개</span>'
+                    '<span class="ct-chip">저작권 제1유형</span>')
+            foot = "Q-Net 자료실 회차 목록 →"
+            note_chip = '<span class="chip">기출 공개</span>'
+        elif c["group"] == "public":
+            meta = (f'<span class="ct-chip">{esc(c["host"])}</span>'
+                    '<span class="ct-chip">상업적 이용 불가</span>')
+            foot = "공개·이용 조건 확인 결과 →"
+            note_chip = '<span class="chip">기출 비공개</span>'
         else:
-            tiles += f"""<a class="cert-tile is-soon" href="{c['slug']}/index.html">
-  <span class="ct-top"><span class="chip">준비 중</span><span class="chip">{esc(c['kind'])}</span></span>
+            meta = f'<span class="ct-chip">{esc(c.get("note", "기출 수록 준비 중"))}</span>'
+            foot = "시험 구성·일정 보기 →"
+            note_chip = '<span class="chip">준비 중</span>'
+        return f"""<a class="cert-tile is-soon" href="{c['slug']}/index.html">
+  <span class="ct-top">{note_chip}<span class="chip">{esc(c['kind'])}</span></span>
   <h3 class="ct-name">{esc(c['name'])}</h3>
   <p class="ct-desc">{esc(c['desc'])}</p>
-  <span class="ct-meta"><span class="ct-chip">{esc(c.get('note', '기출 수록 준비 중'))}</span></span>
-  <span class="ct-foot">시험 구성·일정 보기 →</span>
+  <span class="ct-meta">{meta}</span>
+  <span class="ct-foot">{foot}</span>
 </a>"""
-    return f'<div class="cert-tiles">{tiles}</div>'
+
+    tabs, panels = "", ""
+    for i, g in enumerate(GROUP_ORDER):
+        cs = [c for c in CERTS if c["group"] == g]
+        on = i == 0
+        tabs += (f'<button type="button" class="cert-tab{" is-on" if on else ""}" data-cert-tab="{g}" '
+                 f'role="tab" aria-selected="{"true" if on else "false"}" aria-controls="certs-{g}">'
+                 f'{esc(GROUP_LABEL[g])}<span class="n">{len(cs)}</span></button>')
+        panels += (f'<div class="cert-group{" is-on" if on else ""}" id="certs-{g}" data-group="{g}" role="tabpanel">'
+                   f'<p class="cert-group-note">{esc(GROUP_DESC[g])}</p>'
+                   f'<div class="cert-tiles">{"".join(tile(c) for c in cs)}</div></div>')
+    return (f'<div class="cert-tabs" role="tablist" aria-label="자격 구분">{tabs}</div>'
+            f'<div class="cert-groups">{panels}</div>'
+            '<noscript><style>.cert-group{display:block!important}.cert-tab{display:none}</style></noscript>')
 
 
 def hub_page(exams):
@@ -1026,17 +1240,21 @@ def hub_page(exams):
     broker = _cert_stats(exams, "broker")
     total_q = broker["q"]
     open_n = sum(1 for c in CERTS if c["status"] == "open")
+    group_n = {g: sum(1 for c in CERTS if c["group"] == g) for g in GROUP_ORDER}
+    avail_n = sum(1 for c in CERTS if src_latest(c))
     tiles = cert_tiles(exams)
     stage_rows = ""
     for s in CERT_BY_ID["broker"]["stages"]:
         stage_rows += (f"<tr><td><b>{esc(s['label'])}</b></td><td>{esc(s['subjects'])}</td>"
                        f"<td style=\"text-align:center\">{s['count']}문항</td>"
                        f"<td style=\"text-align:center\">{s['minutes']}분</td></tr>")
-    title = brand_title("전문자격·기술자격 기출문제 CBT — 자격증을 고르면 연도 → 차수 → 교시 순서로")
+    title = brand_title("전문자격·기술자격·공인자격 기출문제 CBT — 자격증을 고르면 연도 → 차수 순서로")
     desc = (f"{SITE}은 자격증별 기출문제를 한곳에서 실제 CBT 화면으로 푸는 무료 학습 허브입니다. "
-            f"자격증을 고르면 그 자격증 기출 화면에서 연도를 고르고, 이어 차수와 교시·과목을 차례로 골라 풉니다. "
-            f"국가전문자격 4종과 국가기술자격 4종을 같은 화면·같은 해설 형식으로 담고, 지금은 {len(CERTS)}종 가운데 {open_n}종"
-            f"(공인중개사 {broker['rounds']}개 회차 {total_q}문항)을 수록했습니다. "
+            f"전문자격 {group_n['national']}종·기술자격 {group_n['tech']}종·공인자격 {group_n['public']}종을 "
+            f"분류 탭으로 나누어 보여 주고, 자격증을 고르면 그 자격증 기출 화면에서 연도를 고르고 "
+            f"이어 차수와 교시·과목을 차례로 골라 풉니다. 지금은 {len(CERTS)}종 가운데 {open_n}종"
+            f"(공인중개사 {broker['rounds']}개 회차 {total_q}문항)을 수록했고, {avail_n}종은 Q-Net 자료실 기출 공개와 "
+            "공공누리 제1유형 이용 조건을 확인해 두었습니다. "
             "타이머·OMR·자동 채점·문항별 해설·오답노트를 모든 자격증에 똑같이 제공합니다.")
     jsonld = [
         {
@@ -1064,7 +1282,7 @@ def hub_page(exams):
             "@type": "FAQPage",
             "mainEntity": [
                 {"@type": "Question", "name": "어떤 자격증 기출문제를 풀 수 있나요?",
-                 "acceptedAnswer": {"@type": "Answer", "text": f"지금은 공인중개사 {broker['rounds']}개 회차 {total_q}문항을 수록했습니다. 감정평가사·주택관리사·행정사(국가전문자격)와 건축기사·전기기사·정보처리기사·컴퓨터활용능력 1급(국가기술자격)은 시험 구성 안내와 함께 순차 추가합니다."}},
+                 "acceptedAnswer": {"@type": "Answer", "text": f"지금은 공인중개사 {broker['rounds']}개 회차 {total_q}문항을 수록했습니다. 국가전문자격 {group_n['national']}종(감정평가사·세무사·주택관리사·행정사 등)은 Q-Net 자료실 기출 공개와 공공누리 제1유형 이용 조건을 확인해 두었고, 문제지 전사와 최종정답 대조를 마친 회차부터 차례로 엽니다."}},
                 {"@type": "Question", "name": "공인중개사는 몇 교시까지 있나요?",
                  "acceptedAnswer": {"@type": "Answer", "text": "1차 1교시(부동산학개론 40·민법 및 민사특별법 40, 80문항 100분), 2차 1교시(공인중개사법령 및 중개실무 40·부동산공법 40, 80문항 100분), 2차 2교시(부동산공시에 관한 법령 및 부동산 관련 세법 40문항, 50분)입니다."}},
                 {"@type": "Question", "name": "회원가입이나 결제가 필요한가요?",
@@ -1077,14 +1295,14 @@ def hub_page(exams):
   <div>
     <span class="chip brand">{SITE} · 자격증 기출 CBT 허브</span>
     <h1 class="hero-h1"><span class="hl"><span class="nw">자격증마다 다른 시험을,</span></span><span class="hl"><span class="nw">하나의 CBT 화면으로</span></span></h1>
-    <p class="lead">국가·민간 자격증 기출문제를 실제 CBT 화면으로 무료로 풉니다.</p>
+    <p class="lead">전문자격·기술자격·공인자격 기출문제를 실제 CBT 화면으로 무료로 풉니다.</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="#certs">자격증 고르기</a>
     </div>
     <div class="stats">
-      <div><b>{open_n}</b><span>자격증</span></div>
+      <div><b>{len(CERTS)}</b><span>자격증</span></div>
       <div><b>{total_q}</b><span>수록 문항</span></div>
-      <div><b>{broker['rounds']}</b><span>회차</span></div>
+      <div><b>{avail_n}</b><span>기출 공개 확인</span></div>
       <div><b>0원</b><span>이용료</span></div>
     </div>
   </div>
@@ -1097,7 +1315,7 @@ def hub_page(exams):
 
 <section id="certs"><div class="wrap">
   <h2 class="sec-title">자격증 선택</h2>
-  <p class="sec-sub">자격증을 고르면 연도 → 차수 → 교시·과목 순서로 기출을 고릅니다.</p>
+  <p class="sec-sub">분류(<b>전문자격·기술자격·공인자격</b>)를 먼저 고르면 그 분류의 자격이 가나다순으로 나옵니다. 자격증을 고르면 연도 → 차수 → 교시·과목 순서로 기출을 고릅니다.</p>
   {tiles}
 </div></section>
 
@@ -1126,11 +1344,12 @@ def hub_page(exams):
   <h2>왜 자격증 → 연도 → 차수 순서인가</h2>
   <p><b><span class="wm-a">기출</span><span class="wm-em">이음</span></b>은 자격증마다 다른 시험 구조를 그대로 담습니다. 공인중개사는 1차·2차와 교시가 나뉘고, 자격증이 바뀌면 과목 이름과 문항 수가 달라집니다. 그래서 ① 자격증을 고르고 ② 연도를 고른 뒤 ③ 차수를 고르면, 그 차수의 과목이 1교시부터 차례로 열립니다. 자격증과 연도·차수를 한 화면에 몰아 두지 않고, 자격증을 고르면 그 자격증 기출 화면으로 옮겨 가서 고르게 한 것도 같은 이유입니다. 새 자격증이 늘어도 같은 화면과 같은 해설 형식을 그대로 쓰기 때문에, 한 번 익힌 사용법이 다른 자격증에서도 통합니다.</p>
   <h2>자주 묻는 질문</h2>
-  <p><b>다른 자격증은 언제 열리나요?</b> 국가전문자격(감정평가사·공인중개사·주택관리사·행정사)과 국가기술자격(건축기사·전기기사·정보처리기사·컴퓨터활용능력 1급)을 같은 구조로 준비하고 있습니다. 자격마다 시험 구성과 문항 수가 달라, 자격증 페이지에 과목·문항·시간을 먼저 정리해 두고 수록이 끝난 교시부터 하나씩 열립니다.</p>
+  <p><b>다른 자격증은 언제 열리나요?</b> 국가전문자격 {group_n['national']}종은 한국산업인력공단 Q-Net 자료실에 회차별 시험문제지와 최종정답이 공개되고 이용 조건이 공공누리 제1유형(출처표시)임을 확인해 두었습니다. 문제지 전사와 공단 최종정답 대조를 마친 교시부터 차례로 열립니다. 국가기술자격 {group_n['tech']}종은 시험문제를 공개하지 않아 공단 출제기준에 맞춘 자체 문제로 준비하고, 공인자격 {group_n['public']}종은 기출 비공개·이용 제한 사유를 각 페이지에 적어 두었습니다.</p>
   <p><b>정답은 어떻게 확인했나요?</b> 한국산업인력공단 Q-Net 자료실의 시험문제지와 최종정답 PDF를 내려받아 문항별로 대조했습니다. 복수정답으로 처리된 문항도 그대로 반영합니다.</p>
   <p><b>저작권 문제는 없나요?</b> 국가전문자격 시험문제지·최종정답은 공공누리 제1유형(출처표시)으로 공개되어 상업적 이용과 변경이 가능합니다. 출처를 표시하고 해설은 이 사이트가 직접 작성했습니다.</p>
 </div></section>
-</main>"""
+</main>
+<script src="assets/js/hub.js?v={ASSET_VER}" defer></script>"""
     verify_head = "".join(
         f'<meta name="{k}" content="{v}">\n'
         for k, v in (("google-site-verification", VERIFY["google"]),
@@ -1336,24 +1555,121 @@ def soon_flow(cert, rel="../"):
 
 
 def soon_cert_page(exams, cert):
-    """수록 전 자격의 전용 페이지 — 자격에 맞춘 헤드라인·시험 구성·연도/회차 선택 영역."""
+    """수록 전 자격의 전용 페이지 — 자격 개요 · 기출 자료 현황 · 연도/회차 선택 영역.
+
+    2026-12-16 (3차): Q-Net 국가전문자격 24종과 국가공인자격 6종을 더하면서, 문항을 아직 넣지 않은
+    자격도 페이지가 비어 보이지 않도록 **자료실에서 확인한 기출 공개 현황**(최근 회차 문제지·최종정답
+    게시글과 이용조건 문구)을 표로 보여 준다. 확인하지 않은 시험 구성(과목·문항·시간)은 지어내지 않고,
+    확인된 값이 있는 자격만 구성표를 낸다.
+    """
     slug = cert["slug"]
     stages = cert.get("stages", [])
     total_q = sum(s.get("count") or 0 for s in stages)
     kind = cert["kind"]
+    src = src_of(cert) or {}
+    gid = cert.get("gid")
+    rows = src_rounds(cert, 5)
+    latest = rows[0] if rows else None
+    license_line = (src.get("license_q") or src.get("license_a") or "").strip()
     same_group = [c for c in CERTS if c["group"] == cert["group"] and c["id"] != cert["id"]]
     group_links = "".join(
-        f'<a class="chip-stage" href="../{c["slug"]}/index.html">{esc(c["name"])}</a>' for c in same_group)
-    other_group = "tech" if cert["group"] == "national" else "national"
-    other_links = "".join(
-        f'<a class="chip-stage" href="../{c["slug"]}/index.html">{esc(c["name"])}</a>'
-        for c in CERTS if c["group"] == other_group)
+        f'<a class="chip-stage" href="../{c["slug"]}/index.html">{esc(c["name"])}</a>' for c in same_group[:8])
+    if len(same_group) > 8:
+        group_links += f'<a class="chip-stage" href="../index.html#certs">외 {len(same_group) - 8}종 전체 보기</a>'
+    group_nav = "".join(
+        f'<a class="chip-stage" href="../index.html#certs">{esc(GROUP_LABEL[g])} '
+        f'{sum(1 for c in CERTS if c["group"] == g)}종</a>' for g in GROUP_ORDER)
     cautions = "".join(f"<p>{esc(x)}</p>" for x in cert.get("cautions", []))
     pass_line = f"<p>{esc(cert['pass'])}</p>" if cert.get("pass") else ""
-    title = brand_title(f"{cert['name']} 기출문제 — 시험 구성·문항·시간 안내 (수록 준비 중)")
-    desc = (f"{SITE} {cert['name']}({kind}) 기출문제 안내 페이지입니다. "
-            f"{esc(cert.get('lead', ''))} "
-            f"교시·구분 {len(stages)}개, 문항 합계 {total_q}문항. 기출문제는 수록을 준비하고 있습니다. "
+
+    # 수록하지 않는 사유(공인자격 등) — 페이지 위쪽에 분명히 적는다.
+    block_html = ""
+    if cert.get("block"):
+        block_html = (f'<div class="cert-block" id="why"><h3>이 자격을 아직 수록하지 않는 이유</h3>'
+                      f'<p>{esc(cert["block"])}</p></div>')
+
+    # 기출 자료 현황 — Q-Net 자료실에서 직접 확인한 게시글
+    src_html = ""
+    if rows and gid:
+        body_rows = ""
+        for r in rows:
+            a_title = esc(r["a"]["title"]) if r.get("a") else "—"
+            lbl = f'{r["year"]}년 제{r["round"]}회' + (f' · {r["track"]}' if r.get("track") else "")
+            body_rows += (f'<tr><td><b>{lbl}</b></td>'
+                          f'<td>{esc(r["q"]["title"])}</td><td>{a_title}</td></tr>')
+        src_html = f"""<section id="sources"><div class="wrap">
+  <h2 class="sec-title">기출 자료 현황</h2>
+  <p class="sec-sub">Q-Net 「기출문제 내려받기」·「최종정답」 자료실에서 직접 확인한 최근 회차입니다. 문제지와 최종정답이 모두 공개되어 있습니다.</p>
+  <div class="prose" style="max-width:none">
+    <table class="stage-table">
+      <thead><tr><th>회차</th><th>시험문제지 게시글</th><th>최종정답 게시글</th></tr></thead>
+      <tbody>{body_rows}</tbody>
+    </table>
+    <p style="color:var(--sub)">자료실: <a href="https://www.q-net.or.kr/cst003.do?id=cst00309&amp;gSite=L&amp;gId={gid}" target="_blank" rel="noopener">기출문제 내려받기</a> ·
+      <a href="https://www.q-net.or.kr/cst003.do?id=cst00310&amp;gSite=L&amp;gId={gid}" target="_blank" rel="noopener">최종정답</a>
+      (한국산업인력공단 Q-Net)</p>
+  </div>
+</div></section>"""
+
+    license_html = ""
+    if license_line:
+        license_html = (f'<div class="license-box"><h3>이용 조건 확인</h3>'
+                        f'<p class="lic-q">“{esc(license_line)}”</p>'
+                        f'<p>Q-Net 게시글 본문에서 위 문구를 확인했습니다. 공공누리 제1유형(출처표시)은 '
+                        f'<b>상업적 이용과 변경이 모두 허용</b>되는 유형이라, 광고가 붙는 이 사이트에 문제·정답을 '
+                        f'수록하고 해설을 새로 붙일 수 있습니다. 출처는 모든 기출 페이지에 표시합니다.</p></div>')
+
+    # 시험 구성 — 확인된 값이 있는 자격만 표로 낸다.
+    if stages:
+        exam_body = stage_table(cert)
+    elif cert["group"] == "public":
+        exam_body = ('<p>기출문제를 확보할 수 없어 원문 문항은 담지 않습니다. 시행기관 출제기준에 맞춘 자체 문제로 '
+                     '준비할 수 있는 범위(과목·문항 수·배점)를 정리해 이 자리에 표로 채웁니다.</p>')
+    else:
+        tracks = "·".join(src_stage_note(cert))
+        head = f'{esc(cert["name"])} 시험은 {esc(tracks)} 시험으로 시행됩니다. ' if tracks else ''
+        exam_body = (f'<p>{head}교시·과목별 문항 수와 시험 시간은 시행기관 시행계획 공고로 확인해 이 자리에 '
+                     f'표로 채운 뒤, 문제지 전사와 함께 공개합니다. 확인하지 않은 값을 먼저 적지 않습니다.</p>')
+
+    flow_html = "" if cert["group"] == "public" else soon_flow(cert, rel="../")
+    if latest:
+        stats = (f'<div><b>{latest["year"]}</b><span>최근 공개 회차</span></div>'
+                 f'<div><b>{len(rows)}</b><span>확인한 회차</span></div>'
+                 f'<div><b>제1유형</b><span>이용 조건</span></div>'
+                 f'<div><b>0원</b><span>이용료</span></div>')
+        hero_note = f'{latest["year"]}년 제{latest["round"]}회까지 문제지·최종정답 공개 확인'
+    elif stages:
+        stats = (f'<div><b>{len(stages)}</b><span>교시·구분</span></div>'
+                 f'<div><b>{total_q}</b><span>문항 합계</span></div>'
+                 f'<div><b>준비 중</b><span>기출 수록</span></div>'
+                 f'<div><b>0원</b><span>이용료</span></div>')
+        hero_note = cert.get("note", "기출 수록 준비 중")
+    else:
+        stats = (f'<div><b>비공개</b><span>기출 공개</span></div>'
+                 f'<div><b>{esc(cert["host"])}</b><span>시행기관</span></div>'
+                 f'<div><b>0원</b><span>이용료</span></div>')
+        hero_note = cert.get("note", "기출 수록 준비 중")
+
+    tail_note = ("수록이 끝난 교시부터 이 화면에서 바로 풀 수 있습니다. 그 전에는 위의 기출 자료 현황으로 어떤 회차가 "
+                 "공개되어 있는지 확인하고, 문제지와 최종정답을 직접 받아 먼저 풀어 보는 것도 좋습니다."
+                 if rows else
+                 "기출 공개·이용 조건이 확인되면 다른 자격과 같은 CBT 화면(타이머·OMR·채점·해설)으로 수록합니다. "
+                 "그 전까지는 시행기관 안내를 기준으로 준비하세요.")
+    if rows:
+        hero_para = f"{hero_note}. 수록이 끝나면 이 화면에서 연도와 차수를 골라 실제 시험 시간에 맞춰 풀 수 있습니다."
+        actions = ('<a class="btn btn-primary" href="#sources">기출 자료 보기</a>'
+                   '<a class="btn btn-ghost" href="#exam">시험 구성 보기</a>')
+    elif cert.get("block"):
+        hero_para = "기출 확보·이용 조건이 확인되지 않아 지금은 수록하지 않습니다. 확인한 내용을 이 화면에 그대로 적어 두었습니다."
+        actions = ('<a class="btn btn-primary" href="#why">공개·이용 조건 보기</a>'
+                   '<a class="btn btn-ghost" href="#exam">시험 구성 보기</a>')
+    else:
+        hero_para = (f"{hero_note}. 공단 출제기준에 맞춘 자체 문제로 교시·과목 단위 풀이를 준비하고 있습니다. "
+                     "수록이 끝나면 이 화면에서 연도와 차수를 골라 풀 수 있습니다.")
+        actions = ('<a class="btn btn-primary" href="#select">연도 → 차수 고르기</a>'
+                   '<a class="btn btn-ghost" href="#exam">시험 구성 보기</a>')
+    title = brand_title(f"{cert['name']} 기출문제 — 기출 공개 현황·이용 조건 안내")
+    desc = (f"{SITE} {cert['name']}({kind}) 기출문제 안내 페이지입니다. {esc(cert.get('lead', ''))} "
             f"시행기관: {cert['host']}.")
     jsonld = [
         {
@@ -1377,11 +1693,12 @@ def soon_cert_page(exams, cert):
             "@context": "https://schema.org",
             "@type": "FAQPage",
             "mainEntity": [
-                {"@type": "Question", "name": f"{cert['name']} 시험은 몇 과목·몇 문항인가요?",
-                 "acceptedAnswer": {"@type": "Answer", "text": " ".join(
-                     f"{s['label']} {s['subjects']} ({s['minutes']}분)" for s in stages)}},
+                {"@type": "Question", "name": f"{cert['name']} 기출문제는 공개되어 있나요?",
+                 "acceptedAnswer": {"@type": "Answer", "text": (
+                     f"{cert['host']} 자료실에 최근 회차 시험문제지와 최종정답이 공개되어 있고, 이용 조건은 공공누리 제1유형(출처표시)입니다."
+                     if license_line else cert.get("block", "기출 공개·이용 조건을 확인 중입니다."))}},
                 {"@type": "Question", "name": f"{cert['name']} 기출문제는 언제 풀 수 있나요?",
-                 "acceptedAnswer": {"@type": "Answer", "text": cert.get("note", "기출 수록 준비 중") + "입니다. 수록이 끝난 교시부터 이 화면에서 연도·차수를 골라 바로 풉니다."}},
+                 "acceptedAnswer": {"@type": "Answer", "text": "문제지 전사와 최종정답 대조를 마친 회차부터 이 화면에서 연도·차수를 골라 바로 풉니다."}},
             ],
         },
     ]
@@ -1391,29 +1708,25 @@ def soon_cert_page(exams, cert):
     <span class="chip brand">{esc(cert['name'])} · {esc(kind)}</span>
     {hero_headline(cert)}
     <p class="lead">{esc(cert.get('lead', ''))}</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#select">연도 → 차수 고르기</a>
-      <a class="btn btn-ghost" href="#exam">시험 구성 보기</a>
-    </div>
-    <div class="stats">
-      <div><b>{len(stages)}</b><span>교시·구분</span></div>
-      <div><b>{total_q}</b><span>문항 합계</span></div>
-      <div><b>준비 중</b><span>기출 수록</span></div>
-      <div><b>0원</b><span>이용료</span></div>
-    </div>
+    <div class="hero-actions">{actions}</div>
+    <div class="stats">{stats}</div>
   </div>
   <div class="hero-card">
     <div class="row"><span class="chip brand">{esc(kind)}</span><span class="chip">{esc(cert.get('note', '기출 수록 준비 중'))}</span></div>
     <h3>{esc(cert['host'])}</h3>
-    <p>수록이 끝나면 이 화면에서 연도와 차수를 골라 실제 시험 시간에 맞춰 풀 수 있습니다. 정답·해설도 같은 형식으로 정리합니다.</p>
+    <p>{esc(hero_para)}</p>
   </div>
 </div></section>
 
+{block_html}
+
+{src_html}
+
 <section id="exam"><div class="wrap">
   <h2 class="sec-title">시험 구성</h2>
-  <p class="sec-sub">교시·구분마다 과목과 문항 수, 시험 시간이 다릅니다. 시행기관 공고와 Q-Net 자격정보로 확인한 값입니다.</p>
+  <p class="sec-sub">교시·구분마다 과목과 문항 수, 시험 시간이 다릅니다. 시행기관 공고로 확인한 값만 적습니다.</p>
   <div class="prose" style="max-width:none">
-    {stage_table(cert)}
+    {exam_body}
     {pass_line}
     {cautions}
     <p style="color:var(--sub)">출처: {esc(cert['host'])}. 시험 일정과 출제범위는 회차마다 공고로 달라지므로 원서접수 전에 시행기관 공고를 확인하세요.</p>
@@ -1421,16 +1734,17 @@ def soon_cert_page(exams, cert):
 </div></section>
 
 <section id="rounds" aria-label="기출문제 선택"><div class="wrap">
-  {soon_flow(cert, rel="../")}
+  {license_html}
+  {flow_html}
   <div class="ad-slot" data-ad="home-mid"><div class="ad-inner">광고 영역</div></div>
 </div></section>
 
 <section><div class="wrap prose">
   <h2>{esc(cert['name'])} 기출문제, 무엇부터 볼까</h2>
-  <p>수록이 끝난 교시부터 이 화면에서 바로 풀 수 있습니다. 그 전에는 위 시험 구성표로 과목과 문항 수를 먼저 확인하고, 교시별 시간 배분을 미리 정해 두면 실제 응시 때 도움이 됩니다.</p>
-  <h2>다른 {esc(kind)}</h2>
-  <div class="stage-siblings" style="margin-top:8px"><span>{esc(cert['kind'])}</span>{group_links}</div>
-  <div class="stage-siblings" style="margin-top:6px"><span>다른 자격 구분</span>{other_links}</div>
+  <p>{tail_note}</p>
+  <h2>같은 분류의 다른 자격</h2>
+  <div class="stage-siblings" style="margin-top:8px"><span>{esc(kind)}</span>{group_links}</div>
+  <div class="stage-siblings" style="margin-top:6px"><span>분류별 전체 보기</span>{group_nav}</div>
   <p style="margin-top:12px"><a href="../index.html">자격증 전체 보기</a></p>
 </div></section>
 </main>"""
@@ -1682,6 +1996,7 @@ def main():
     if "--base" in args:
         BASE_URL = args[args.index("--base") + 1].rstrip("/")
     exams = load_exams()
+    load_sources()
     data_js(exams)
     hub_page(exams)
     broker_page(exams)

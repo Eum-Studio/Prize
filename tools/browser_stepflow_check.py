@@ -17,6 +17,13 @@ import argparse, functools, http.server, json, os, re, socketserver, sys, thread
 
 from playwright.sync_api import sync_playwright
 
+try:  # 자격증 수는 build.py 의 CERTS 를 기준으로 본다.
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import build as _build
+    EXPECT_TILES = len(_build.CERTS)
+except Exception:
+    EXPECT_TILES = 4
+
 CIRC = ["①", "②", "③", "④", "⑤"]
 STAGE_ORDER = ["1-1", "2-1", "2-2"]
 STAGE_LABEL = {"1-1": "1차 1교시", "2-1": "2차 1교시", "2-2": "2차 2교시"}
@@ -223,8 +230,8 @@ def main():
                     audit(pg, f"{vp}/hub/default", errs, perrs, bad, want_flow=False)
                     hub = pg.evaluate(HUB_JS)
                     report.append({"label": f"{vp}/hub/info", "hub": hub})
-                    if hub["tiles"] != 4:
-                        problems.append(f"{vp}/hub: 자격증 타일 {hub['tiles']}개(4개 기대)")
+                    if hub["tiles"] != EXPECT_TILES:
+                        problems.append(f"{vp}/hub: 자격증 타일 {hub['tiles']}개({EXPECT_TILES}개 기대)")
                     if hub["openTiles"] != 1 or hub["openHref"] != "broker/index.html":
                         problems.append(f"{vp}/hub: 수록 자격증 타일 링크 {hub['openHref']}")
                     if hub["yearChips"] or hub["stageChips"] or hub["flowBlocks"]:

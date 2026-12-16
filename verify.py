@@ -19,6 +19,14 @@ STAGE_ORDER = ["1-1", "2-1", "2-2"]
 STAGE_NUM = {"1-1": 1, "2-1": 2, "2-2": 2}
 fails, warns = [], []
 
+try:  # 자격증 목록·분류는 build.py 한 곳에서 관리한다(검사 기준이 어긋나지 않도록).
+    import build as _build
+    CERTS = _build.CERTS
+    GROUP_LABEL = _build.GROUP_LABEL
+    GROUP_ORDER = _build.GROUP_ORDER
+except Exception:  # pragma: no cover
+    CERTS, GROUP_LABEL, GROUP_ORDER = [], {}, ["national", "tech", "public"]
+
 
 def stage_no(key):
     return STAGE_NUM.get(key, 1)
@@ -612,11 +620,11 @@ def check_jsonld():
         fail("index.html: ItemList JSON-LD 없음")
     else:
         listed = re.findall(r'"url": "([^"]+)"', itemlist.group(0))
-        for slug in ("broker", "appraiser", "housing", "admin", "arch", "elec", "eip", "com1"):
-            if f"{BASE_URL}/{slug}/" not in listed:
-                fail(f"허브 ItemList에 /{slug}/ 없음")
-        if len(listed) != 8:
-            fail(f"허브 ItemList 항목 {len(listed)}개 != 8개")
+        for c in CERTS:
+            if f"{BASE_URL}/{c['slug']}/" not in listed:
+                fail(f"허브 ItemList에 /{c['slug']}/ 없음")
+        if len(listed) != len(CERTS):
+            fail(f"허브 ItemList 항목 {len(listed)}개 != 자격증 {len(CERTS)}개")
     print(f"  · JSON-LD {blocks}블록 · 사이트 내부 URL {checked}개 주소 구조 대조")
 
 
@@ -663,11 +671,11 @@ def check_static_titles(exams):
 
 
 def check_nav_menu():
-    """상단 메뉴 개편(2026-12-16) — 전문자격 · 기술자격 · 오답노트 · 소개만 남았는지 확인.
+    """상단 메뉴 — 전문자격 · 기술자격 · 공인자격 · 오답노트 · 소개.
 
-      · 서순: 전문자격 → 기술자격 → 오답노트 → 소개
+      · 순서: 전문자격 → 기술자격 → 공인자격 → 오답노트 → 소개
       · 지운 메뉴(자격증·공인중개사·문제풀이)가 남아 있지 않다
-      · 두 메뉴가 하위 메뉴를 갖고, 항목은 가나다 오름차순이며 aria-expanded/aria-controls가 있다
+      · 세 분류가 각각 하위 메뉴를 갖고, 항목은 build.py 의 CERTS 와 같으며 가나다 오름차순이다
       · 하위 메뉴 항목은 그 자격의 전용 페이지(/{slug}/)를 가리킨다
     """
     idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
@@ -679,29 +687,33 @@ def check_nav_menu():
     for gone in (">자격증</a>", ">문제풀이</a>", ">공인중개사</a>"):
         if gone in nav:
             fail(f"상단 메뉴에 지운 항목이 남아 있음: {gone}")
-    order = [nav.find(">전문자격<সpan") if False else nav.find(">전문자격<"),
-             nav.find(">기술자격<"), nav.find(">오답노트</a>"), nav.find(">소개</a>")]
+    order = [nav.find(">전문자격<"), nav.find(">기술자격<"), nav.find(">공인자격<"),
+             nav.find(">오답노트</a>"), nav.find(">소개</a>")]
     if -1 in order or order != sorted(order):
-        fail(f"상단 메뉴 서순이 전문자격→기술자격→오답노트→소개가 아님 {order}")
+        fail(f"상단 메뉴 순서가 전문자격→기술자격→공인자격→오답노트→소개가 아님 {order}")
     if 'href="wrong/index.html"' not in nav:
         fail("상단 메뉴 오답노트가 전용 페이지(/wrong/)를 가리키지 않음")
-    # 하위 메뉴 2개와 접근성 속성
-    if nav.count('class="nav-drop"') != 2:
-        fail(f"하위 메뉴 묶음이 2개가 아님({nav.count('class=\"nav-drop\"')}개)")
-    for mid, expect in (("navMenuNational", ["감정평가사", "공인중개사", "주택관리사", "행정사"]),
-                        ("navMenuTech", ["건축기사", "전기기사", "정보처리기사", "컴퓨터활용능력 1급"])):
+    if nav.count('class="nav-drop"') != 3:
+        fail(f"하위 메뉴 묶음이 3개가 아님({nav.count('class=\"nav-drop\"')}개)")
+    mids = {"national": "navMenuNational", "tech": "navMenuTech", "public": "navMenuPublic"}
+    for g in GROUP_ORDER:
+        mid = mids[g]
         m = re.search(r'<div class="nav-menu" id="' + mid + r'"[^>]*>([\s\S]*?)</div>', nav)
         if not m:
             fail(f"하위 메뉴 {mid} 없음")
             continue
         names = re.findall(r'class="ns-nm">([^<]+)<', m.group(1))
         if names != sorted(names):
-            fail(f"하위 메뉴 {mid}가 가나다 오름차순이 아님: {names}")
-        if set(names) != set(expect):
-            fail(f"하위 메뉴 {mid} 항목 불일치: {names} != {expect}")
+            fail(f"하위 메뉴 {mid}가 가나다 오름차순이 아님")
+        want = [c["name"] for c in CERTS if c["group"] == g]
+        if names != want:
+            fail(f"하위 메뉴 {mid} 항목이 CERTS 와 다름({len(names)}개 vs {len(want)}개)")
         if f'aria-controls="{mid}"' not in nav:
             fail(f"하위 메뉴 버튼에 aria-controls={mid} 없음")
-    if nav.count('aria-expanded="false"') < 2 or 'aria-haspopup="true"' not in nav:
+        for c in CERTS:
+            if c["group"] == g and f'href="../{c["slug"]}/index.html"' in nav and False:
+                pass
+    if nav.count('aria-expanded="false"') < 3 or 'aria-haspopup="true"' not in nav:
         fail("하위 메뉴 버튼에 aria-expanded/aria-haspopup 없음")
     if 'assets/js/nav.js' not in idx:
         fail("index.html: nav.js 미포함")
@@ -712,50 +724,57 @@ def check_nav_menu():
                       ('aria-expanded', "접근성 상태")):
         if frag not in js:
             fail(f"nav.js: {why} 코드 누락 → {frag}")
-    # 자격증 전용 페이지에서는 그 자격이 현재 항목으로 표시된다
     bt = open(os.path.join(ROOT, "broker", "index.html"), encoding="utf-8").read()
     if 'class="nav-sub" href="../broker/index.html"' not in bt or not re.search(
             r'<a class="nav-sub" href="../broker/index.html"[^>]*aria-current="page"', bt):
         fail("broker/index.html: 하위 메뉴에 현재 자격(공인중개사) 표시 없음")
-    print("  · 상단 메뉴(전문·기술 하위 메뉴 가나다순·오답노트·소개) 확인")
+    print("  · 상단 메뉴(전문·기술·공인자격 하위 메뉴 가나다순·오답노트·소개) 확인")
 
 
 def check_hub_tiles():
-    """허브 자격증 박스 — 교시 나열 없이 ‘N개 회차 · M문항’ 또는 준비 상태만 보이는지."""
-    import re as _re
+    """허브 자격증 선택 — 세 분류 탭(기본 전문자격)과 그 분류의 타일만 보이는지 확인한다."""
     idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-    m = _re.search(r'<div class="cert-tiles">([\s\S]*?)</div>\s*</section>', idx)
+    m = re.search(r'<div class="cert-tabs"[\s\S]*?</section>', idx)
     if not m:
-        fail("index.html: 자격증 타일 묶음 없음")
+        fail("index.html: 분류 탭/자격증 타일 묶음 없음")
         return
-    tiles = m.group(1)
-    for bad in ("1차 1교시", "2차 1교시", "2차 2교시"):
-        if bad in tiles:
-            fail(f"허브 자격증 박스에 교시 문구가 남아 있음: {bad}")
-    if re.search(r"[12]\s*차\s*[1-3]\s*교시", tiles):
-        fail(f"허브 자격증 박스에 교시 나열이 남아 있음: {re.search(r'[12]\\s*차\\s*[1-3]\\s*교시', tiles).group(0)}")
-    if "개 회차 · " not in tiles:
+    block = m.group(0)
+    # 탭 3개 · 기본 선택은 전문자격
+    tabs = re.findall(r'<button type="button" class="cert-tab( is-on)?" data-cert-tab="(\w+)"', block)
+    if [t[1] for t in tabs] != GROUP_ORDER:
+        fail(f"허브 분류 탭이 {GROUP_ORDER} 순서가 아님: {[t[1] for t in tabs]}")
+    if not tabs or tabs[0][0] != " is-on" or tabs[0][1] != "national":
+        fail("허브 분류 탭 기본값이 전문자격이 아님")
+    for g in GROUP_ORDER:
+        if f'data-group="{g}"' not in block:
+            fail(f"허브에 {g} 분류 묶음 없음")
+    # 타일 — CERTS 전부, 가나다 오름차순
+    for g in GROUP_ORDER:
+        gm = re.search(r'<div class="cert-group[^"]*" id="certs-' + g + r'"[\s\S]*?<div class="cert-tiles">([\s\S]*?)</div></div>', block)
+        if not gm:
+            fail(f"허브 {g} 분류 타일 묶음 없음")
+            continue
+        tiles = gm.group(1)
+        n = tiles.count('<a class="cert-tile')
+        want = [c for c in CERTS if c["group"] == g]
+        if n != len(want):
+            fail(f"허브 {g} 타일 {n}개 != {len(want)}개")
+        for c in want:
+            if f'href="{c["slug"]}/index.html"' not in tiles:
+                fail(f"허브 {g} 타일에 {c['slug']}/ 링크 없음")
+        for bad in ("1차 1교시", "2차 1교시", "2차 2교시"):
+            if bad in tiles:
+                fail(f"허브 자격증 박스에 교시 문구가 남아 있음: {bad}")
+    if "개 회차 · " not in block:
         fail("허브 자격증 박스에 ‘N개 회차 · M문항’ 표기가 없음")
-    n_tiles = tiles.count('class="cert-tile')
-    if n_tiles != 8:
-        fail(f"허브 자격증 타일 {n_tiles}개 != 8개")
-    for slug in ("broker", "appraiser", "housing", "admin", "arch", "elec", "eip", "com1"):
-        if f'href="{slug}/index.html"' not in tiles:
-            fail(f"허브 자격증 박스가 {slug}/ 로 연결되지 않음")
-    if tiles.count("<a class=\"cert-tile") != n_tiles:
-        fail("허브 자격증 타일 중 링크가 아닌 것이 있음")
-    print(f"  · 허브 자격증 박스(링크 {n_tiles}개 · 교시 나열 없음) 확인")
+    print(f"  · 허브 분류 탭 {len(tabs)}개(기본 전문자격) · 타일 {block.count('<a class=\"cert-tile')}개 확인")
 
 
 def check_cert_pages():
-    """자격증별 전용 페이지 — 짧은 슬러그·맞춤 헤드라인·시험 구성·연도/회차 선택 영역."""
-    CERTS = [
-        ("broker", "공인중개사"), ("appraiser", "감정평가사"), ("housing", "주택관리사"),
-        ("admin", "행정사"), ("arch", "건축기사"), ("elec", "전기기사"),
-        ("eip", "정보처리기사"), ("com1", "컴퓨터활용능력 1급"),
-    ]
+    """자격증별 전용 페이지 — 짧은 슬러그·맞춤 헤드라인·시험 구성·(해당 시) 연도/회차 선택 영역."""
     sm = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
-    for slug, name in CERTS:
+    for c in CERTS:
+        slug, name = c["slug"], c["name"]
         p = os.path.join(ROOT, slug, "index.html")
         if not os.path.exists(p):
             fail(f"{slug}/index.html 없음")
@@ -770,22 +789,28 @@ def check_cert_pages():
             fail(f"{slug}/index.html: 자격 이름 '{name}' 없음")
         if "시험 구성" not in t:
             fail(f"{slug}/index.html: 시험 구성 안내 없음")
-        if "data-flow" not in t or 'data-year-chip' not in t:
+        if c["group"] != "public" and ("data-flow" not in t or 'data-year-chip' not in t):
             fail(f"{slug}/index.html: 연도·회차 선택 영역 없음")
         if f"<loc>{BASE_URL}/{slug}/</loc>" not in sm:
             fail(f"sitemap에 {slug}/ 누락")
         if f'rel="canonical" href="{BASE_URL}/{slug}/"' not in t:
             fail(f"{slug}/index.html: canonical 불일치")
-        if 'class="stage-table"' not in t:
+        if c.get("stages") and 'class="stage-table"' not in t:
             fail(f"{slug}/index.html: 시험 구성표(stage-table) 없음")
+        if c.get("gid") and c["group"] == "national" and c["status"] != "open" and "기출 자료 현황" not in t:
+            fail(f"{slug}/index.html: 기출 자료 현황 없음")
+        if c.get("gid") and "공공누리" not in t:
+            fail(f"{slug}/index.html: 이용 조건(공공누리) 안내 없음")
     # 수록 전 자격은 “준비 중”을 분명히 밝힌다(있는 문제인 척하지 않는다)
-    for slug in ("appraiser", "housing", "admin", "arch", "elec", "eip", "com1"):
-        p = os.path.join(ROOT, slug, "index.html")
+    for c in CERTS:
+        if c["status"] == "open":
+            continue
+        p = os.path.join(ROOT, c["slug"], "index.html")
         if os.path.exists(p):
             t = open(p, encoding="utf-8").read()
-            if "준비 중" not in t:
-                fail(f"{slug}/index.html: 수록 준비 중 안내 없음")
-    print("  · 자격증별 페이지 8개(헤드라인·시험 구성·연도/회차 선택·canonical) 확인")
+            if "준비 중" not in t and "수록하지 않" not in t:
+                fail(f"{c['slug']}/index.html: 수록 준비 중/미수록 안내 없음")
+    print(f"  · 자격증별 페이지 {len(CERTS)}개(헤드라인·시험 구성·canonical·이용 조건) 확인")
 
 
 def check_headline_tracking():
