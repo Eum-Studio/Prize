@@ -769,7 +769,7 @@ html[data-theme="dark"] .fchip.is-on b,html[data-theme="dark"] .fchip.is-on .fc-
 @media (prefers-reduced-motion:reduce){
   .flow-row[data-row="stage"].is-on,.flow-out.is-on{animation:none}
 }
-.flow-panel{display:none}
+.flow-panel{display:none;scroll-margin-top:72px}
 .flow-panel.is-on{display:block}
 .flow-sum{margin:0 0 7px;font-size:12.5px;font-weight:700;color:var(--sub);letter-spacing:-.01em}
 .stage-row{position:relative;padding:9px 11px 10px;border:1px solid var(--line);border-radius:11px;

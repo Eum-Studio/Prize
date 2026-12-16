@@ -253,7 +253,7 @@
         render();
         writeHash();
         var p = panelOf(state.cert, state.year, state.stage);
-        if (p) revealInto(p.querySelector(".stage-row") || p);
+        if (p) revealInto(p);
       });
     });
 
