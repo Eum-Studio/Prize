@@ -254,13 +254,101 @@ def check_compact_css():
         else:
             print(f"    - {name} {got:g}px (기준 {limit:g}px 이하)")
 
-    val(r"\nsection\{padding:(\d+)px 0\}", "섹션 상하 여백", 36)
-    val(r"\.hero\{position:relative;overflow:hidden;padding:(\d+)px 0", "히어로 위 여백", 34)
-    val(r"\.flow\{[^}]*padding:(\d+)px", "선택 블록 안쪽 여백", 18)
-    val(r"\.stage-row\{position:relative;padding:(\d+)px", "교시 카드 안쪽 여백", 13)
-    val(r"\.flow-chips\{display:flex;flex-wrap:wrap;gap:(\d+)px", "선택 칩 간격", 8)
+    val(r"\nsection\{padding:(\d+)px 0\}", "섹션 상하 여백", 28)
+    val(r"\.hero\{position:relative;overflow:hidden;padding:(\d+)px 0", "히어로 위 여백", 24)
+    val(r"\.flow\{[^}]*padding:(\d+)px", "선택 블록 안쪽 여백", 15)
+    val(r"\.stage-row\{position:relative;padding:(\d+)px", "교시 카드 안쪽 여백", 11)
+    val(r"\.flow-chips\{display:flex;flex-wrap:wrap;gap:(\d+)px", "선택 칩 간격", 7)
     val(r"\.cards\{display:grid;grid-template-columns:repeat\(auto-fit,minmax\(\d+px,1fr\)\);gap:(\d+)px", "카드 그리드 간격", 14)
     print("  · 콤팩트 여백 기준 확인")
+
+
+def check_step_reveal():
+    """단계별 노출(2026-12-16 사용자 지시)을 검사한다.
+
+    처음에는 연도 선택지만 보이고, 연도를 고르면 차수 선택지가, 차수까지 고르면 교시·과목과
+    ‘시작하기’ 버튼이 열린다. 확인 항목:
+      · 처음 상태(서버 HTML)에는 연도·차수가 고르기 전이고, 차수 줄·교시·시작하기가 접혀 있다
+      · 구조: 연도 칩 → 차수 줄 → 결과 영역 → 시작하기(cbt.html mode=exam) 순서
+      · CSS: 차수 줄과 결과 영역의 기본 숨김/노출 규칙
+      · flow.js: 상태 초기화·클래스 토글·해시 처리
+      · 허브에는 ‘전용 화면 →’ 배지가 없다
+    """
+    idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    for bad in ("ct-go", "전용 화면 →", "전용 화면→"):
+        if bad in idx:
+            fail(f"index.html: 삭제한 ‘전용 화면’ 배지가 남아 있음 → {bad}")
+    if re.search(r'class="cert-tile is-open" href="([^"]+)"', idx) is None:
+        fail("index.html: 자격증 타일이 링크(<a>)가 아님")
+    else:
+        href = re.search(r'class="cert-tile is-open" href="([^"]+)"', idx).group(1)
+        if href not in ("broker/index.html", "broker/"):
+            fail(f"index.html: 자격증 타일 링크 {href}")
+
+    bt = open(os.path.join(ROOT, "broker", "index.html"), encoding="utf-8").read()
+    flow = re.search(r'<section class="flow"[^>]*>.*?</section>', bt, re.S)
+    if not flow:
+        fail("broker/index.html: 순차 선택 블록 없음")
+        return
+    flow = flow.group(0)
+    if "data-year-default" in flow or "data-stage-default" in flow:
+        fail("broker/index.html: 처음부터 연도·차수를 고른 기본값이 남아 있음")
+    if re.search(r'<button[^>]*data-year-chip[^>]*is-on', flow) or 'aria-pressed="true"' in "".join(
+            re.findall(r'<button[^>]*data-year-chip[^>]*>', flow)):
+        fail("broker/index.html: 처음 상태에서 연도가 이미 선택되어 있음")
+    if 'aria-pressed="true"' in "".join(re.findall(r'<button[^>]*data-stage-chip[^>]*>', flow)):
+        fail("broker/index.html: 처음 상태에서 차수가 이미 선택되어 있음")
+    if re.search(r'class="flow-row" data-row="stage"[^>]*\bis-on\b', flow):
+        fail("broker/index.html: 처음 상태에서 차수 줄이 열려 있음")
+    if re.search(r'class="flow-out[^"]*\bis-on\b', flow):
+        fail("broker/index.html: 처음 상태에서 결과 영역이 열려 있음")
+    if "flow-panel is-on" in flow:
+        fail("broker/index.html: 처음 상태에서 교시·과목 패널이 열려 있음")
+    for frag in ('data-row="year"', 'data-row="stage"', 'class="flow-out"', '시작하기'):
+        if frag not in flow:
+            fail(f"broker/index.html 순차 선택 블록 누락: {frag}")
+    order = [flow.find('data-row="year"'), flow.find('data-row="stage"'), flow.find('class="flow-out"')]
+    if order != sorted(order) or -1 in order:
+        fail(f"broker/index.html: 연도 → 차수 → 결과 순서가 어긋남 {order}")
+
+    # 시작하기 — 수록된 교시마다 cbt.html 실전 모의고사로 가는 버튼이 있어야 한다
+    starts = re.findall(r'<a class="btn btn-primary btn-sm" href="([^"]+)"[^>]*data-start="1"[^>]*>([^<]+)</a>', flow)
+    if not starts:
+        fail("broker/index.html: 교시별 ‘시작하기’ 버튼 없음")
+    started = []
+    for href, label in starts:
+        if not label.startswith("시작하기"):
+            fail(f"broker/index.html: 시작 버튼 라벨 {label}")
+        m = re.search(r'cbt\.html\?exam=([\w-]+)&(?:amp;)?mode=exam', href)
+        if not m:
+            fail(f"broker/index.html: 시작하기 링크가 실전 모의고사가 아님 → {href}")
+        else:
+            started.append(m.group(1))
+    want = {e["id"] for e in load_exams()}
+    if set(started) != want:
+        fail(f"broker/index.html: 시작하기 대상 불일치(빠짐 {sorted(want - set(started))}, 추가 {sorted(set(started) - want)})")
+    if len(started) != len(set(started)):
+        fail("broker/index.html: 시작하기 링크 중복")
+
+    css = open(os.path.join(ROOT, "assets", "css", "site.css"), encoding="utf-8").read()
+    for frag, why in ((r'\.flow-row\[data-row="stage"\]\{display:none\}', "차수 줄 기본 숨김"),
+                      (r'\.flow-row\[data-row="stage"\]\.is-on\{display:flex', "차수 줄 노출"),
+                      (r'\.flow-out\{[^}]*display:none\}', "결과 영역 기본 숨김"),
+                      (r'\.flow-out\.is-on\{display:block', "결과 영역 노출")):
+        if not re.search(frag, css):
+            fail(f"site.css: 단계별 노출 규칙 누락 — {why}")
+
+    js = open(os.path.join(ROOT, "assets", "js", "flow.js"), encoding="utf-8").read()
+    for frag, why in (('year: 0', "연도 미선택 초기값"), ('stage: 0', "차수 미선택 초기값"),
+                      ('stageRow.classList.toggle("is-on", hasYear)', "연도 선택 시 차수 노출"),
+                      ('flowOut.classList.toggle("is-on", hasStage)', "차수 선택 시 교시·시작하기 노출"),
+                      ('state.stage = 0;', "연도를 바꾸면 차수 초기화"),
+                      ('pick-', "연도·차수 해시"), ('stage-', "옛 링크 호환")):
+        if frag not in js:
+            fail(f"flow.js: {why} 코드 누락 → {frag}")
+    if "data-year-default" in js or "data-stage-default" in js:
+        fail("flow.js: 기본 선택값을 다시 읽고 있음")
+    print(f"  · 단계별 노출(처음 연도만 → 차수 → 교시·시작하기 {len(started)}개) 확인")
 
 
 def check_flow_order(exams):
@@ -434,6 +522,7 @@ def main():
     check_links()
     check_seo(exams)
     check_structure(exams)
+    check_step_reveal()
     check_no_latest_shortcut()
     check_compact_css()
     check_flow_order(exams)

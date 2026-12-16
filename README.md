@@ -1,9 +1,9 @@
 # 기출이음 — 자격증 기출 CBT 사이트
 
-자격증을 먼저 고르면 그 자격증 **전용 화면으로 이동**하고, 거기서 **연도 → 차수**를 차례로 골라 기출문제를 실제 CBT 화면으로 푸는 **정적 웹사이트**입니다. 차수까지 고르면 그 차수의 과목이 **1교시부터 오름차순**으로 열립니다. 현재 공인중개사 **560문항**(제34회 1차 1교시 80 + 2차 1교시 80 + 2차 2교시 40 = 200문항, 제35회 같은 구성 200문항, 제36·37회 1차 1교시 각 80문항)을 수록했고, 문항마다 **핵심 이유 · 근거 법령/판례 · 선지별 쟁점** 형식의 해설과 오답노트·단원별 정답률을 제공합니다. 서버·DB 없이 GitHub Pages에 그대로 올릴 수 있습니다.
+자격증을 먼저 고르면 그 자격증 **기출 화면으로 이동**하고, 거기서 **연도 → 차수**를 차례로 골라 기출문제를 실제 CBT 화면으로 푸는 **정적 웹사이트**입니다. 처음에는 연도 선택지만 보이고, 연도를 고르면 차수 선택지가, 차수까지 고르면 그 차수의 교시·과목이 **1교시부터 오름차순**으로 **‘시작하기’ 버튼**과 함께 열립니다. 현재 공인중개사 **560문항**(제34회 1차 1교시 80 + 2차 1교시 80 + 2차 2교시 40 = 200문항, 제35회 같은 구성 200문항, 제36·37회 1차 1교시 각 80문항)을 수록했고, 문항마다 **핵심 이유 · 근거 법령/판례 · 선지별 쟁점** 형식의 해설과 오답노트·단원별 정답률을 제공합니다. 서버·DB 없이 GitHub Pages에 그대로 올릴 수 있습니다.
 
 - 배포 주소: https://eum-studio.github.io/Prize/
-- 구조: `/Prize/`(**자격증 선택만** — 연도·차수 선택기 없음) → `/Prize/broker/`(공인중개사 전용: ② 연도 → ③ 차수 선택) → `/Prize/past/<회차>/`(정답표·과목별 해설) · `/Prize/cbt.html`(응시 화면)
+- 구조: `/Prize/`(**자격증 선택만** — 연도·차수 선택기 없음, 타일 전체가 링크) → `/Prize/broker/`(공인중개사: ② 연도 → ③ 차수 → 교시·과목 + **시작하기**) → `/Prize/past/<회차>/`(정답표·과목별 해설) · `/Prize/cbt.html`(응시 화면)
 - 검증: `python3 verify.py` → 문항 560개, 정답 일치 560/560, 내부 링크 깨짐 0
 - 정답 근거: Q-Net 최종정답 PDF 전사본 `verify/official_answers.json`
 
@@ -11,8 +11,8 @@
 
 ```
 cert-cbt/
-├─ index.html                 상위 허브(자격증 타일만 — 자격증을 고르면 전용 화면으로 이동)
-├─ broker/index.html          공인중개사 전용 — 순차 선택(② 연도 → ③ 차수 → 1교시부터 과목) + 전체 회차 목록
+├─ index.html                 상위 허브(자격증 타일만 — 타일을 누르면 자격증 기출 화면으로 이동, ‘전용 화면 →’ 배지 없음)
+├─ broker/index.html          공인중개사 — 단계별 노출(② 연도 → ③ 차수 → 1교시부터 교시·과목 + 시작하기) + 전체 회차 목록
 ├─ cbt.html                   CBT 응시 화면(타이머·OMR·채점)
 ├─ about.html privacy.html
 ├─ terms.html contact.html 404.html
@@ -22,7 +22,7 @@ cert-cbt/
 │   └─ civil.html             민법 및 민사특별법 40문항 + 해설
 ├─ assets/css/style.css       디자인 시스템(라이트/다크, 반응형)
 ├─ assets/js/app.js           CBT 엔진(localStorage 저장)
-├─ assets/js/flow.js          순차 선택 컨트롤러(연도·차수 → 1교시부터 과목)
+├─ assets/js/flow.js          단계별 노출 컨트롤러(연도 → 차수 → 교시·과목 + 시작하기, 해시 공유)
 ├─ assets/js/data.js          문제 데이터(빌드 산출물, 직접 수정 금지)
 ├─ data/j34-1st.json          문제 원본(제34회 1차 1교시 80)
 ├─ data/j34-2nd.json          문제 원본(제34회 2차 1교시 중개사법 40 + 부동산공법 40)
@@ -50,12 +50,12 @@ python3 verify.py  --base https://eum-studio.github.io/cert-cbt
 
 `build.py`는 `data/*.json`을 읽어 `index.html`, `cbt.html`, `past/<회차>/*.html`, `assets/js/data.js`, `sitemap.xml`, `robots.txt`를 다시 만든다. 손으로 고친 HTML은 다음 빌드에서 덮어써지므로, 내용 수정은 `data/`에서 한다.
 
-허브는 `build.py`의 `cert_tiles()`가 **자격증 타일만** 만들고, 타일은 `/<자격증>/`(지금은 `broker/`)으로 이동한다. 연도·차수 선택(② 연도 → ③ 차수 → 1교시부터 오름차순)은 `select_flow()`가 자격증 페이지에만 만들고, `assets/js/flow.js`가 선택 상태를 관리한다. JS가 없으면 최신 연도의 1차 교시·과목이 그대로 보이고, 자격증 페이지의 `전체 회차·교시 목록`으로 모든 회차에 닿을 수 있다. ‘최근 회차 바로 풀기’ 코너와 회차 바로가기 버튼은 2026-12-16에 없앴다.
+허브는 `build.py`의 `cert_tiles()`가 **자격증 타일만** 만들고, 타일은 `/<자격증>/`(지금은 `broker/`)으로 이동한다. 연도·차수 선택(② 연도 → ③ 차수 → 1교시부터 오름차순 교시·과목 + ‘시작하기’)은 `select_flow()`가 자격증 페이지에만 만들고, `assets/js/flow.js`가 단계별로 열고 닫는다. 처음에는 연도 선택지만 보이고, 차수 줄과 교시·과목은 `is-on` 클래스로 나중에 열린다. JS가 없으면 연도 선택지만 보이므로 자격증 페이지의 `전체 회차·교시 목록`(접힘)으로 모든 회차에 닿는다. ‘최근 회차 바로 풀기’ 코너와 회차 바로가기 버튼은 2026-12-16에 없앴다.
 
 헤드리스 점검(`LD_LIBRARY_PATH=<chromium libs>` 필요):
 
 ```bash
-python3 tools/browser_stepflow_check.py --root . --out ../../downloads/cbt-compact/shots  # 허브=자격증만·타일 이동, 자격증 페이지 순차 선택·교시 오름차순
+python3 tools/browser_stepflow_check.py --root . --out ../../downloads/cbt-step-reveal  # 허브=자격증만·타일 이동, 단계별 노출(연도만→차수→교시·시작하기→cbt 진입)
 python3 tools/measure_compact.py        --out ../../downloads/cbt-compact/after.json    # 여백·문서 높이 실측
 python3 tools/browser_check.py          --root . --out /tmp/bcheck                      # 레이아웃·넘침·겹침
 python3 tools/browser_flow_check.py     --root . --out /tmp/bflow                       # 응시·채점·머리 식히기 카드

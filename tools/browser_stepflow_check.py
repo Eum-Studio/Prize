@@ -81,6 +81,7 @@ HUB_JS = """
     heroExamLinks: hero ? hero.querySelectorAll('a[href*="cbt.html?exam="]').length : null,
     bodyExamLinks: document.querySelectorAll('main a[href*="cbt.html?exam="]').length,
     latestShortcut: /최근 회차|최신 회차|바로 풀기/.test(document.body.innerText),
+    ctGo: document.querySelectorAll('.ct-go').length,
     certsTop: certs ? Math.round(certs.getBoundingClientRect().top + window.scrollY) : null,
     tilesInFirstScreen: tileBoxes.filter(b => b.top < vh && b.bottom > 0).length,
     tilesFullyInFirstScreen: tileBoxes.filter(b => b.top >= 0 && b.bottom <= vh).length,
@@ -94,16 +95,27 @@ STATE_JS = """
 () => {
   const root = document.querySelector('[data-flow]');
   if (!root) return null;
+  const vis = el => {
+    if (!el) return false;
+    const st = getComputedStyle(el);
+    return st.display !== 'none' && st.visibility !== 'hidden' && el.getBoundingClientRect().height > 0;
+  };
   const p = root.querySelector('.flow-panel.is-on');
   const val = k => { const e = root.querySelector('[data-val="' + k + '"]'); return e ? e.textContent.trim() : null; };
-  const chip = n => { const e = root.querySelector(n); return e ? e.textContent.trim() : null; };
   const yearOn = root.querySelector('[data-year-chip].is-on');
   const stageOn = root.querySelector('[data-stage-chip].is-on');
+  const starts = [...root.querySelectorAll('[data-start]')].filter(vis);
   return {
     step: {cert: val('cert'), year: val('year'), stage: val('stage')},
     yearOn: yearOn ? yearOn.getAttribute('data-year') : null,
     stageOn: stageOn ? stageOn.getAttribute('data-stage') : null,
+    yearChips: root.querySelectorAll('[data-year-chip]').length,
+    stageChips: root.querySelectorAll('[data-stage-chip]').length,
     stageSubs: [...root.querySelectorAll('[data-stage-chip] .fc-sub')].map(e => e.textContent.trim()),
+    stageVisible: vis(root.querySelector('[data-row="stage"]')),
+    outVisible: vis(root.querySelector('.flow-out')),
+    startsVisible: starts.map(a => ({href: a.getAttribute('href'), text: a.textContent.trim()})),
+    yearTop: Math.round(root.querySelector('[data-row="year"]').getBoundingClientRect().top),
     panel: p ? {
       year: p.getAttribute('data-year'),
       stage: p.getAttribute('data-stage'),
@@ -112,6 +124,7 @@ STATE_JS = """
       heads: [...p.querySelectorAll('.sr-head h3')].map(e => e.textContent.trim()),
       subs: [...p.querySelectorAll('.subj-card b')].map(e => e.textContent.trim()),
       metas: [...p.querySelectorAll('.sc-meta')].map(e => e.textContent.trim()),
+      starts: [...p.querySelectorAll('[data-start]')].map(a => a.getAttribute('href')),
       hrefs: [...p.querySelectorAll('.subj-card .sc-main, .stage-row .btn-primary, .stage-row .btn-ghost')]
         .map(a => a.getAttribute('href')),
       text: p.textContent.replace(/\\s+/g, ' ').trim().slice(0, 120),
@@ -223,6 +236,10 @@ def main():
                         problems.append(f"{vp}/hub: 본문에 응시 화면 바로가기 {hub['bodyExamLinks']}개")
                     if hub["latestShortcut"]:
                         problems.append(f"{vp}/hub: '최근 회차·바로 풀기' 문구가 남아 있음")
+                    if hub.get("ctGo"):
+                        problems.append(f"{vp}/hub: 삭제한 ‘전용 화면’ 배지 {hub['ctGo']}개")
+                    if hub.get("docH") and hub["certsTop"] is not None and hub["certsTop"] > hub["docH"]:
+                        problems.append(f"{vp}/hub: 자격증 타일 위치 이상")
                     pg.screenshot(path=os.path.join(a.out, f"{vp}_hub_1-default.png"))
                     pg.eval_on_selector("#certs", "el => el.scrollIntoView({block:'start'})")
                     pg.wait_for_timeout(250)
@@ -238,45 +255,107 @@ def main():
                     pg.screenshot(path=os.path.join(a.out, f"{vp}_hub_3-to-broker.png"))
                     pg.close()
                     continue
-                st = audit(pg, f"{vp}/{name}/default", errs, perrs, bad)
-                if st and st["panel"]["rows"] and st["panel"]["rows"] != sorted(
-                        st["panel"]["rows"], key=STAGE_ORDER.index):
-                    problems.append(f"{vp}/{name}: 첫 화면 교시 순서 {st['panel']['rows']}")
-                pg.screenshot(path=os.path.join(a.out, f"{vp}_{name}_1-default.png"))
+                # ① 처음 — 연도 선택지만 보이고, 차수·교시·시작하기는 접혀 있어야 한다
+                st = audit(pg, f"{vp}/{name}/default-year-only", errs, perrs, bad)
+                if not st:
+                    problems.append(f"{vp}/{name}: 순차 선택 흐름 없음")
+                else:
+                    if st["yearChips"] != 4:
+                        problems.append(f"{vp}/{name}: 연도 선택지 {st['yearChips']}개(4개 기대)")
+                    if st["stageChips"] != 2:
+                        problems.append(f"{vp}/{name}: 차수 선택지 {st['stageChips']}개(2개 기대)")
+                    if st["yearOn"] or st["stageOn"]:
+                        problems.append(f"{vp}/{name}: 처음인데 연도·차수가 선택됨 {st['yearOn']}/{st['stageOn']}")
+                    if st["stageVisible"]:
+                        problems.append(f"{vp}/{name}: 처음인데 차수 선택지가 보임")
+                    if st["outVisible"] or st["panel"]:
+                        problems.append(f"{vp}/{name}: 처음인데 교시·과목이 보임")
+                    if st["startsVisible"]:
+                        problems.append(f"{vp}/{name}: 처음인데 시작하기 버튼이 보임")
+                    if st["step"]["year"] != "선택 전" or st["step"]["stage"] != "선택 전":
+                        problems.append(f"{vp}/{name}: 처음 단계 표시 {st['step']}")
+                pg.screenshot(path=os.path.join(a.out, f"{vp}_{name}_1-year-only.png"))
 
-                # ② 연도 2024 클릭 → ③ 차수 2차 클릭
+                # ② 연도 2024 클릭 — 차수 선택지가 열리고, 교시·시작하기는 아직 접혀 있다
                 pg.click('[data-year-chip][data-year="2024"]')
-                pg.wait_for_timeout(150)
+                pg.wait_for_timeout(240)
+                st = audit(pg, f"{vp}/{name}/year-2024", errs, perrs, bad)
+                if st:
+                    if not st["stageVisible"]:
+                        problems.append(f"{vp}/{name}: 연도를 골랐는데 차수 선택지가 열리지 않음")
+                    if st["outVisible"] or st["panel"]:
+                        problems.append(f"{vp}/{name}: 연도만 골랐는데 교시·과목이 보임")
+                    if st["startsVisible"]:
+                        problems.append(f"{vp}/{name}: 연도만 골랐는데 시작하기가 보임")
+                    if st["yearOn"] != "2024" or st["stageOn"]:
+                        problems.append(f"{vp}/{name}: 연도 선택 상태 {st['yearOn']}/{st['stageOn']}")
+                    if st["step"]["year"] != "2024년" or st["step"]["stage"] != "선택 전":
+                        problems.append(f"{vp}/{name}: 연도 선택 단계 표시 {st['step']}")
+                    if st["stageSubs"] != ["1교시", "1·2교시"]:
+                        problems.append(f"{vp}/{name}: 2024년 차수 표시 {st['stageSubs']}")
+                pg.screenshot(path=os.path.join(a.out, f"{vp}_{name}_2-year-2024.png"))
+
+                # ③ 차수 2차 클릭 — 1교시부터 오름차순 교시·과목과 ‘시작하기’ 버튼
                 pg.click('[data-stage-chip][data-stage="2"]')
-                pg.wait_for_timeout(350)
+                pg.wait_for_timeout(340)
                 st = audit(pg, f"{vp}/{name}/2024-2", errs, perrs, bad)
                 exp = expected_subjects(2024, 2)
                 if st:
-                    pn = st["panel"]
-                    if pn["year"] != "2024" or pn["stage"] != "2":
-                        problems.append(f"{vp}/{name}: 2024년 2차 선택 후 패널 {pn['year']}-{pn['stage']}")
-                    if pn["rows"] != ["2-1", "2-2"]:
-                        problems.append(f"{vp}/{name}: 2차 교시 순서 {pn['rows']}")
-                    if pn["heads"] != ["2차 1교시", "2차 2교시"]:
-                        problems.append(f"{vp}/{name}: 2차 교시 표시 {pn['heads']}")
-                    if pn["subs"] != [x["name"] for x in exp]:
-                        problems.append(f"{vp}/{name}: 과목 순서 {pn['subs']} != {[x['name'] for x in exp]}")
-                    if pn["metas"] != [x["meta"] for x in exp]:
-                        problems.append(f"{vp}/{name}: 과목 번호 표시 {pn['metas']}")
-                    if not all(h for h in pn["hrefs"]):
+                    pn = st["panel"] or {}
+                    if not st["outVisible"] or not pn:
+                        problems.append(f"{vp}/{name}: 차수를 골랐는데 교시·과목이 열리지 않음")
+                    if pn.get("year") != "2024" or pn.get("stage") != "2":
+                        problems.append(f"{vp}/{name}: 2024년 2차 선택 후 패널 {pn.get('year')}-{pn.get('stage')}")
+                    if pn.get("rows") != ["2-1", "2-2"]:
+                        problems.append(f"{vp}/{name}: 2차 교시 순서 {pn.get('rows')}")
+                    if pn.get("heads") != ["2차 1교시", "2차 2교시"]:
+                        problems.append(f"{vp}/{name}: 2차 교시 표시 {pn.get('heads')}")
+                    if pn.get("subs") != [x["name"] for x in exp]:
+                        problems.append(f"{vp}/{name}: 과목 순서 {pn.get('subs')} != {[x['name'] for x in exp]}")
+                    if pn.get("metas") != [x["meta"] for x in exp]:
+                        problems.append(f"{vp}/{name}: 과목 번호 표시 {pn.get('metas')}")
+                    if not all(pn.get("hrefs") or []):
                         problems.append(f"{vp}/{name}: 과목·교시 링크 누락")
+                    starts = pn.get("starts") or []
+                    if len(starts) != 2 or len(st["startsVisible"]) != 2:
+                        problems.append(f"{vp}/{name}: 시작하기 버튼 {len(starts)}개(교시마다 1개, 2개 기대)")
+                    if starts and "exam=j35-2nd&mode=exam" not in starts[0]:
+                        problems.append(f"{vp}/{name}: 2차 1교시 시작하기 링크 {starts[0]}")
+                    if len(starts) > 1 and "exam=j35-2nd2&mode=exam" not in starts[1]:
+                        problems.append(f"{vp}/{name}: 2차 2교시 시작하기 링크 {starts[1]}")
                     if st["step"]["year"] != "2024년" or st["step"]["stage"] != "2차":
                         problems.append(f"{vp}/{name}: 단계 표시 {st['step']}")
                     if st["hash"] != "#pick-2024-2":
                         problems.append(f"{vp}/{name}: 주소 해시 {st['hash']}")
-                pg.screenshot(path=os.path.join(a.out, f"{vp}_{name}_2-2024-2.png"))
+                pg.screenshot(path=os.path.join(a.out, f"{vp}_{name}_3-stage-2024-2-start.png"))
 
-                # 2026 → 2차(미수록) → 준비 중 안내 → 안내 버튼으로 이동
+                # ④ 시작하기 클릭 — cbt.html 실전 모의고사 진입
+                with pg.expect_navigation():
+                    pg.click('.flow-panel.is-on [data-start="1"]')
+                pg.wait_for_timeout(1200)
+                entered = pg.evaluate("""() => {
+                  const qs = new URLSearchParams(location.search);
+                  const stem = document.querySelector('.q-stem');
+                  return {url: location.pathname + location.search, exam: qs.get('exam'), mode: qs.get('mode'),
+                          stem: stem ? stem.textContent.trim().slice(0, 24) : null,
+                          choices: document.querySelectorAll('.choice').length};
+                }""")
+                if "cbt.html" not in entered["url"] or entered["exam"] != "j35-2nd" or entered["mode"] != "exam":
+                    problems.append(f"{vp}/{name}: 시작하기 진입 실패 {entered['url']}")
+                if not entered["stem"] or entered["choices"] < 4:
+                    problems.append(f"{vp}/{name}: 시작하기 후 문항 렌더링 실패 {entered}")
+                pg.screenshot(path=os.path.join(a.out, f"{vp}_{name}_4-start-cbt.png"))
+                pg.close()
+                pg, errs, perrs, bad = open_page(ctx, path)
+
+                # 2026 → 2차(미수록): 연도를 고르면 차수 표시가 ‘준비 중’으로 바뀌고, 눌렀을 때 안내가 열린다
                 pg.click('[data-year-chip][data-year="2026"]')
-                pg.wait_for_timeout(150)
+                pg.wait_for_timeout(180)
                 pg.click('[data-stage-chip][data-stage="2"]')
                 pg.wait_for_timeout(300)
                 st = audit(pg, f"{vp}/{name}/2026-2-missing", errs, perrs, bad)
+                if st and st["stageSubs"] != ["1교시", "준비 중"]:
+                    problems.append(f"{vp}/{name}: 2026년 차수 표시 {st['stageSubs']}(2차는 준비 중이어야 함)")
                 if st and not st["panel"]["missing"]:
                     problems.append(f"{vp}/{name}: 2026년 2차인데 준비 중 안내가 없음")
                 if st and "준비 중" not in st["panel"]["text"]:

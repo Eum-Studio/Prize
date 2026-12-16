@@ -143,8 +143,8 @@ html[data-theme="dark"] .btn-primary{color:#04201c}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
 
 /* ---------- hero ---------- */
-/* 2026-12-16 콤팩트: 히어로 상하 여백 64/56 → 30/24, h1·lead·stats 간격도 좁혔다 */
-.hero{position:relative;overflow:hidden;padding:30px 0 24px}
+/* 2026-12-16 콤팩트: 히어로 상하 여백 30/24 → 22/18, h1·lead·stats 간격도 더 좁혔다 */
+.hero{position:relative;overflow:hidden;padding:22px 0 18px}
 .hero{background:var(--grad-hero)}
 .hero:before{
   content:"";position:absolute;inset:-30% -10% auto -10%;height:70%;
@@ -152,19 +152,19 @@ html[data-theme="dark"] .btn-primary{color:#04201c}
              radial-gradient(50% 50% at 85% 10%,rgba(56,189,248,.16),transparent 72%);
   pointer-events:none;
 }
-.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:center}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:center}
 .eyebrow{
   display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;
   background:var(--brand-soft);color:var(--brand-ink);font-size:12.5px;font-weight:800;letter-spacing:.02em;
 }
-h1{margin:10px 0 8px;font-size:clamp(26px,3.6vw,40px);line-height:1.16;letter-spacing:-.035em;font-weight:850;word-break:keep-all;overflow-wrap:break-word}
+h1{margin:6px 0 6px;font-size:clamp(26px,3.6vw,40px);line-height:1.16;letter-spacing:-.035em;font-weight:850;word-break:keep-all;overflow-wrap:break-word}
 h1 em{font-style:normal;color:var(--brand-ink);background:linear-gradient(transparent 62%,var(--brand-soft) 0)}
 /* 랜딩 히어로 헤드라인: 의미 단위(어절 묶음)로만 줄바꿈하고 줄은 balance로 고르게 나눈다 */
 .hero-h1{text-wrap:balance}
 .hero-h1 .hl{display:block}
 .hero-h1 .nw{white-space:nowrap}
 @media (max-width:359px){.hero-h1{font-size:28px}}
-.hero p.lead{margin:0 0 14px;color:var(--ink-2);font-size:16px;max-width:34em}
+.hero p.lead{margin:0 0 10px;color:var(--ink-2);font-size:15.5px;max-width:34em}
 .hero-actions{display:flex;gap:8px;flex-wrap:wrap}
 .hero-meta{display:flex;gap:18px;margin-top:28px;flex-wrap:wrap;color:var(--sub);font-size:13px}
 .hero-meta b{color:var(--ink);font-size:15px}
@@ -185,7 +185,7 @@ h1 em{font-style:normal;color:var(--brand-ink);background:linear-gradient(transp
 .paper .foot{margin-top:14px;display:flex;gap:8px}
 
 /* ---------- sections ---------- */
-section{padding:32px 0}
+section{padding:26px 0}
 .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px}
 .section-head h2{margin:0;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.03em}
 .section-head p{margin:6px 0 0;color:var(--sub);font-size:14.5px}
@@ -194,7 +194,7 @@ section{padding:32px 0}
 /* exam cards */
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .card{
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;
   box-shadow:var(--shadow);transition:.18s ease;display:flex;flex-direction:column;
 }
 .card:hover{transform:translateY(-2px);border-color:var(--line-2)}
@@ -561,17 +561,17 @@ html[data-theme="dark"] .choice.sel .num{color:#04201c}
 
 /* ---- 랜딩 ---- */
 .sec-title{font-size:clamp(19px,2.4vw,24px);letter-spacing:-.03em;margin:0 0 3px}
-.sec-sub{color:var(--sub);margin:0 0 10px;font-size:14.5px}
+.sec-sub{color:var(--sub);margin:0 0 7px;font-size:14px}
 
 /* ---- 랜딩 히어로(제35·36회 빌드에서 생성) ---- */
-.stats{display:flex;gap:12px 22px;margin-top:14px;flex-wrap:wrap}
+.stats{display:flex;gap:10px 18px;margin-top:10px;flex-wrap:wrap}
 .stats>div{display:flex;flex-direction:column;gap:1px}
 .stats b{font-size:20px;line-height:1.15;letter-spacing:-.02em;color:var(--ink)}
 .stats span{color:var(--sub);font-size:12.5px}
-.hero-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:17px 18px;box-shadow:0 12px 34px rgba(16,40,36,.07)}
-.hero-card .row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.hero-card h3{font-size:17px;margin:0 0 5px;letter-spacing:-.02em}
-.hero-card p{margin:0 0 9px;color:var(--sub);font-size:13.5px}
+.hero-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:13px 14px;box-shadow:0 12px 34px rgba(16,40,36,.07)}
+.hero-card .row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.hero-card h3{font-size:16.5px;margin:0 0 4px;letter-spacing:-.02em}
+.hero-card p{margin:0 0 7px;color:var(--sub);font-size:13.2px}
 .check{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:5px}
 .check li{position:relative;padding-left:18px;font-size:13.4px;color:var(--ink-2)}
 .check li:before{content:"\2713";position:absolute;left:0;top:0;color:var(--brand);font-weight:800}
@@ -714,13 +714,14 @@ html[data-theme="dark"] .ans-tag{color:#04201c}
 .sec-h3{font-size:17px;letter-spacing:-.02em;margin:20px 0 6px}
 .flow{
   position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  box-shadow:var(--shadow);padding:16px 18px 14px;scroll-margin-top:84px;
+  box-shadow:var(--shadow);padding:13px 15px 12px;scroll-margin-top:84px;
 }
-.flow > .sec-title{margin-bottom:3px}
-.flow > .sec-sub{margin:0 0 10px}
-.flow-steps{list-style:none;margin:0 0 2px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,240px));gap:6px;justify-content:start}
-.flow-step{display:flex;align-items:center;gap:7px;min-width:0;
-  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+.flow > .sec-title{margin-bottom:2px}
+.flow > .sec-sub{margin:0 0 7px}
+.flow-steps{list-style:none;margin:0 0 4px;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.flow-step{display:flex;align-items:center;gap:5px;min-width:0;
+  background:none;border:0;border-radius:0;padding:0}
+.flow-step + .flow-step:before{content:"›";color:var(--sub);font-size:11px;font-weight:800;margin-right:3px}
 .flow-step .fs-n{flex:0 0 19px;width:19px;height:19px;border-radius:50%;background:var(--line);
   color:var(--sub);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .flow-step.is-done .fs-n{background:var(--grad-brand);color:#fff}
@@ -729,19 +730,24 @@ html[data-theme="dark"] .flow-step.is-done .fs-n{color:#04201c}
 .flow-step .fs-l{font-size:9.5px;font-weight:800;letter-spacing:.06em;color:var(--sub)}
 .flow-step .fs-v{font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flow-step:not(.is-done) .fs-v{color:var(--sub);font-weight:700}
 .flow-step a.fs-v{display:flex;align-items:center;gap:4px;min-width:0;color:var(--brand-ink);text-decoration:none}
 .flow-step a.fs-v:hover .fs-nm{text-decoration:underline}
 .flow-step .fs-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .flow-step .fs-x{flex:0 0 auto;margin-left:0;font-size:9.5px;font-weight:800;color:var(--sub);
   background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:1px 5px}
-.flow-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px dashed var(--line);margin-top:6px}
+.flow-row{display:flex;align-items:flex-start;gap:9px;padding:7px 0;border-top:1px dashed var(--line);margin-top:5px}
 .flow-row[data-row="cert"]{margin-top:0}
+/* 단계별 노출 — 연도를 고르면 차수 줄이, 차수까지 고르면 교시·과목과 시작하기가 열린다. */
+.flow-row[data-row="stage"]{display:none}
+.flow-row[data-row="stage"].is-on{display:flex;animation:flowReveal .18s ease both}
+@keyframes flowReveal{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 .flow-label{flex:0 0 64px;display:flex;align-items:center;gap:6px;padding-top:5px;
   font-size:12px;font-weight:800;letter-spacing:-.01em;color:var(--ink-2)}
 .flow-label .fl-n{width:16px;height:16px;border-radius:50%;background:var(--brand-soft);color:var(--brand-ink);
   font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .flow-chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0}
-.fchip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;padding:5px 11px;
+.fchip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;padding:5px 10px;
   border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;
   transition:border-color .15s ease,background .15s ease,color .15s ease;text-align:left;line-height:1.3}
 .fchip b{font-size:13px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
@@ -756,14 +762,18 @@ html[data-theme="dark"] .fchip.is-on b,html[data-theme="dark"] .fchip.is-on .fc-
 .fchip.is-off:hover{border-color:var(--line)}
 .fchip.is-muted:not(.is-on){border-style:dashed}
 .fchip.is-muted:not(.is-on) .fc-sub{color:var(--accent)}
-.flow-hint{margin:8px 0 0;font-size:12.5px;color:var(--sub);line-height:1.6}
+.flow-hint{margin:6px 0 0;font-size:12.5px;color:var(--sub);line-height:1.6}
 .flow-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.flow-out{margin-top:4px;border-top:1px solid var(--line);padding-top:10px}
+.flow-out{margin-top:3px;border-top:1px solid var(--line);padding-top:8px;display:none}
+.flow-out.is-on{display:block;animation:flowReveal .2s ease both}
+@media (prefers-reduced-motion:reduce){
+  .flow-row[data-row="stage"].is-on,.flow-out.is-on{animation:none}
+}
 .flow-panel{display:none}
 .flow-panel.is-on{display:block}
 .flow-sum{margin:0 0 7px;font-size:12.5px;font-weight:700;color:var(--sub);letter-spacing:-.01em}
-.stage-row{position:relative;padding:11px 13px 12px;border:1px solid var(--line);border-radius:12px;
-  background:var(--surface-2);margin:0 0 8px;scroll-margin-top:84px}
+.stage-row{position:relative;padding:9px 11px 10px;border:1px solid var(--line);border-radius:11px;
+  background:var(--surface-2);margin:0 0 6px;scroll-margin-top:84px}
 .stage-row:last-child{margin-bottom:0}
 .sr-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .sr-k{flex:0 0 auto;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:#fff;
@@ -771,8 +781,8 @@ html[data-theme="dark"] .fchip.is-on b,html[data-theme="dark"] .fchip.is-on .fc-
 html[data-theme="dark"] .sr-k{color:#04201c}
 .sr-head h3{margin:0;font-size:16px;letter-spacing:-.02em;color:var(--ink)}
 .sr-meta{font-size:12px;font-weight:700;color:var(--sub)}
-.sr-sub{margin:2px 0 8px;font-size:12.4px;color:var(--sub);line-height:1.5}
-.sr-subj{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;margin:0 0 8px}
+.sr-sub{margin:2px 0 6px;font-size:12.4px;color:var(--sub);line-height:1.5}
+.sr-subj{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:5px;margin:0 0 6px}
 .subj-card{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;
   background:var(--surface);overflow:hidden;min-width:0}
 .sc-main{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:1px 7px;
@@ -792,7 +802,7 @@ html[data-theme="dark"] .sr-k{color:#04201c}
 .flow-empty .sr-actions{margin-top:9px}
 
 /* 전체 회차·교시 목록 (JS 없이도 모든 회차에 닿는 접힘 목록) */
-.allrounds{margin:10px 0 0;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);padding:9px 13px}
+.allrounds{margin:8px 0 0;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);padding:8px 12px}
 .allrounds summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--ink-2);list-style:none}
 .allrounds summary::-webkit-details-marker{display:none}
 .allrounds summary:before{content:"▸ ";color:var(--brand);font-weight:800}
@@ -805,19 +815,19 @@ html[data-theme="dark"] .sr-k{color:#04201c}
 .ar-item:hover{border-color:var(--brand)}
 
 @media (max-width:720px){
-  .flow{padding:14px 13px 12px;border-radius:12px}
-  .flow-steps{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .flow-step{padding:6px 7px;gap:5px}
+  .flow{padding:12px 12px 11px;border-radius:12px}
+  .flow-steps{gap:2px 6px}
+  .flow-step{gap:4px}
   .flow-step .fs-n{flex:0 0 17px;width:17px;height:17px;font-size:10px}
   .flow-step .fs-v{font-size:11px}
   .flow-step .fs-l{font-size:9px;letter-spacing:.03em}
   .flow-step .fs-x{display:none}
-  .flow-row{flex-direction:column;gap:6px;padding:8px 0}
+  .flow-row{flex-direction:column;gap:5px;padding:7px 0}
   .flow-label{padding-top:0}
   .flow-chips{gap:5px;width:100%}
-  .fchip{padding:5px 10px}
+  .fchip{padding:5px 9px}
   .fchip b{font-size:12.5px}
-  .stage-row{padding:10px 11px 11px}
+  .stage-row{padding:8px 10px 9px}
   .sr-head h3{font-size:15.5px}
   .sr-subj{grid-template-columns:minmax(0,1fr)}
   .sr-actions .btn{flex:1 1 auto;justify-content:center}
@@ -827,27 +837,24 @@ html[data-theme="dark"] .sr-k{color:#04201c}
    2026-12-16 — 허브는 자격증만 고른다 (자격증 타일 → 전용 화면)
    연도·차수·교시 선택은 자격증 전용 화면(/broker/ 등)이 맡는다.
    ============================================================ */
-.cert-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
-.cert-tile{display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px 16px 12px;
-  border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);
+.cert-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:9px}
+.cert-tile{display:flex;flex-direction:column;gap:3px;min-width:0;padding:12px 14px 11px;
+  border:1px solid var(--line);border-radius:13px;background:var(--surface);box-shadow:var(--shadow);
   color:inherit;text-decoration:none;transition:border-color .15s ease,transform .15s ease}
 .cert-tile .ct-top{display:flex;gap:5px;flex-wrap:wrap}
 .cert-tile .ct-name{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
-  margin:2px 0 0;font-size:17.5px;letter-spacing:-.03em;color:var(--ink)}
-.cert-tile .ct-go{font-size:11.5px;font-weight:800;color:var(--brand-ink);
-  background:var(--brand-soft);border-radius:999px;padding:2px 8px}
+  margin:1px 0 0;font-size:17px;letter-spacing:-.03em;color:var(--ink)}
 .cert-tile .ct-desc{margin:0;font-size:13.2px;line-height:1.5;color:var(--sub)}
-.cert-tile .ct-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.cert-tile .ct-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:1px}
 .cert-tile .ct-chip{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;
   background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
 .cert-tile .ct-chip.is-strong{background:var(--brand-soft);border-color:transparent;color:var(--brand-ink)}
-.cert-tile .ct-foot{margin-top:6px;padding-top:7px;border-top:1px dashed var(--line);
+.cert-tile .ct-foot{margin-top:5px;padding-top:6px;border-top:1px dashed var(--line);
   font-size:11px;color:var(--sub)}
 .cert-tile.is-open:hover{border-color:var(--brand);transform:translateY(-1px)}
 .cert-tile.is-open:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .cert-tile.is-soon{background:var(--surface-2);box-shadow:none;cursor:default}
 .cert-tile.is-soon .ct-name{color:var(--ink-2)}
-.cert-tile.is-soon .ct-go{background:var(--surface);border:1px solid var(--line);color:var(--sub)}
 
 /* 히어로 카드의 3단계 안내 (허브) */
 .mini-steps{list-style:none;margin:0 0 9px;padding:0;display:grid;gap:4px}
@@ -856,7 +863,7 @@ html[data-theme="dark"] .sr-k{color:#04201c}
   font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 18px}
 
 /* 자격증 페이지 히어로 카드의 수록 회차 요약 */
-.recap{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:3px}
+.recap{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:2px}
 .recap li{display:flex;justify-content:space-between;gap:8px;font-size:12.2px;color:var(--ink-2);
   padding-bottom:3px;border-bottom:1px dashed var(--line)}
 .recap li:last-child{border-bottom:0;padding-bottom:0}
@@ -871,6 +878,10 @@ html[data-theme="dark"] .sr-k{color:#04201c}
 }
 
 /* 좁은 화면에서는 허브의 ‘이용 방법’ 카드를 접어 자격증 타일이 첫 화면에 바로 보이게 한다. */
+@media (max-width:980px){
+  /* 자격증 페이지의 수록 회차 요약도 접는다 — 히어로 통계와 겹치고, 연도 선택지를 앞당긴다. */
+  .hero-card.recap-card{display:none}
+}
 @media (max-width:720px){
   .hero-card.hub-howto{display:none}
 }
