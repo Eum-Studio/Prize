@@ -1004,32 +1004,71 @@ html[data-theme="dark"] .wn-tab.is-on{color:#04201c}
 }
 
 /* ============================================================
-   2026-12-16 — 자격증 페이지 시험 구성표
-   좁은 화면에서는 표를 가로 스크롤 대신 한 줄 카드로 펼친다(문항·시간 열이 한 글자씩
-   줄바꿈되던 문제 수정). 넓은 화면은 그대로 4열 표다.
+   2026-12-16 — 자격증 페이지 표(시험 구성·기출 자료 현황)
+   · 넓은 화면: table-layout:auto + 열별 최소 폭만 두고 내용은 normal 줄바꿈.
+     (2026-12-16 수정: table-layout:fixed + nowrap 이 회차·게시글 제목을 옆 열과 겹치게 하고
+      오른쪽 열을 카드 밖으로 넘치게 했다.)
+   · overflow-x:auto 래퍼(.table-scroll) 안에 두어 아주 좁은 화면에서도 카드 밖으로 넘치지 않는다.
+   · 좁은 화면(≤560px): 표를 한 줄 카드로 펼친다.
    ============================================================ */
-.stage-table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0;table-layout:fixed}
-.stage-table th,.stage-table td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
-.stage-table th{background:var(--surface-2);color:var(--ink-2);font-size:12.5px;font-weight:800}
-.stage-table th:nth-child(1),.stage-table td:nth-child(1){width:88px;white-space:nowrap}
-.stage-table th:nth-child(3),.stage-table td:nth-child(3){width:74px}
-.stage-table th:nth-child(4),.stage-table td:nth-child(4){width:64px}
-.stage-table td:nth-child(3),.stage-table td:nth-child(4){white-space:nowrap;font-variant-numeric:tabular-nums}
+.table-scroll{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+.prose .table-scroll table,.table-scroll table{margin:0}
+.stage-table,.src-table{width:100%;border-collapse:collapse;font-size:14px;table-layout:auto}
+.stage-table th,.stage-table td,.src-table th,.src-table td{border:1px solid var(--line);
+  padding:10px 12px;text-align:left;vertical-align:top;white-space:normal;
+  word-break:keep-all;overflow-wrap:anywhere;line-height:1.55}
+.stage-table th,.src-table th{background:var(--surface-2);color:var(--ink-2);
+  font-size:12.5px;font-weight:800}
+/* 시험 구성표 — 교시·문항·시간은 짧은 열, 과목이 남는 폭을 가져간다. */
+.stage-table th:nth-child(1),.stage-table td:nth-child(1){min-width:92px;white-space:nowrap}
+.stage-table th:nth-child(3),.stage-table td:nth-child(3){min-width:72px}
+.stage-table th:nth-child(4),.stage-table td:nth-child(4){min-width:60px}
+.stage-table td:nth-child(3),.stage-table td:nth-child(4){font-variant-numeric:tabular-nums}
+/* 기출 자료 현황표 — 회차·게시글 제목이 길어도 열 안에서 줄바꿈한다. */
+.src-table th:nth-child(1),.src-table td:nth-child(1){width:1%;min-width:118px}
+.src-table td:nth-child(1) b{white-space:nowrap}
+.src-table th:nth-child(2),.src-table td:nth-child(2){width:46%}
+.src-table th:nth-child(3),.src-table td:nth-child(3){width:36%}
+.src-table td{font-size:13.5px}
+.src-table td b{font-weight:800;color:var(--ink)}
+@media (max-width:720px){
+  .stage-table th,.stage-table td,.src-table th,.src-table td{padding:9px 10px}
+}
 @media (max-width:560px){
-  .prose .stage-table,.stage-table{display:block;border:0;margin:6px 0 12px}
+  .table-scroll{overflow-x:visible;margin:6px 0 12px}
+  .prose .stage-table,.stage-table{display:block;border:0;margin:0}
   .stage-table thead{display:none}
   .stage-table tbody,.stage-table tr,.stage-table td{display:block;width:100%}
   .stage-table tr{border:1px solid var(--line);border-radius:11px;background:var(--surface-2);
     padding:9px 11px;margin:0 0 7px}
   .stage-table tr:last-child{margin-bottom:0}
   .stage-table td{border:0;padding:0;text-align:left;white-space:normal}
-  .stage-table td:nth-child(1){width:auto;font-weight:850;font-size:13px;color:var(--brand-ink);
-    white-space:nowrap;letter-spacing:.01em}
+  .stage-table td:nth-child(1){width:auto;min-width:0;font-weight:850;font-size:13px;color:var(--brand-ink);
+    letter-spacing:.01em}
   .stage-table td:nth-child(2){font-size:13.5px;color:var(--ink);line-height:1.5;margin:2px 0 3px}
-  .stage-table td:nth-child(3),.stage-table td:nth-child(4){display:inline-block;width:auto;
+  .stage-table td:nth-child(3),.stage-table td:nth-child(4){display:inline-block;width:auto;min-width:0;
     font-size:12px;font-weight:700;color:var(--sub);text-align:left !important}
   .stage-table td:nth-child(4):before{content:"·";margin:0 6px;color:var(--line-2)}
+
+  .prose .src-table,.src-table{display:block;border:0;margin:0}
+  .src-table thead{display:none}
+  .src-table tbody,.src-table tr,.src-table td{display:block;width:100%}
+  .src-table tr{border:1px solid var(--line);border-radius:11px;background:var(--surface-2);
+    padding:9px 11px;margin:0 0 7px}
+  .src-table tr:last-child{margin-bottom:0}
+  .src-table td{border:0;padding:0;text-align:left;white-space:normal;width:auto !important;min-width:0}
+  .src-table td:nth-child(1){width:auto !important;font-weight:850;font-size:13px;color:var(--brand-ink);
+    margin:0 0 2px}
+  .src-table td:nth-child(1) b{white-space:normal}
+  .src-table td:nth-child(2),.src-table td:nth-child(3){font-size:13.5px;color:var(--ink);line-height:1.5;
+    margin-top:5px;padding-top:5px;border-top:1px dashed var(--line)}
+  .src-table td:nth-child(2):before,.src-table td:nth-child(3):before{content:attr(data-label);
+    display:block;font-size:11px;font-weight:800;color:var(--sub);margin-bottom:1px}
 }
+/* 좁은 화면에서도 비활성 박스는 클릭·터치·호버 반응이 없다. */
+.cert-tile.is-soon,.cert-tile[aria-disabled="true"]{cursor:default;pointer-events:none}
+.cert-tile.is-soon:hover,.cert-tile[aria-disabled="true"]:hover{border-color:var(--line);transform:none}
+.cert-tile.is-soon .ct-meta .ct-chip.is-strong{background:var(--surface);border-color:var(--line);color:var(--ink-2)}
 /* ── 2026-12-16 (3차) 허브 분류 탭 + 기출 자료 현황·이용조건 박스 ───────────── */
 .cert-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .cert-tab{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;

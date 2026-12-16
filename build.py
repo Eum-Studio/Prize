@@ -1193,28 +1193,15 @@ def cert_tiles(exams):
   <span class="ct-meta"><span class="ct-chip is-strong">{st['rounds']}개 회차 · {st['q']:,}문항</span></span>
   <span class="ct-foot">출처 · {esc(c['host'])} (공공누리 제1유형)</span>
 </a>"""
-        latest = src_latest(c)
-        if latest:
-            meta = (f'<span class="ct-chip is-strong">{latest["year"]}년 제{latest["round"]}회까지 공개</span>'
-                    '<span class="ct-chip">저작권 제1유형</span>')
-            foot = "Q-Net 자료실 회차 목록 →"
-            note_chip = '<span class="chip">기출 공개</span>'
-        elif c["group"] == "public":
-            meta = (f'<span class="ct-chip">{esc(c["host"])}</span>'
-                    '<span class="ct-chip">상업적 이용 불가</span>')
-            foot = "공개·이용 조건 확인 결과 →"
-            note_chip = '<span class="chip">기출 비공개</span>'
-        else:
-            meta = f'<span class="ct-chip">{esc(c.get("note", "기출 수록 준비 중"))}</span>'
-            foot = "시험 구성·일정 보기 →"
-            note_chip = '<span class="chip">준비 중</span>'
-        return f"""<a class="cert-tile is-soon" href="{c['slug']}/index.html">
-  <span class="ct-top">{note_chip}<span class="chip">{esc(c['kind'])}</span></span>
+        # 2026-12-16 사용자 지시: 수록 문제가 없는 자격(공인중개사 제외)의 메인 페이지 박스는
+        #  · ‘~까지 공개’ 문구를 지우고 ‘수록 준비 중’ 하나만 표시한다(뱃지·문구 중복 없이).
+        #  · 링크(<a>)를 걷어내 비활성 <div>로 두어 클릭·터치로 이동하지 않게 한다.
+        return f"""<div class="cert-tile is-soon" aria-disabled="true">
+  <span class="ct-top"><span class="chip">{esc(c['kind'])}</span></span>
   <h3 class="ct-name">{esc(c['name'])}</h3>
   <p class="ct-desc">{esc(c['desc'])}</p>
-  <span class="ct-meta">{meta}</span>
-  <span class="ct-foot">{foot}</span>
-</a>"""
+  <span class="ct-meta"><span class="ct-chip is-strong">수록 준비 중</span></span>
+</div>"""
 
     tabs, panels = "", ""
     for i, g in enumerate(GROUP_ORDER):
@@ -1323,10 +1310,12 @@ def hub_page(exams):
   <h2 class="sec-title">공인중개사 교시 구성</h2>
   <p class="sec-sub">공인중개사는 1차 1교시, 2차 1교시, 2차 2교시로 나뉩니다. 교시마다 과목과 문항 수, 시험 시간이 다릅니다.</p>
   <div class="prose" style="max-width:none">
+    <div class="table-scroll">
     <table class="stage-table">
       <thead><tr><th>교시</th><th>과목</th><th style="text-align:center">문항</th><th style="text-align:center">시간</th></tr></thead>
       <tbody>{stage_rows}</tbody>
     </table>
+    </div>
     <p>과목별 100점 환산 40점 이상, 전 과목 평균 60점 이상이면 합격입니다. 한 과목이라도 40점 미만이면 불합격이므로, 교시별로 약한 과목을 먼저 확인하는 편이 좋습니다.</p>
   </div>
 </div></section>
@@ -1488,10 +1477,10 @@ def stage_table(cert):
         rows += (f"<tr><td><b>{esc(s['label'])}</b></td><td>{esc(s['subjects'])}</td>"
                  f"<td style=\"text-align:center\">{cnt}</td>"
                  f"<td style=\"text-align:center\">{s['minutes']}분</td></tr>")
-    return ("<table class=\"stage-table\"><thead><tr><th>교시·구분</th><th>과목</th>"
+    return ("<div class=\"table-scroll\"><table class=\"stage-table\"><thead><tr><th>교시·구분</th><th>과목</th>"
             "<th style=\"text-align:center\">문항</th>"
             "<th style=\"text-align:center\">시간</th></tr></thead>"
-            f"<tbody>{rows}</tbody></table>")
+            f"<tbody>{rows}</tbody></table></div>")
 
 
 def soon_select_note(cert):
@@ -1595,16 +1584,19 @@ def soon_cert_page(exams, cert):
         for r in rows:
             a_title = esc(r["a"]["title"]) if r.get("a") else "—"
             lbl = f'{r["year"]}년 제{r["round"]}회' + (f' · {r["track"]}' if r.get("track") else "")
-            body_rows += (f'<tr><td><b>{lbl}</b></td>'
-                          f'<td>{esc(r["q"]["title"])}</td><td>{a_title}</td></tr>')
+            body_rows += (f'<tr><td data-label="회차"><b>{lbl}</b></td>'
+                          f'<td data-label="시험문제지 게시글">{esc(r["q"]["title"])}</td>'
+                          f'<td data-label="최종정답 게시글">{a_title}</td></tr>')
         src_html = f"""<section id="sources"><div class="wrap">
   <h2 class="sec-title">기출 자료 현황</h2>
   <p class="sec-sub">Q-Net 「기출문제 내려받기」·「최종정답」 자료실에서 직접 확인한 최근 회차입니다. 문제지와 최종정답이 모두 공개되어 있습니다.</p>
   <div class="prose" style="max-width:none">
-    <table class="stage-table">
+    <div class="table-scroll">
+    <table class="src-table">
       <thead><tr><th>회차</th><th>시험문제지 게시글</th><th>최종정답 게시글</th></tr></thead>
       <tbody>{body_rows}</tbody>
     </table>
+    </div>
     <p style="color:var(--sub)">자료실: <a href="https://www.q-net.or.kr/cst003.do?id=cst00309&amp;gSite=L&amp;gId={gid}" target="_blank" rel="noopener">기출문제 내려받기</a> ·
       <a href="https://www.q-net.or.kr/cst003.do?id=cst00310&amp;gSite=L&amp;gId={gid}" target="_blank" rel="noopener">최종정답</a>
       (한국산업인력공단 Q-Net)</p>

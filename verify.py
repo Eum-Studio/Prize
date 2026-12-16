@@ -755,19 +755,40 @@ def check_hub_tiles():
             fail(f"허브 {g} 분류 타일 묶음 없음")
             continue
         tiles = gm.group(1)
-        n = tiles.count('<a class="cert-tile')
         want = [c for c in CERTS if c["group"] == g]
-        if n != len(want):
-            fail(f"허브 {g} 타일 {n}개 != {len(want)}개")
-        for c in want:
-            if f'href="{c["slug"]}/index.html"' not in tiles:
+        want_open = [c for c in want if c["status"] == "open"]
+        want_soon = [c for c in want if c["status"] != "open"]
+        # 2026-12-16 사용자 지시: 수록된 자격(공인중개사)만 <a> 링크, 나머지는 비활성 <div>.
+        n_link = tiles.count('<a class="cert-tile')
+        n_div = tiles.count('<div class="cert-tile')
+        if n_link != len(want_open) or n_div != len(want_soon) or n_link + n_div != len(want):
+            fail(f"허브 {g} 타일 {n_link + n_div}개(링크 {n_link}·비활성 {n_div}) != {len(want)}개")
+        for c in want_open:
+            if f'<a class="cert-tile is-open" href="{c["slug"]}/index.html"' not in tiles:
                 fail(f"허브 {g} 타일에 {c['slug']}/ 링크 없음")
-        for bad in ("1차 1교시", "2차 1교시", "2차 2교시"):
+        for c in want_soon:
+            if f'href="{c["slug"]}/index.html"' in tiles:
+                fail(f"허브 {g} 비활성 타일에 링크가 남아 있음: {c['slug']}")
+        for bad in ("1차 1교시", "2차 1교시", "2차 2교시", "까지 공개", "Q-Net 자료실 회차 목록"):
             if bad in tiles:
-                fail(f"허브 자격증 박스에 교시 문구가 남아 있음: {bad}")
+                fail(f"허브 자격증 박스에 지운 문구가 남아 있음: {bad}")
+        tile_parts = [p for p in re.split(r'(?=<(?:a|div) class="cert-tile )', tiles) if p.strip()]
+        soon_blocks = [p for p in tile_parts if p.startswith('<div class="cert-tile is-soon"')]
+        for sb in soon_blocks:
+            for bad in ("<a", "href=", "ct-foot", "까지 공개"):
+                if bad in sb:
+                    fail(f"허브 비활성 자격증 박스에 남으면 안 되는 요소: {bad}")
+        if want_soon:
+            if '<div class="cert-tile is-soon" aria-disabled="true">' not in tiles:
+                fail(f"허브 {g} 비활성 타일에 aria-disabled 없음")
+            if tiles.count("수록 준비 중") != len(want_soon):
+                fail(f"허브 {g} 비활성 타일 ‘수록 준비 중’ 표시 {tiles.count('수록 준비 중')}개 != {len(want_soon)}개")
+            if len(soon_blocks) != len(want_soon):
+                fail(f"허브 {g} 비활성 타일 블록 {len(soon_blocks)}개 != {len(want_soon)}개")
     if "개 회차 · " not in block:
         fail("허브 자격증 박스에 ‘N개 회차 · M문항’ 표기가 없음")
-    print(f"  · 허브 분류 탭 {len(tabs)}개(기본 전문자격) · 타일 {block.count('<a class=\"cert-tile')}개 확인")
+    print(f"  · 허브 분류 탭 {len(tabs)}개(기본 전문자격) · 타일 {block.count('<a class=\"cert-tile')}개 링크 · "
+          f"{block.count('<div class=\"cert-tile')}개 비활성 확인")
 
 
 def check_cert_pages():
