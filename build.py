@@ -1637,7 +1637,11 @@ def soon_cert_page(exams, cert):
                  f'<div><b>{len(rows)}</b><span>확인한 회차</span></div>'
                  f'<div><b>제1유형</b><span>이용 조건</span></div>'
                  f'<div><b>0원</b><span>이용료</span></div>')
-        hero_note = f'{latest["year"]}년 제{latest["round"]}회까지 문제지·최종정답 공개 확인'
+        _a = (src.get("a") or [])
+        _ak = _round_key(_a[0]["title"]) if _a else None
+        hero_note = (f'문제지 {latest["year"]}년 제{latest["round"]}회까지 · 최종정답 '
+                     f'{_ak[0]}년 제{_ak[1]}회까지 공개 확인' if _ak else
+                     f'문제지 {latest["year"]}년 제{latest["round"]}회까지 공개 확인')
     elif stages:
         stats = (f'<div><b>{len(stages)}</b><span>교시·구분</span></div>'
                  f'<div><b>{total_q}</b><span>문항 합계</span></div>'
