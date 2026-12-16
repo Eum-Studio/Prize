@@ -154,3 +154,16 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | 검증 | `build.py` → `verify.py` 문항 560·정답 560/560·링크 5,347개 깨짐 0·sitemap 65 URL·자격증 페이지 38·탭/메뉴 정렬 통과. `tools/hub_tabs_check.py` 신규(3해상도 탭 전환·하위 메뉴 28항목) `problems: []`, 기존 브라우저 점검 3종 `problems: []` |
 | 라이브 | `/`·`/logistics/`·`/kacct/`·`/assets/js/hub.js`·`sitemap.xml` 200. 라이브 390·1280에서 기본 전문자격 28타일 → 기술자격 4 → 공인자격 6 전환, 콘솔 오류 0 |
 | 화면 | `downloads/cbt-hub-tabs/`(default·tech·public·자격증 페이지 스크린샷, `report.json`) |
+
+## 배포 기록 (2026-12-17) — 2025년 제36회 2차 1·2교시 120문항 추가 (누적 680문항)
+
+| 항목 | 결과 |
+|---|---|
+| 커밋 | `2310264` — `feat(data): 2025년 제36회 공인중개사 2차 1교시 80·2차 2교시 40문항 추가 (누적 680문항, 정답 680/680)` |
+| 문항 | `j36-2nd`(2차 1교시: 공인중개사법령 및 중개실무 1~40 · 부동산공법 41~80, 80문항, 100분) · `j36-2nd2`(2차 2교시: 부동산공시에 관한 법령 및 부동산 관련 세법 1~40, 40문항, 50분) = **120문항 신규**, 누적 680문항(10개 회차·교시, 4개 회차) |
+| 출처 | Q-Net 공인중개사 문제지 artlSeq 5247125(2025.10.27 등록, `2025년 제36회 공인중개사 시험문제지.zip`) · 최종정답 artlSeq 5249925. 게시글 본문 공공누리 "출처표시"(제1유형) 확인. 이미지 PDF를 1.6배 렌더링해 판독·전사, 정답표는 3~4배 확대 판독해 `verify/official_answers.json`에 전사 |
+| 해설 | 신규 120문항 전부 `core`·`basis`·`notes`(선지별 쟁점 5개)·`explain` 작성. `verify.py` `ref_ids`에 `j36-2nd`·`j36-2nd2` 추가 |
+| 검증 | `build.py` → `verify.py`: 문항 680·정답 680/680·교시 오름차순(10개)·단계별 노출·교시별 문항 수 통과. 경고 3건은 기존(j37-1st·j34-1st·j34-2nd 선지별 쟁점 없음) |
+| 브라우저 | `tools/browser_check.py` 38화면(390×844·1280×800, 신규 j36 페이지 8종 포함) `problems: []` — 콘솔 오류 0·겹침 0·가로 넘침 0·CBT 선지 5/5. `browser_stepflow_check.py` 30상태 `problems: []`(2025 → 2차에서 2-1·2-2 행 확인). `browser_flow_check.py` `problems: []`. 스크린샷 `/workspace/browser/cbt17/` |
+| 허브 | 공인중개사 타일 `4개 회차 · 680문항` 자동 반영, `about.html` 680문항·제36회 2차 링크 갱신, `sitemap.xml` 신규 회차 페이지 포함 |
+| 라이브 | `/`·`/broker/`·`/past/j36-2nd/`·`/past/j36-2nd/brokerage.html`·`/past/j36-2nd/publaw.html`·`/past/j36-2nd2/`·`/past/j36-2nd2/disclosure.html`·`sitemap.xml` 모두 200. `data.js` 누적 680문항 반영 확인 |
