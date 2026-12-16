@@ -895,16 +895,16 @@ html[data-theme="dark"] .sr-k{color:#04201c}
 .cert-tile{display:flex;flex-direction:column;gap:3px;min-width:0;padding:12px 14px 11px;
   border:1px solid var(--line);border-radius:13px;background:var(--surface);box-shadow:var(--shadow);
   color:inherit;text-decoration:none;transition:border-color .15s ease,transform .15s ease}
-.cert-tile .ct-top{display:flex;gap:5px;flex-wrap:wrap}
-.cert-tile .ct-name{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
-  margin:1px 0 0;font-size:17px;letter-spacing:-.014em;color:var(--ink)}
+.cert-tile .ct-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  flex-wrap:wrap;min-width:0}
+.cert-tile .ct-name{display:block;margin:0;font-size:22px;line-height:1.3;letter-spacing:-.014em;
+  color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.cert-tile .ct-count{flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cert-tile .ct-desc{margin:0;font-size:13.2px;line-height:1.5;color:var(--sub)}
 .cert-tile .ct-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:1px}
 .cert-tile .ct-chip{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;
   background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
 .cert-tile .ct-chip.is-strong{background:var(--brand-soft);border-color:transparent;color:var(--brand-ink)}
-.cert-tile .ct-foot{margin-top:5px;padding-top:6px;border-top:1px dashed var(--line);
-  font-size:11px;color:var(--sub)}
 .cert-tile.is-open:hover{border-color:var(--brand);transform:translateY(-1px)}
 .cert-tile.is-open:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .cert-tile.is-soon{background:var(--surface-2);box-shadow:none;cursor:default}
@@ -927,7 +927,8 @@ html[data-theme="dark"] .sr-k{color:#04201c}
 @media (max-width:720px){
   .cert-tiles{grid-template-columns:minmax(0,1fr);gap:8px}
   .cert-tile{padding:12px 13px 10px;border-radius:12px}
-  .cert-tile .ct-name{font-size:16px}
+  .cert-tile .ct-head{gap:8px}
+  .cert-tile .ct-name{font-size:21px}
   .cert-tile .ct-desc{font-size:12.6px}
 }
 

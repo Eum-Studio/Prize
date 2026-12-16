@@ -769,9 +769,26 @@ def check_hub_tiles():
         for c in want_soon:
             if f'href="{c["slug"]}/index.html"' in tiles:
                 fail(f"허브 {g} 비활성 타일에 링크가 남아 있음: {c['slug']}")
-        for bad in ("1차 1교시", "2차 1교시", "2차 2교시", "까지 공개", "Q-Net 자료실 회차 목록"):
+        # 2026-12-16 (2차) 사용자 지시: 박스 안의 자격 종류·수록 중 배지·기출 공개/비공개·저작권 유형
+        #  표기를 걷어내고 자격명만 크게 남긴다. 분류는 탭, 출처·이용 조건은 전용/문제 페이지가 맡는다.
+        for bad in ("1차 1교시", "2차 1교시", "2차 2교시", "까지 공개", "Q-Net 자료실 회차 목록",
+                    "ct-top", "ct-foot", "공공누리", "저작권", "출처", "국가전문자격", "국가기술자격",
+                    "국가공인자격", "기출 공개", "비공개", "공개", "수록 중", "자료실", "대조",
+                    "문제지", "최종정답"):
             if bad in tiles:
                 fail(f"허브 자격증 박스에 지운 문구가 남아 있음: {bad}")
+        if want_open and tiles.count("개 회차 · ") != 1:
+            fail(f"허브 자격증 박스의 ‘N개 회차 · M문항’ 표기가 {tiles.count('개 회차 · ')}곳(1곳만 남아야 함)")
+        for c in want_open:
+            if f'<h3 class="ct-name">{c["name"]}</h3>' not in tiles:
+                fail(f"허브 타일 자격명 누락: {c['name']}")
+        if want_open:
+            head = re.search(r'<div class="ct-head">\s*<h3 class="ct-name">([^<]+)</h3>\s*'
+                             r'<span class="ct-chip is-strong ct-count">(\d+)개 회차 · ([\d,]+)문항</span>\s*</div>', tiles)
+            if not head:
+                fail("허브 수록 자격 박스: 자격명 오른쪽 회차·문항 수(ct-head/ct-count) 배치 아님")
+            elif head.group(1) != next(c["name"] for c in CERTS if c["slug"] == "broker"):
+                fail(f"허브 수록 자격 박스 첫 타일이 공인중개사가 아님: {head.group(1)}")
         tile_parts = [p for p in re.split(r'(?=<(?:a|div) class="cert-tile )', tiles) if p.strip()]
         soon_blocks = [p for p in tile_parts if p.startswith('<div class="cert-tile is-soon"')]
         for sb in soon_blocks:
@@ -787,6 +804,31 @@ def check_hub_tiles():
                 fail(f"허브 {g} 비활성 타일 블록 {len(soon_blocks)}개 != {len(want_soon)}개")
     if "개 회차 · " not in block:
         fail("허브 자격증 박스에 ‘N개 회차 · M문항’ 표기가 없음")
+    # 2026-12-16 (3차) 지시: 메인 페이지에는 기출문제가 공개되어 있다는 문구를 두지 않는다.
+    notes = re.findall(r'<p class="cert-group-note">(.*?)</p>', block)
+    if len(notes) != len(GROUP_ORDER) or any("CBT" not in n for n in notes):
+        fail(f"허브 분류 탭 안내 문구가 간결한 ‘기출 CBT’ 문구가 아님: {notes}")
+    for n in notes:
+        for bad in ("공개", "비공개", "공공누리", "저작권", "자료실", "대조"):
+            if bad in n:
+                fail(f"허브 분류 탭 안내에 공개·출처 문구가 남음: {bad}")
+    main = re.search(r'<main id="main">.*?</main>', idx, re.S)
+    if main:
+        for bad in ("기출 공개", "공개 확인", "비공개", "자료실"):
+            if bad in main.group(0):
+                fail(f"허브 본문(main)에 기출 공개 문구가 남아 있음: {bad}")
+    hs = re.search(r'<div class="stats">([\s\S]*?)</div>\s*</div>', idx)
+    labels = re.findall(r'<span>([^<]+)</span>', hs.group(1)) if hs else []
+    if labels != ["수록 자격", "수록 문항", "회차", "이용료"]:
+        fail(f"허브 히어로 통계 항목이 실제 CBT 지표 4개가 아님: {labels}")
+    if "기출 공개 확인" in idx:
+        fail("허브 히어로 통계에 ‘기출 공개 확인’ 항목이 남아 있음")
+    css = open(os.path.join(ROOT, "assets", "css", "site.css"), encoding="utf-8").read()
+    nm = re.search(r'\.cert-tile \.ct-name\{[^}]*font-size:(\d+(?:\.\d+)?)px', css)
+    if not nm or float(nm.group(1)) < 21:
+        fail(f"허브 자격명(.ct-name) 글자 크기가 21px 미만: {nm.group(1) if nm else '없음'}")
+    if not re.search(r'\.cert-tile \.ct-head\{[^}]*justify-content:space-between', css):
+        fail("site.css: .ct-head 자격명 오른쪽 배치(space-between) 규칙 없음")
     print(f"  · 허브 분류 탭 {len(tabs)}개(기본 전문자격) · 타일 {block.count('<a class=\"cert-tile')}개 링크 · "
           f"{block.count('<div class=\"cert-tile')}개 비활성 확인")
 
