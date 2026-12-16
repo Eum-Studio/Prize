@@ -867,7 +867,7 @@ def hub_page(exams):
         stage_rows += (f"<tr><td><b>{esc(s['label'])}</b></td><td>{esc(s['subjects'])}</td>"
                        f"<td style=\"text-align:center\">{s['count']}문항</td>"
                        f"<td style=\"text-align:center\">{s['minutes']}분</td></tr>")
-    title = brand_title("국가·민간 자격증 기출문제 CBT — 자격증만 고르면 전용 화면에서 연도·차수 선택")
+    title = brand_title("국가·민간 자격증 기출문제 CBT — 자격증을 고르면 전용 화면에서 연도·차수 선택")
     desc = (f"{SITE}은 자격증별 기출문제를 한곳에서 실제 CBT 화면으로 푸는 무료 학습 허브입니다. "
             f"자격증을 고르면 그 자격증 전용 화면에서 연도 → 차수 → 교시·과목 순서로 기출을 고릅니다. "
             f"국가·민간 자격증을 같은 화면·같은 해설 형식으로 담고, 지금은 {len(CERTS)}종 가운데 {open_n}종"
