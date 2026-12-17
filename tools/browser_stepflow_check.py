@@ -25,8 +25,8 @@ except Exception:
     EXPECT_TILES = 4
 
 CIRC = ["①", "②", "③", "④", "⑤"]
-STAGE_ORDER = ["1-1", "2-1", "2-2"]
-STAGE_LABEL = {"1-1": "1차 1교시", "2-1": "2차 1교시", "2-2": "2차 2교시"}
+STAGE_ORDER = ["1-1", "1-2", "2-1", "2-2"]
+STAGE_LABEL = {"1-1": "1차 1교시", "1-2": "1차 2교시", "2-1": "2차 1교시", "2-2": "2차 2교시"}
 STAGE_ROW = {"1-1": "1교시", "2-1": "1교시", "2-2": "2교시"}
 
 OVERLAY = ".mobile-bar, .toast, .modal, .site-header, .exam-dock, .exam-bar"
@@ -232,7 +232,7 @@ def main():
                     report.append({"label": f"{vp}/hub/info", "hub": hub})
                     if hub["tiles"] != EXPECT_TILES:
                         problems.append(f"{vp}/hub: 자격증 타일 {hub['tiles']}개({EXPECT_TILES}개 기대)")
-                    if hub["openTiles"] != 1 or hub["openHref"] != "broker/index.html":
+                    if hub["openTiles"] != 2 or hub["openHref"] != "broker/index.html":
                         problems.append(f"{vp}/hub: 수록 자격증 타일 링크 {hub['openHref']}")
                     if hub["yearChips"] or hub["stageChips"] or hub["flowBlocks"]:
                         problems.append(f"{vp}/hub: 연도·차수 선택기가 허브에 남아 있음 "

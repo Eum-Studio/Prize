@@ -56,13 +56,14 @@ def load_exams():
 
 
 def check_data(exams):
-    ref_ids = {"j35-1st", "j36-1st", "j35-2nd", "j35-2nd2", "j36-2nd", "j36-2nd2"}  # 선지별 검토를 새로 작성한 회차
+    ref_ids = {"j35-1st", "j36-1st", "j35-2nd", "j35-2nd2", "j36-2nd", "j36-2nd2",
+               "h29-1st", "h29-1st2"}  # 선지별 검토를 새로 작성한 회차
     total = 0
     noted_exams = set()
     for e in exams:
         if not e.get("cert"):
             fail(f"{e['id']}: cert 없음")
-        if e.get("stageKey") not in {None, "1-1", "2-1", "2-2"}:
+        if e.get("stageKey") not in {None, "1-1", "1-2", "2-1", "2-2"}:
             fail(f"{e['id']}: stageKey 값 오류({e.get('stageKey')})")
         qs = [q for s in e["subjects"] for q in s["questions"]]
         total += len(qs)
@@ -227,8 +228,8 @@ def check_structure(exams):
             fail(f"broker/index.html 단계 표시 누락: {label}")
     if 'class="fs-v fs-link" href="../index.html#certs"' not in bt:
         fail("broker/index.html ① 자격증 단계에서 허브로 돌아가는 링크 없음")
-    if stages - {"1-1", "2-1", "2-2"}:
-        fail(f"알 수 없는 stageKey: {stages - {'1-1', '2-1', '2-2'}}")
+    if stages - {"1-1", "1-2", "2-1", "2-2"}:
+        fail(f"알 수 없는 stageKey: {stages - {'1-1', '1-2', '2-1', '2-2'}}")
     print(f"  · 허브(자격증 타일만)·자격증 페이지(순차 선택) 확인(수록 교시 {len(stages)}개)")
 
 
@@ -362,7 +363,7 @@ def check_step_reveal():
             fail(f"broker/index.html: 시작하기 링크가 실전 모의고사가 아님 → {href}")
         else:
             started.append(m.group(1))
-    want = {e["id"] for e in load_exams()}
+    want = {e["id"] for e in load_exams() if (e.get("cert") or "broker") == "broker"}
     if set(started) != want:
         fail(f"broker/index.html: 시작하기 대상 불일치(빠짐 {sorted(want - set(started))}, 추가 {sorted(set(started) - want)})")
     if len(started) != len(set(started)):
@@ -417,7 +418,7 @@ def check_flow_order(exams):
                 seen_rows.add((year, k))
                 if f'id="stage-{k}-{year}"' not in ch:
                     fail(f"{page}: {year}년 {k} 교시 행의 id 누락")
-        for e in exams:
+        for e in [x for x in exams if (x.get("cert") or "broker") == "broker"]:
             if (e["year"], stage_key_of(e)) not in seen_rows:
                 fail(f"{page}: {e['id']} 선택 항목 누락")
         if "data-missing=\"1\"" not in t:
@@ -446,8 +447,8 @@ def check_flow_order(exams):
 
 def check_stage_totals(exams):
     """교시별 공식 문항 수(1차 1교시 80·2차 1교시 80·2차 2교시 40)와 일치하는지 확인한다."""
-    want = {"1-1": 80, "2-1": 80, "2-2": 40}
-    labels = {"1-1": "1차 1교시", "2-1": "2차 1교시", "2-2": "2차 2교시"}
+    want = {"1-1": 80, "1-2": 40, "2-1": 80, "2-2": 40}
+    labels = {"1-1": "1차 1교시", "1-2": "1차 2교시", "2-1": "2차 1교시", "2-2": "2차 2교시"}
     for e in exams:
         k = e.get("stageKey") or "1-1"
         if k in want and e["questionCount"] != want[k]:
@@ -779,8 +780,10 @@ def check_hub_tiles():
                     "문제지", "최종정답"):
             if bad in tiles:
                 fail(f"허브 자격증 박스에 지운 문구가 남아 있음: {bad}")
-        if want_open and tiles.count("개 회차 · ") != 1:
-            fail(f"허브 자격증 박스의 ‘N개 회차 · M문항’ 표기가 {tiles.count('개 회차 · ')}곳(1곳만 남아야 함)")
+        # 수록 자격이 늘어도 회차·문항 표기는 수록 자격마다 자격명 오른쪽 한 곳에만 둔다.
+        if want_open and tiles.count("개 회차 · ") != len(want_open):
+            fail(f"허브 {g} 자격증 박스의 ‘N개 회차 · M문항’ 표기가 {tiles.count('개 회차 · ')}곳"
+                 f"(수록 자격 {len(want_open)}곳과 같아야 함)")
         for c in want_open:
             if f'<h3 class="ct-name">{c["name"]}</h3>' not in tiles:
                 fail(f"허브 타일 자격명 누락: {c['name']}")

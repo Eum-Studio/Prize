@@ -167,3 +167,19 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | 브라우저 | `tools/browser_check.py` 38화면(390×844·1280×800, 신규 j36 페이지 8종 포함) `problems: []` — 콘솔 오류 0·겹침 0·가로 넘침 0·CBT 선지 5/5. `browser_stepflow_check.py` 30상태 `problems: []`(2025 → 2차에서 2-1·2-2 행 확인). `browser_flow_check.py` `problems: []`. 스크린샷 `/workspace/browser/cbt17/` |
 | 허브 | 공인중개사 타일 `4개 회차 · 680문항` 자동 반영, `about.html` 680문항·제36회 2차 링크 갱신, `sitemap.xml` 신규 회차 페이지 포함 |
 | 라이브 | `/`·`/broker/`·`/past/j36-2nd/`·`/past/j36-2nd/brokerage.html`·`/past/j36-2nd/publaw.html`·`/past/j36-2nd2/`·`/past/j36-2nd2/disclosure.html`·`sitemap.xml` 모두 200. `data.js` 누적 680문항 반영 확인 |
+
+## 배포 기록 (2026-12-17) — 주택관리사 제29회 1차 120문항 수록 (누적 800문항) · 자격증 2종 체제
+
+| 항목 | 결과 |
+|---|---|
+| 커밋 | `feat(data): 2026년 제29회 주택관리사 1차 1교시 80·2교시 40문항 추가 (누적 800문항, 정답 800/800)` |
+| 문항 | `h29-1st`(1차 1교시: 회계원리 1~40·공동주택시설개론 41~80, 80문항, 100분) · `h29-1st2`(1차 2교시: 민법 1~40, 40문항, 50분) = **120문항 신규**, 누적 800문항(12개 회차·교시, 9개 회차) |
+| 출처 | Q-Net 「기출문제 내려받기」 주택관리사(gId 59) 2026년 제29회 문제지(1교시 22면·2교시 12면 PDF, 1교시는 ZIP)와 최종정답(A형, 2면). 게시글 본문 공공누리 "출처표시"(제1유형) 확인 |
+| 판독 | 문제지 PDF는 텍스트 층이 있으나 한글 띄어쓰기가 빠져 있어(글자 간격만 존재) 글자 위치 간격으로 복원하고, 줄바꿈이 낱말 중간에서 끊긴 지점만 Kiwi 띄어쓰기 모형으로 판단. 표 문항(7·9·10·11·12·15·16·21·24·26·28·34·36·39·40)은 표 구조에 맞게 `material`·`choices`를 다시 적음. 정답표는 300dpi로 확대 판독해 `verify/official_answers.json`에 전사 |
+| 해설 | 신규 120문항 전부 `core`·`basis`·`notes`(선지별 쟁점 5개)·`explain` 작성. 근거는 회계기준(K-IFRS)·건축/설비 기준(KDS·KCS·NFTC)·민법 조문·대법원 판례로 표기 |
+| 자격증 | `CERTS`의 `housing` 상태를 `open`으로 바꾸고, 수록 자격증 전용 페이지(연도 → 차수 → 교시·과목 + 시작하기, 교시별 학습 포인트·FAQ)를 `open_cert_page()`로 생성. `STAGE_ORDER`에 `1-2`(1차 2교시) 추가 |
+| 검증 | `build.py` → `verify.py`: **문항 800 · 정답 800/800** · 교시 오름차순(12개) · 단계별 노출 · 교시별 문항 수(1차 1교시 80·1차 2교시 40) 통과. 경고 3건은 기존(j37-1st·j34-1st·j34-2nd 선지별 쟁점 없음) |
+| 브라우저 | `tools/browser_check.py` **52화면**(390×844·1280×800, 신규 주택관리사 7화면 포함) `problems: []` — 콘솔 오류 0·겹침 0·가로 넘침 0. `browser_stepflow_check.py` 30상태 `problems: []`(허브 수록 타일 2개). `browser_flow_check.py` `problems: []` |
+| 허브 | 공인중개사 `4개 회차 · 680문항` · 주택관리사 `1개 회차 · 120문항` 타일 자동 반영, `about.html` 800문항 안내로 갱신, `sitemap.xml`에 `housing/`·`past/h29-1st/`·`past/h29-1st/accounting.html`·`past/h29-1st/facility.html`·`past/h29-1st2/`·`past/h29-1st2/civil.html` 포함 |
+| 상위 허브 | `sites/root-hub/build_hub.py` → 통합 `sitemap.xml` 117 URL(Prize 69·Blog 34·Games 13·루트 1) |
+| 스크린샷 | `downloads/cbt-h29/`(자격증 페이지·순차 선택·과목 해설·CBT 화면, 390·1280) |

@@ -76,14 +76,14 @@ CERTS = [
         "slug": "housing",
         "name": "주택관리사",
         "gid": "59",
-        "status": "soon",
+        "status": "open",
         "kind": "국가전문자격",
         "group": "national",
         "host": "한국산업인력공단 Q-Net",
         "headline": ["주택관리사 1차 3과목,", "2차 법규·실무까지"],
         "lead": "1차는 회계원리·공동주택시설개론·민법 3과목, 2차는 주택관리 관계법규·공동주택관리실무 2과목입니다. 교시별 문항 수와 시간이 달라 교시 단위로 담습니다.",
         "desc": "1차 3과목 120문항, 2차 2과목 80문항의 기출문제를 CBT 화면으로 순차 제공합니다.",
-        "note": "기출 수록 준비 중",
+        "note": "2026년 제29회 1차 1·2교시 120문항 수록",
         "stages": [
             {"key": "1-1", "label": "1차 1교시", "subjects": "회계원리 40 · 공동주택시설개론 40", "count": 80, "minutes": 100},
             {"key": "1-2", "label": "1차 2교시", "subjects": "민법(총칙·물권·채권 일부) 40", "count": 40, "minutes": 50},
@@ -94,6 +94,22 @@ CERTS = [
             {"stage": 2, "label": "2차", "sub": "1교시 2과목"},
         ],
         "pass": "1차는 과목당 40점 이상·평균 60점 이상, 2차는 같은 기준을 넘은 사람 가운데 선발예정인원 안에서 총득점 고득점 순으로 결정합니다.",
+        "study_points": [
+            {"stage": "1차 1교시", "title": "회계원리 · 공동주택시설개론",
+             "body": "회계원리는 재무회계(재고자산·유형자산·금융자산·충당부채·자본)와 원가관리회계(종합원가·표준원가·CVP·결합원가·예산)로 나뉩니다. 계산 문항은 ‘무엇을 묻는지’를 먼저 표시하고 단위와 기간을 통일하면 실수가 줄어듭니다. 공동주택시설개론은 구조·재료·시공 기준과 설비(급수·급탕·배수·난방·소방·전기·승강기)의 숫자 기준이 반복되므로, 기준값을 표로 묶어 두고 반복 확인하는 편이 빠릅니다."},
+            {"stage": "1차 2교시", "title": "민법(총칙·물권·채권)",
+             "body": "민법은 판례 지문이 결론을 흔들도록 서술되는 경우가 많습니다. 지문을 읽을 때 ‘어떤 요건이 문제되었는지’를 먼저 표시하고, 총칙(의사표시·대리·조건·시효) → 물권(점유·소유권·전세권·저당권) → 채권(변제·해제·부당이득·불법행위) 순으로 틀린 지문을 모아 두면 반복 출제 지점이 보입니다."},
+            {"stage": "2차", "title": "주택관리 관계법규 · 공동주택관리실무",
+             "body": "2차 1교시는 관계법규와 관리실무를 함께 봅니다. 공동주택관리법령의 주체·기한·절차와 관리실무의 회계·시설·안전 기준을 사안별로 연결해 두면 객관식과 주관식을 함께 대비할 수 있습니다."},
+        ],
+        "faq": [
+            {"q": "주택관리사 1차는 교시가 어떻게 나뉘나요?",
+             "a": "1차 1교시는 회계원리 40문항과 공동주택시설개론 40문항으로 80문항 100분이고, 1차 2교시는 민법 40문항으로 50분입니다."},
+            {"q": "교시를 따로 풀 수 있나요?",
+             "a": "네. 연도를 고르면 차수 선택지가 열리고, 차수까지 고르면 그 차수의 교시가 1교시부터 차례로 나오며 교시마다 ‘시작하기’ 버튼이 붙습니다. 시작하기는 실전 모의고사, 교시 안의 과목을 누르면 그 과목만 학습 모드로 풉니다."},
+            {"q": "해설에는 무엇이 들어 있나요?",
+             "a": "문항마다 정답인 이유를 한두 줄로 요약하고, 근거 법령·회계기준·판례 요지와 틀린 선지의 핵심 쟁점을 함께 붙였습니다."},
+        ],
     },
     {
         "id": "admin",
@@ -277,11 +293,11 @@ _certs_by_group = {g: sorted([c for c in CERTS if c["group"] == g], key=lambda c
                    for g in GROUP_ORDER}
 CERTS[:] = [c for g in GROUP_ORDER for c in _certs_by_group[g]]
 CERT_BY_ID = {c["id"]: c for c in CERTS}
-STAGE_LABEL = {"1-1": "1차 1교시", "2-1": "2차 1교시", "2-2": "2차 2교시"}
-STAGE_ORDER = ["1-1", "2-1", "2-2"]
+STAGE_LABEL = {"1-1": "1차 1교시", "1-2": "1차 2교시", "2-1": "2차 1교시", "2-2": "2차 2교시"}
+STAGE_ORDER = ["1-1", "1-2", "2-1", "2-2", "2-3"]
 # 차수(1차/2차) 안에서의 교시 번호 — 화면에는 이 번호가 오름차순으로 나온다.
-STAGE_ROW = {"1-1": "1교시", "2-1": "1교시", "2-2": "2교시"}
-STAGE_NUM = {"1-1": 1, "2-1": 2, "2-2": 2}
+STAGE_ROW = {"1-1": "1교시", "1-2": "2교시", "2-1": "1교시", "2-2": "2교시", "2-3": "3교시"}
+STAGE_NUM = {"1-1": 1, "1-2": 1, "2-1": 2, "2-2": 2, "2-3": 2}
 
 GAMES_URL = "https://eum-studio.github.io/Games/"
 # 워드마크: '기출'은 본문 잉크색, '이음'은 포인트 컬러 + 얇은 밑줄 액센트(.wm-b)
@@ -1117,10 +1133,10 @@ def select_flow(exams, cid="broker", rel="", include_cert=False, anchor="select"
 </section>"""
 
 
-def all_rounds(exams, rel=""):
-    """JS 없이도 모든 회차에 닿도록 두는 전체 목록(접힘)."""
+def all_rounds(exams, rel="", cid=None):
+    """JS 없이도 모든 회차에 닿도록 두는 전체 목록(접힘). cid를 주면 그 자격증 회차만."""
     items = ""
-    for e in exams:
+    for e in ([x for x in exams if cert_id(x) == cid] if cid else exams):
         items += (f'<a class="ar-item" href="{rel}past/{e["id"]}/index.html">'
                   f'<b>{esc(e["label"])} {esc(stage_label(e))}</b>'
                   f'<span>{e["questionCount"]}문항 · {esc(subject_line(e))}</span></a>')
@@ -1422,6 +1438,124 @@ def broker_page(exams, cert=None):
 </main>"""
     write("broker/index.html", page(title, desc, body, rel="../", active="past", jsonld=jsonld,
                                    canonical="broker/", exams=exams, cert="broker"))
+
+
+def open_cert_page(exams, cert):
+    """수록이 끝난 자격증(공인중개사 제외)의 전용 페이지 — 히어로·시험 구성·연도/차수 선택·학습 포인트.
+
+    공인중개사 페이지(broker_page)와 같은 단계별 노출 구조를 쓰되, 문구·학습 포인트·FAQ는
+    CERTS의 자격별 값으로 만든다. canonical·sitemap 주소는 /<slug>/.
+    """
+    xs = cert_exams(exams, cert["id"])
+    total_q = sum(e["questionCount"] for e in xs)
+    rounds = group_rounds(xs)
+    recap = ""
+    for r, st in rounds.items():
+        keys = sorted(st, key=lambda k: STAGE_ORDER.index(k))
+        labels = " · ".join(STAGE_LABEL[k] for k in keys)
+        recap += f'<li><b>{st[keys[0]]["year"]}년 제{r}회</b><span>{labels}</span></li>'
+    years = sorted({e.get("year") for e in xs if e.get("year")})
+    slug = cert["slug"]
+    flow = select_flow(
+        exams, cert["id"], rel="../", anchor="select",
+        heading="기출문제 선택",
+        lead="연도를 고르면 차수 선택지가 열리고, 차수까지 고르면 교시·과목과 ‘시작하기’ 버튼이 나옵니다. 과목을 누르면 그 과목만 학습 모드로, 시작하기를 누르면 실전 모의고사로 풉니다.")
+    stage_line = " · ".join(f"{s['label']} {s['count']}문항" for s in cert.get("stages", []))
+    title = brand_title(f"{cert['name']} 기출문제 CBT — {stage_line} {total_q}문항")
+    desc = (f"{SITE} {cert['name']} 기출문제 {total_q}문항을 연도 → 차수 순서로 골라 교시·과목별로 풉니다. "
+            + " ".join(f"{s['label']}({s['names']})" for s in cert.get("stages", []) if s.get("names"))
+            + "를 실제 CBT 화면과 문항별 해설로 제공합니다.")
+    points = "".join(
+        f'<article class="card"><div class="row"><span class="chip brand">{esc(p["stage"])}</span></div>'
+        f'<h3>{esc(p["title"])}</h3><p>{esc(p["body"])}</p></article>'
+        for p in cert.get("study_points", []))
+    faq = cert.get("faq") or []
+    jsonld = [
+        {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": title,
+            "url": f"{BASE_URL}/{slug}/",
+            "inLanguage": "ko",
+            "description": desc,
+            "isPartOf": {"@type": "WebSite", "name": SITE, "url": BASE_URL + "/"},
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "자격증", "item": BASE_URL + "/"},
+                {"@type": "ListItem", "position": 2, "name": cert["name"], "item": f"{BASE_URL}/{slug}/"},
+            ],
+        },
+    ]
+    if faq:
+        jsonld.append({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": q["q"],
+                            "acceptedAnswer": {"@type": "Answer", "text": q["a"]}} for q in faq],
+        })
+    pass_html = f"<p>{esc(cert['pass'])}</p>" if cert.get("pass") else ""
+    body = f"""<main id="main">
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <span class="chip brand">{esc(cert['name'])} · {esc(cert['kind'])}</span>
+    {hero_headline(cert)}
+    <p class="lead">{esc(cert.get('lead', ''))}</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#select">연도 → 차수 고르기</a>
+    </div>
+    <div class="stats">
+      <div><b>{total_q}</b><span>수록 문항</span></div>
+      <div><b>{len(rounds)}</b><span>회차</span></div>
+      <div><b>{len(cert.get('stages', []))}</b><span>교시</span></div>
+      <div><b>0원</b><span>이용료</span></div>
+    </div>
+  </div>
+  <div class="hero-card recap-card">
+    <div class="row"><span class="chip brand">수록</span><span class="chip">{years[0]}년</span></div>
+    <h3>{len(rounds)}개 회차 · {len(cert.get('stages', []))}교시 · {total_q}문항</h3>
+    <ul class="recap">{recap}</ul>
+  </div>
+</div></section>
+
+<section id="cfg"><div class="wrap">
+  <h2 class="sec-title">시험 구성</h2>
+  <p class="sec-sub">{esc(cert['name'])} 1차는 교시마다 과목과 문항 수, 시험 시간이 다릅니다.</p>
+  <div class="prose" style="max-width:none">
+    {stage_table(cert)}
+    {pass_html}
+    <p style="color:var(--sub)">출처: {esc(cert['host'])}. 시험문제지와 최종정답은 공단 Q-Net 자료(공공누리 제1유형, 출처표시)를 사용했습니다. 시험 일정과 출제범위는 회차마다 공고로 달라지므로 원서접수 전에 시행기관 공고를 확인하세요.</p>
+  </div>
+</div></section>
+
+<section id="rounds" aria-label="기출문제 선택"><div class="wrap">
+  {flow}
+  {all_rounds(exams, rel="../", cid=cert["id"])}
+  <div class="ad-slot" data-ad="home-mid"><div class="ad-inner">광고 영역</div></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="partner-slot" data-partner="books" data-title="{esc(cert['name'])} 수험서·용품 추천"><div class="ad-inner">광고 영역</div></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2 class="sec-title">교시별 학습 포인트</h2>
+  <div class="cards">{points}</div>
+</div></section>
+
+<section><div class="wrap prose">
+  <h2>{esc(cert['name'])} 기출문제, 어떤 순서로 풀까</h2>
+  <p>최근 회차를 먼저 풀어 출제 경향을 확인하고, 틀린 단원을 앞 회차에서 다시 찾아 푸는 순서가 효율적입니다. 교시별로 시간이 정해져 있으므로 ‘시작하기’로 실전 모의고사를 먼저 풀고, 과목을 눌러 약한 단원만 학습 모드로 다시 보는 편이 좋습니다.</p>
+  <h2>해설은 이렇게 읽습니다</h2>
+  <p>정답을 고른 뒤에는 ① 정답인 이유 한두 줄, ② 근거 법령 조항이나 판례 요지, ③ 다른 선지가 왜 틀렸는지 순서로 봅니다. 더 자세한 설명이 필요할 때만 ‘해설 자세히 보기’를 펼치면 됩니다.</p>
+  <h2>출처 및 이용 조건</h2>
+  <p>시험문제지와 최종정답은 한국산업인력공단 Q-Net의 공개 자료를 사용했습니다. 이 사이트는 공단의 공식 서비스가 아니며, 공단이 보증하거나 후원하지 않습니다.</p>
+</div></section>
+</main>"""
+    write(f"{slug}/index.html", page(title, desc, body, rel="../", active="past", jsonld=jsonld,
+                                     canonical=f"{slug}/", exams=exams, cert=cert["id"]))
 
 
 def hero_headline(cert):
@@ -1959,7 +2093,9 @@ def main():
     hub_page(exams)
     broker_page(exams)
     for c in CERTS:
-        if c["status"] != "open":
+        if c["status"] == "open" and c["id"] != "broker":
+            open_cert_page(exams, c)
+        elif c["status"] != "open":
             soon_cert_page(exams, c)
     wrong_page(exams)
     cbt_page(exams)
