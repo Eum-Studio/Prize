@@ -83,7 +83,7 @@ CERTS = [
         "headline": ["주택관리사 1차 3과목,", "2차 법규·실무까지"],
         "lead": "1차는 회계원리·공동주택시설개론·민법 3과목, 2차는 주택관리 관계법규·공동주택관리실무 2과목입니다. 교시별 문항 수와 시간이 달라 교시 단위로 담습니다.",
         "desc": "1차 3과목 120문항, 2차 2과목 80문항의 기출문제를 CBT 화면으로 순차 제공합니다.",
-        "note": "2026년 제29회 1차 1·2교시 120문항 수록",
+        "note": "2025년 제28회·2026년 제29회 1차 1·2교시 240문항 수록",
         "stages": [
             {"key": "1-1", "label": "1차 1교시", "subjects": "회계원리 40 · 공동주택시설개론 40", "count": 80, "minutes": 100},
             {"key": "1-2", "label": "1차 2교시", "subjects": "민법(총칙·물권·채권 일부) 40", "count": 40, "minutes": 50},
@@ -323,7 +323,7 @@ GTAG_HEAD = ("<!-- Google tag (gtag.js) -->\n"
 KEYWORDS = "기출이음, 자격증 기출문제, 기출문제 CBT, 국가자격 기출, 민간자격 기출, 무료 모의고사, 공인중개사 기출"
 
 # 검색엔진 소유확인 토큰 (발급 후 여기에 넣고 build.py 재실행)
-ASSET_VER = "20261216k"
+ASSET_VER = "20261218a"
 VERIFY = {
     "google": "-vf8beqqq_z0qIx0wGO8GoXndQF-ZUNi3xJti7qgkY8",
     "naver": "cbdb818aa2982820022f46deac7fc4cd27b72416",
@@ -584,6 +584,22 @@ def cert_id(e):
     return e.get("cert") or "broker"
 
 
+def cert_of(e):
+    cid = cert_id(e)
+    for c in CERTS:
+        if c["id"] == cid:
+            return c
+    return CERTS[0]
+
+
+def cert_name(e):
+    return cert_of(e).get("name", "공인중개사")
+
+
+def cert_slug(e):
+    return cert_of(e).get("slug", "broker")
+
+
 def stage_label(e):
     return e.get("stage") or STAGE_LABEL.get(stage_key(e), "1교시")
 
@@ -810,8 +826,9 @@ def subject_page(exam, subject, exams):
     review_hero = "선지별 쟁점을" if has_review else "근거 법령을"
     solution_phrase = "해설과 선지별 쟁점은" if has_review else "해설은"
     units = units_of(subject)
-    title = brand_title(f"{exam['label']} 공인중개사 {stage_label(exam)} {subject['name']} 기출문제 정답·해설 ({len(qs)}문항)")
-    desc = (f"{exam['label']} 공인중개사 {stage_label(exam)} {subject['name']} {len(qs)}문항의 문제와 공단 최종정답, 문항별 해설{review_desc} 한 페이지에 정리했습니다. "
+    cname = cert_name(exam)
+    title = brand_title(f"{exam['label']} {cname} {stage_label(exam)} {subject['name']} 기출문제 정답·해설 ({len(qs)}문항)")
+    desc = (f"{exam['label']} {cname} {stage_label(exam)} {subject['name']} {len(qs)}문항의 문제와 공단 최종정답, 문항별 해설{review_desc} 한 페이지에 정리했습니다. "
             f"출제 단원: {units_brief(units, 3) or subject['name']}. 출처: 한국산업인력공단 Q-Net(공공누리 제1유형), 정답은 최종정답 PDF와 대조.")
     jsonld = [
         {
@@ -827,7 +844,7 @@ def subject_page(exam, subject, exams):
             "@context": "https://schema.org",
             "@type": "Quiz",
             "name": title,
-            "about": {"@type": "Thing", "name": f"공인중개사 {exam_track(exam)} {subject['name']}"},
+            "about": {"@type": "Thing", "name": f"{cert_name(exam)} {exam_track(exam)} {subject['name']}"},
             "educationalLevel": "국가전문자격",
             "learningResourceType": "기출문제",
             "inLanguage": "ko",
@@ -839,17 +856,18 @@ def subject_page(exam, subject, exams):
     ]
     units_lead = (f"이 페이지의 {len(qs)}문항은 {esc(units)} 순서로 구성되어 있습니다. "
                   if units else f"이 페이지에는 {len(qs)}문항이 실려 있습니다. ")
-    other = [e for e in exams if e["id"] != exam["id"]
+    other = [e for e in exams if e["id"] != exam["id"] and cert_id(e) == cert_id(exam)
              and any(s2["id"] == subject["id"] for s2 in e["subjects"])]
     rel_links = "".join(
         f'<a class="btn btn-ghost btn-sm" href="../{e["id"]}/{subject["id"]}.html">{e["year"]}년 {esc(stage_label(e))}</a>'
         for e in other)
-    sibs = [e for e in exams if e.get("round") == exam.get("round") and e["id"] != exam["id"]]
+    sibs = [e for e in exams if e.get("round") == exam.get("round") and e["id"] != exam["id"]
+            and cert_id(e) == cert_id(exam)]
     sib_links = "".join(
         f'<a class="chip-stage" href="../{e["id"]}/index.html">{esc(stage_label(e))}</a>' for e in sibs)
     body = f"""<main id="main">
 <section class="past-hero"><div class="wrap">
-  <div class="crumbs"><a href="../../index.html">자격증</a> › <a href="../../broker/index.html">공인중개사</a> › <a href="index.html">{esc(exam['label'])} {esc(stage_label(exam))}</a> › {esc(subject['name'])}</div>
+  <div class="crumbs"><a href="../../index.html">자격증</a> › <a href="../../{cert_slug(exam)}/index.html">{cname}</a> › <a href="index.html">{esc(exam['label'])} {esc(stage_label(exam))}</a> › {esc(subject['name'])}</div>
   <h1>{esc(exam['label'])} {esc(stage_label(exam))} {esc(subject['name'])} 기출문제</h1>
   <p style="color:var(--sub);margin:0 0 16px">{exam['date']} 시행 · {len(qs)}문항 · 정답은 공단 최종정답 PDF와 1:1 대조했습니다. 문항마다 핵심 이유와 {review_hero} 함께 정리했습니다.</p>
   <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -907,16 +925,17 @@ def round_page(exam, exams):
 
     ans = "".join(ans_table(s) for s in exam["subjects"])
     track, stage = exam_track(exam), exam_stage(exam)
-    title = brand_title(f"{exam['label']} 공인중개사 {track} 기출문제·정답·해설 ({exam['questionCount']}문항)")
-    desc = (f"{exam['label']} 공인중개사 {stage} {exam['questionCount']}문항({subject_line(exam)})의 문제, 정답표, 문항별 해설과 CBT 풀이를 제공합니다. "
+    cname = cert_name(exam)
+    title = brand_title(f"{exam['label']} {cname} {track} 기출문제·정답·해설 ({exam['questionCount']}문항)")
+    desc = (f"{exam['label']} {cname} {stage} {exam['questionCount']}문항({subject_line(exam)})의 문제, 정답표, 문항별 해설과 CBT 풀이를 제공합니다. "
             f"공식 문제지·최종정답 대조, 공공누리 제1유형 출처표시. {SITE} 무료 기출문제.")
     jsonld = [
         {
             "@context": "https://schema.org",
             "@type": "FAQPage",
             "mainEntity": [
-                {"@type": "Question", "name": f"{exam['label']} 공인중개사 {track} 합격 기준은?",
-                 "acceptedAnswer": {"@type": "Answer", "text": "과목별 100점 만점으로 환산해 각 과목 40점 이상, 평균 60점 이상이면 합격입니다. 한 과목이라도 40점 미만이면 불합격입니다."}},
+                {"@type": "Question", "name": f"{exam['label']} {cname} {track} 합격 기준은?",
+                 "acceptedAnswer": {"@type": "Answer", "text": (cert_of(exam).get("pass") or "과목별 100점 만점으로 환산해 각 과목 40점 이상, 평균 60점 이상이면 합격입니다. 한 과목이라도 40점 미만이면 불합격입니다.")}},
                 {"@type": "Question", "name": f"{exam['label']} 기출문제와 정답의 출처는?",
                  "acceptedAnswer": {"@type": "Answer", "text": "한국산업인력공단 Q-Net에 공개된 시험문제지와 최종정답이며, 공공누리 제1유형(출처표시) 조건으로 이용했습니다."}},
                 {"@type": "Question", "name": f"{exam['label']} {stage}는 몇 문항이고 시간은 얼마인가요?",
@@ -932,16 +951,17 @@ def round_page(exam, exams):
             ],
         },
     ]
-    other = [e for e in exams if e["id"] != exam["id"]]
+    other = [e for e in exams if e["id"] != exam["id"] and cert_id(e) == cert_id(exam)]
     rel_links = "".join(
         f'<a class="btn btn-ghost btn-sm" href="../{e["id"]}/index.html">{e["year"]}년 {esc(stage_label(e))}</a>' for e in other)
-    sibs = [e for e in exams if e.get("round") == exam.get("round") and e["id"] != exam["id"]]
+    sibs = [e for e in exams if e.get("round") == exam.get("round") and e["id"] != exam["id"]
+            and cert_id(e) == cert_id(exam)]
     sib_links = "".join(
         f'<a class="chip-stage" href="../{e["id"]}/index.html">{esc(stage_label(e))}</a>' for e in sibs)
     body = f"""<main id="main">
 <section class="past-hero"><div class="wrap">
-  <div class="crumbs"><a href="../../index.html">자격증</a> › <a href="../../broker/index.html">공인중개사</a> › {esc(exam['label'])} {esc(stage)}</div>
-  <h1>{esc(exam['label'])} 공인중개사 {esc(stage)} 기출문제</h1>
+  <div class="crumbs"><a href="../../index.html">자격증</a> › <a href="../../{cert_slug(exam)}/index.html">{cname}</a> › {esc(exam['label'])} {esc(stage)}</div>
+  <h1>{esc(exam['label'])} {cname} {esc(stage)} 기출문제</h1>
   <p style="color:var(--sub);margin:0 0 6px">{exam['date']} 시행 · {exam['questionCount']}문항 · {exam['durationMin']}분 · {esc(subject_line(exam))}</p>
   <p style="color:var(--sub);margin:0 0 16px">정답은 공단 최종정답 PDF와 1:1 대조했고, 해설은 현행 법령·판례를 확인해 작성했습니다.</p>
   <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -969,7 +989,7 @@ def round_page(exam, exams):
     <h2>출처 및 이용 조건</h2>
     <p>시험문제지와 최종정답은 한국산업인력공단 Q-Net(공공누리 제1유형) 자료를 사용했습니다. 이 사이트는 공단의 공식 서비스가 아니며, 공단이 보증하거나 후원하지 않습니다.</p>
   </div>
-  <div class="partner-slot" data-partner="books" data-title="공인중개사 수험서·용품 추천"><div class="ad-inner">광고 영역</div></div>
+  <div class="partner-slot" data-partner="books" data-title="{cname} 수험서·용품 추천"><div class="ad-inner">광고 영역</div></div>
   <div class="ad-slot" data-ad="bottom"><div class="ad-inner">광고 영역</div></div>
 </div></section>
 </main>"""
@@ -1205,7 +1225,10 @@ def hub_page(exams):
     고르지 않는다. 허브는 자격증 선택만, 연도·차수·교시 선택은 자격증별 전용 화면이 맡는다.
     """
     broker = _cert_stats(exams, "broker")
-    total_q = broker["q"]
+    housing = _cert_stats(exams, "housing")
+    total_q = sum(e["questionCount"] for e in exams)
+    total_rounds = sum(len({e.get("round") for e in exams if cert_id(e) == c["id"]})
+                       for c in CERTS if c["status"] == "open")
     open_n = sum(1 for c in CERTS if c["status"] == "open")
     group_n = {g: sum(1 for c in CERTS if c["group"] == g) for g in GROUP_ORDER}
     tiles = cert_tiles(exams)
@@ -1219,7 +1242,7 @@ def hub_page(exams):
             f"전문자격 {group_n['national']}종·기술자격 {group_n['tech']}종을 "
             f"분류 탭으로 나누어 보여 주고, 자격증을 고르면 그 자격증 기출 화면에서 연도를 고르고 "
             f"이어 차수와 교시·과목을 차례로 골라 풉니다. 지금은 {len(CERTS)}종 가운데 {open_n}종"
-            f"(공인중개사 {broker['rounds']}개 회차 {total_q}문항)을 수록했습니다. "
+            f"(공인중개사 {broker['rounds']}개 회차 {broker['q']}문항, 주택관리사 {housing['rounds']}개 회차 {housing['q']}문항, 모두 {total_q}문항)을 수록했습니다. "
             "타이머·OMR·자동 채점·문항별 해설·오답노트를 모든 자격증에 똑같이 제공합니다.")
     jsonld = [
         {
@@ -1247,7 +1270,7 @@ def hub_page(exams):
             "@type": "FAQPage",
             "mainEntity": [
                 {"@type": "Question", "name": "어떤 자격증 기출문제를 풀 수 있나요?",
-                 "acceptedAnswer": {"@type": "Answer", "text": f"지금은 공인중개사 {broker['rounds']}개 회차 {total_q}문항을 수록했습니다. 국가전문자격 {group_n['national']}종(감정평가사·세무사·주택관리사·행정사 등)은 문제지 전사와 최종정답 대조를 마친 회차부터 차례로 엽니다."}},
+                 "acceptedAnswer": {"@type": "Answer", "text": f"지금은 공인중개사 {broker['rounds']}개 회차 {broker['q']}문항과 주택관리사 {housing['rounds']}개 회차 {housing['q']}문항, 모두 {total_q}문항을 수록했습니다. 나머지 국가전문자격 {group_n['national']}종은 문제지 전사와 최종정답 대조를 마친 회차부터 차례로 엽니다."}},
                 {"@type": "Question", "name": "공인중개사는 몇 교시까지 있나요?",
                  "acceptedAnswer": {"@type": "Answer", "text": "1차 1교시(부동산학개론 40·민법 및 민사특별법 40, 80문항 100분), 2차 1교시(공인중개사법령 및 중개실무 40·부동산공법 40, 80문항 100분), 2차 2교시(부동산공시에 관한 법령 및 부동산 관련 세법 40문항, 50분)입니다."}},
                 {"@type": "Question", "name": "회원가입이나 결제가 필요한가요?",
@@ -1267,7 +1290,7 @@ def hub_page(exams):
     <div class="stats">
       <div><b>{open_n}</b><span>수록 자격</span></div>
       <div><b>{total_q}</b><span>수록 문항</span></div>
-      <div><b>{broker['rounds']}</b><span>회차</span></div>
+      <div><b>{total_rounds}</b><span>회차</span></div>
       <div><b>0원</b><span>이용료</span></div>
     </div>
   </div>

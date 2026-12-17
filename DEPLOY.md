@@ -184,3 +184,19 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | 상위 허브 | `sites/root-hub/build_hub.py` → 통합 `sitemap.xml` 117 URL(Prize 69·Blog 34·Games 13·루트 1) |
 | 스크린샷 | `downloads/cbt-h29/`(자격증 페이지·순차 선택·과목 해설·CBT 화면, 390·1280) |
 | 정정 | 민법 14번(불공정한 법률행위) 해설을 공단 정답(①)에 맞춰 다시 씀 — 절대적 무효라 법정추인 불가, 경솔·무경험은 대리인 기준. `fix(data): 민법 14번 해설 정정` |
+
+## 배포 기록 (2026-12-18) — 2025년 제28회 주택관리사 1차 120문항 수록 (누적 920문항)
+
+| 항목 | 결과 |
+|---|---|
+| 커밋 | `feat(data): 2025년 제28회 주택관리사 1차 1교시 80·2교시 40문항 추가 (누적 920문항, 정답 920/920)` 외 문서·표시 정정 |
+| 문항 | `h28-1st`(1차 1교시: 회계원리 1~40·공동주택시설개론 41~80, 80문항, 100분) · `h28-1st2`(1차 2교시: 민법 1~40, 40문항, 50분) = **120문항 신규**, 누적 920문항(14개 회차·교시, 6개 회차·자격) |
+| 출처 | Q-Net 「기출문제 내려받기」 주택관리사(gId 59) 2025년 제28회 1차 문제지(artlSeq 5238524, 1교시 21면·2교시 12면 PDF)와 최종정답(A형, artlSeq 5247124). 게시글 본문 공공누리 "출처표시"(제1유형) 확인 |
+| 판독 | 문제지 PDF의 텍스트 층에서 글자 위치 간격으로 띄어쓰기를 복원하고, 줄바꿈이 낱말 중간에서 끊긴 지점은 Kiwi 띄어쓰기 모형으로 판단. 표·도해 문항 24개는 구조에 맞게 `material`·`choices`를 다시 적음. 정답표는 300dpi 이미지로 확대 판독해 `verify/official_answers.json`에 전사 |
+| 해설 | 신규 120문항 전부 `core`·`basis`·`notes`(선지별 쟁점 5개)·`explain` 작성. 근거는 회계기준(K-IFRS)·감사기준서·건축/설비 기준(KDS·KCS·NFTC)·민법 조문·대법원 판례로 표기 |
+| 표시 정정 | 회차·과목 정적 페이지의 title/h1·crumb·JSON-LD가 '공인중개사'로 고정돼 있던 문제를 자격명 기준으로 수정(주택관리사 제28·29회 페이지 포함). 허브 통계·설명을 전체 합산(2자격·920문항·6회차)으로 수정. `verify.py` `STAGE_ORDER`에 `1-2` 추가, `ref_ids`에 `h28-1st`·`h28-1st2` 추가 |
+| 검증 | `build.py` → `verify.py`: **문항 920 · 정답 920/920** · 교시 오름차순(14개) · 단계별 노출 · 교시별 문항 수 통과. 경고 3건은 기존(j37-1st·j34-1st·j34-2nd 선지별 쟁점 없음) |
+| 브라우저 | `tools/browser_check.py` **64화면**(390×844·1280×800, 신규 h28 6화면 포함) `problems: []` — 콘솔 오류 0·겹침 0·가로 넘침 0·CBT 선지 5/5. `browser_stepflow_check.py` 30상태 `problems: []`. `browser_flow_check.py` `problems: []`. 스크린샷 `/workspace/browser/cbt18/`·`cbt18-step/`·`cbt18-flow/` |
+| 허브 | 주택관리사 타일 `2개 회차 · 240문항` 자동 반영, 허브 통계 `수록 자격 2 · 수록 문항 920 · 회차 6`, `about.html`·`README.md` 920문항 갱신, `sitemap.xml`에 h28 5개 URL 포함 |
+| 라이브 | `/`·`/housing/`·`/past/h28-1st/`·`/past/h28-1st/accounting.html`·`/past/h28-1st/facility.html`·`/past/h28-1st2/`·`/past/h28-1st2/civil.html`·`/past/h29-1st/`·`sitemap.xml` 200 확인 |
+| 배포 방식 | PC 응시 화면 첫 화면 선지 배치를 위해 문제 카드 여백을 조금 줄임(`ASSET_VER 20261218a`) |

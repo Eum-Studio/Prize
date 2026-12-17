@@ -15,8 +15,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE_URL = "https://eum-studio.github.io/Prize"
 DATA = os.path.join(ROOT, "data")
 CIRC = ["①", "②", "③", "④", "⑤"]
-STAGE_ORDER = ["1-1", "2-1", "2-2"]
-STAGE_NUM = {"1-1": 1, "2-1": 2, "2-2": 2}
+STAGE_ORDER = ["1-1", "1-2", "2-1", "2-2"]
+STAGE_NUM = {"1-1": 1, "1-2": 1, "2-1": 2, "2-2": 2}
 fails, warns = [], []
 
 try:  # 자격증 목록·분류는 build.py 한 곳에서 관리한다(검사 기준이 어긋나지 않도록).
@@ -57,7 +57,7 @@ def load_exams():
 
 def check_data(exams):
     ref_ids = {"j35-1st", "j36-1st", "j35-2nd", "j35-2nd2", "j36-2nd", "j36-2nd2",
-               "h29-1st", "h29-1st2"}  # 선지별 검토를 새로 작성한 회차
+               "h29-1st", "h29-1st2", "h28-1st", "h28-1st2"}  # 선지별 검토를 새로 작성한 회차
     total = 0
     noted_exams = set()
     for e in exams:
@@ -647,17 +647,22 @@ def check_result_share():
 
 
 def check_static_titles(exams):
-    """회차·과목 정적 페이지의 <title>과 <h1>에 연도·회차·과목명이 들어 있는지."""
+    """회차·과목 정적 페이지의 <title>과 <h1>에 연도·회차·자격명·과목명이 들어 있는지."""
+    names = {c["id"]: c["name"] for c in CERTS}
     for e in exams:
+        cname = names.get(e.get("cert") or "broker", "공인중개사")
         p = os.path.join(ROOT, "past", e["id"], "index.html")
         t = open(p, encoding="utf-8").read()
         title = re.search(r"<title>([^<]*)</title>", t).group(1)
         h1 = re.search(r"<h1>([\s\S]*?)</h1>", t).group(1)
-        for word in (str(e["year"]), f"제{e['round']}회", "공인중개사"):
+        for word in (str(e["year"]), f"제{e['round']}회", cname):
             if word not in title:
                 fail(f"past/{e['id']}/index.html: title에 '{word}' 없음 → {title}")
             if word not in h1:
                 fail(f"past/{e['id']}/index.html: h1에 '{word}' 없음 → {h1.strip()}")
+        for wrong in ("공인중개사" if cname != "공인중개사" else "주택관리사",):
+            if wrong in h1:
+                fail(f"past/{e['id']}/index.html: h1에 다른 자격명 '{wrong}' 혼입 → {h1.strip()}")
         for s in e["subjects"]:
             p = os.path.join(ROOT, "past", e["id"], f"{s['id']}.html")
             t = open(p, encoding="utf-8").read()
@@ -668,7 +673,7 @@ def check_static_titles(exams):
                     fail(f"past/{e['id']}/{s['id']}.html: title에 '{word}' 없음 → {title}")
                 if word not in h1:
                     fail(f"past/{e['id']}/{s['id']}.html: h1에 '{word}' 없음 → {h1.strip()}")
-    print("  · 회차·과목 페이지 title/h1 연도·회차·과목명 확인")
+    print("  · 회차·과목 페이지 title/h1 연도·회차·자격명·과목명 확인")
 
 
 def check_nav_menu():
