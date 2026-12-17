@@ -183,3 +183,4 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | 허브 | 공인중개사 `4개 회차 · 680문항` · 주택관리사 `1개 회차 · 120문항` 타일 자동 반영, `about.html` 800문항 안내로 갱신, `sitemap.xml`에 `housing/`·`past/h29-1st/`·`past/h29-1st/accounting.html`·`past/h29-1st/facility.html`·`past/h29-1st2/`·`past/h29-1st2/civil.html` 포함 |
 | 상위 허브 | `sites/root-hub/build_hub.py` → 통합 `sitemap.xml` 117 URL(Prize 69·Blog 34·Games 13·루트 1) |
 | 스크린샷 | `downloads/cbt-h29/`(자격증 페이지·순차 선택·과목 해설·CBT 화면, 390·1280) |
+| 정정 | 민법 14번(불공정한 법률행위) 해설을 공단 정답(①)에 맞춰 다시 씀 — 절대적 무효라 법정추인 불가, 경솔·무경험은 대리인 기준. `fix(data): 민법 14번 해설 정정` |
