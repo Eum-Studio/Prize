@@ -1097,6 +1097,11 @@ def select_flow(exams, cid="broker", rel="", include_cert=False, anchor="select"
             cls = "flow-panel"  # 노출은 flow.js가 차수 선택 뒤에 켠다
             if present:
                 rows = "".join(stage_row(e, rel) for e in present)
+                # 같은 차수의 남은 교시(2차 2교시)가 아직 없으면 패널 안에 ‘준비 중’ 행을 둔다.
+                for mk in [k for k in ("2-2",) if s_no == 2 and k not in wy["stages"]]:
+                    rows += (f'<div class="stage-row is-missing" id="stage-{mk}-{y}" data-stage-key="{mk}" data-missing="1">'
+                             f'<div class="flow-empty"><h3>{y}년 {s_no}차 {STAGE_ROW[mk]}는 준비 중입니다</h3>'
+                             f'<p>시험문제지 전사와 공단 최종정답 대조를 마친 회차부터 차례로 엽니다.</p></div></div>')
                 order = " · ".join(f'{STAGE_ROW[stage_key(e)]} {e["questionCount"]}문항' for e in present)
                 total = sum(e["questionCount"] for e in present)
                 tail = f" · 모두 {total}문항" if len(present) > 1 else ""

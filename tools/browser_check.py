@@ -19,6 +19,11 @@ from playwright.sync_api import sync_playwright
 PAGES = [
     ("hub", "/"),
     ("broker", "/broker/"),
+    ("past-j37-2nd", "/past/j37-2nd/"),
+    ("past-j37-2nd-brokerage", "/past/j37-2nd/brokerage.html"),
+    ("past-j37-2nd-publaw", "/past/j37-2nd/publaw.html"),
+    ("cbt-j37-2nd-study", "/cbt.html?exam=j37-2nd&mode=study"),
+    ("cbt-j37-2nd-exam", "/cbt.html?exam=j37-2nd&mode=exam"),
     ("past-j36-2nd", "/past/j36-2nd/"),
     ("past-j36-2nd-brokerage", "/past/j36-2nd/brokerage.html"),
     ("past-j36-2nd-publaw", "/past/j36-2nd/publaw.html"),

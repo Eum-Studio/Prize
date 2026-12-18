@@ -9,7 +9,7 @@
   2) 콘솔 오류 0 · 페이지 오류 0 · 4xx/5xx 0
   3) 가로 넘침 0 · 요소 겹침 0 · 단계 값 잘림 0
   4) 연도 → 차수를 실제로 눌러, 열린 패널의 교시가 1교시부터 오름차순인지 확인
-  5) 2차가 없는 연도(2026·2025)를 고르면 ‘준비 중’ 안내가 나오고, 안내 버튼으로 수록 연도로 이동하는지 확인
+  5) 2026 → 2차처럼 일부 교시만 수록된 차수는 수록 교시가 열리고 남은 교시는 ‘준비 중’ 행으로 표시되는지 확인
   6) cbt.html 회차·교시 선택기와 과목 칩의 순서가 오름차순인지 확인
   7) 각 단계 화면을 스크린샷으로 남긴다
 """
@@ -134,7 +134,7 @@ STATE_JS = """
       starts: [...p.querySelectorAll('[data-start]')].map(a => a.getAttribute('href')),
       hrefs: [...p.querySelectorAll('.subj-card .sc-main, .stage-row .btn-primary, .stage-row .btn-ghost')]
         .map(a => a.getAttribute('href')),
-      text: p.textContent.replace(/\\s+/g, ' ').trim().slice(0, 120),
+      text: p.textContent.replace(/\\s+/g, ' ').trim().slice(0, 400),
     } : null,
     hash: location.hash
   };
@@ -355,34 +355,34 @@ def main():
                 pg.close()
                 pg, errs, perrs, bad = open_page(ctx, path)
 
-                # 2026 → 2차(미수록): 연도를 고르면 차수 표시가 ‘준비 중’으로 바뀌고, 눌렀을 때 안내가 열린다
+                # 2026 → 2차: 2차 1교시(제37회)는 수록, 2교시는 ‘준비 중’ 행으로 표시된다
                 pg.click('[data-year-chip][data-year="2026"]')
                 pg.wait_for_timeout(180)
+                st = audit(pg, f"{vp}/{name}/2026-year", errs, perrs, bad)
+                if st and st["stageSubs"] != ["1교시", "1·2교시"]:
+                    problems.append(f"{vp}/{name}: 2026년 차수 표시 {st['stageSubs']}(2차 1교시 수록)")
                 pg.click('[data-stage-chip][data-stage="2"]')
                 pg.wait_for_timeout(300)
-                st = audit(pg, f"{vp}/{name}/2026-2-missing", errs, perrs, bad)
-                if st and st["stageSubs"] != ["1교시", "준비 중"]:
-                    problems.append(f"{vp}/{name}: 2026년 차수 표시 {st['stageSubs']}(2차는 준비 중이어야 함)")
-                if st and not st["panel"]["missing"]:
-                    problems.append(f"{vp}/{name}: 2026년 2차인데 준비 중 안내가 없음")
-                if st and "준비 중" not in st["panel"]["text"]:
-                    problems.append(f"{vp}/{name}: 준비 중 문구 없음 → {st['panel']['text'][:40]}")
-                pg.screenshot(path=os.path.join(a.out, f"{vp}_{name}_3-2026-2-ready.png"))
-                alt = pg.query_selector(".flow-panel.is-on [data-pick]")
-                if alt:
-                    alt.click()
-                    pg.wait_for_timeout(300)
-                    st = audit(pg, f"{vp}/{name}/alt-jump", errs, perrs, bad)
-                    if st and (st["panel"]["year"] == "2026" or st["panel"]["stage"] != "2"):
-                        problems.append(f"{vp}/{name}: 안내 버튼 이동 실패 {st['panel']['year']}-{st['panel']['stage']}")
-                else:
-                    problems.append(f"{vp}/{name}: 준비 중 안내에 이동 버튼 없음")
+                st = audit(pg, f"{vp}/{name}/2026-2", errs, perrs, bad)
+                if st:
+                    pn = st["panel"] or {}
+                    if pn.get("year") != "2026" or pn.get("stage") != "2":
+                        problems.append(f"{vp}/{name}: 2026년 2차 패널 {pn.get('year')}-{pn.get('stage')}")
+                    if pn.get("rows") != ["2-1", "2-2"]:
+                        problems.append(f"{vp}/{name}: 2026년 2차 교시 행 {pn.get('rows')}")
+                    if pn.get("heads") != ["2차 1교시"]:
+                        problems.append(f"{vp}/{name}: 2026년 2차 교시 표시 {pn.get('heads')}")
+                    if not any("exam=j37-2nd&mode=exam" in x for x in (pn.get("starts") or [])):
+                        problems.append(f"{vp}/{name}: 2026년 2차 1교시 시작하기 링크 {pn.get('starts')}")
+                    if "2교시는 준비 중" not in (pn.get("text") or ""):
+                        problems.append(f"{vp}/{name}: 2026년 2차 2교시 준비 중 문구 없음 → {pn.get('text', '')[:60]}")
+                pg.screenshot(path=os.path.join(a.out, f"{vp}_{name}_3-2026-2.png"))
 
-                # 새로고침해도 선택이 유지되는지(해시)
+                # 새로고침해도 선택이 유지되는지(해시) — 2026년 2차 선택이 그대로 열린다
                 url = pg.url
                 pg2, e2, p2, b2 = open_page(ctx, url.replace(base, ""))
                 st = audit(pg2, f"{vp}/{name}/reload", e2, p2, b2)
-                if st and (st["panel"]["year"] == "2026" or st["panel"]["stage"] != "2"):
+                if st and (st["panel"]["year"] != "2026" or st["panel"]["stage"] != "2"):
                     problems.append(f"{vp}/{name}: 새로고침 후 선택 유지 실패")
                 pg2.close()
 
