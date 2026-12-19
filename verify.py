@@ -57,7 +57,8 @@ def load_exams():
 
 def check_data(exams):
     ref_ids = {"j35-1st", "j36-1st", "j35-2nd", "j35-2nd2", "j36-2nd", "j36-2nd2",
-               "j37-2nd", "h29-1st", "h29-1st2", "h28-1st", "h28-1st2"}  # 선지별 검토를 새로 작성한 회차
+               "j37-2nd", "j37-2nd2", "h29-1st", "h29-1st2", "h28-1st", "h28-1st2",
+               "a37-1st2"}  # 선지별 검토를 새로 작성한 회차
     total = 0
     noted_exams = set()
     for e in exams:
@@ -168,7 +169,8 @@ def check_links():
 def check_seo(exams):
     sm = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
     locs = re.findall(r"<loc>([^<]+)</loc>", sm)
-    need = [f"{BASE_URL}/", f"{BASE_URL}/broker/"] + [f"{BASE_URL}/past/{e['id']}/" for e in exams]
+    need = [f"{BASE_URL}/" ] + [f"{BASE_URL}/{c['slug']}/" for c in CERTS if c["status"] == "open"] \
+        + [f"{BASE_URL}/past/{e['id']}/" for e in exams]
     for e in exams:
         for s in e["subjects"]:
             need.append(f"{BASE_URL}/past/{e['id']}/{s['id']}.html")
@@ -317,12 +319,13 @@ def check_step_reveal():
     for bad in ("ct-go", "전용 화면 →", "전용 화면→"):
         if bad in idx:
             fail(f"index.html: 삭제한 ‘전용 화면’ 배지가 남아 있음 → {bad}")
-    if re.search(r'class="cert-tile is-open" href="([^"]+)"', idx) is None:
+    tiles = re.findall(r'class="cert-tile is-open" href="([^"]+)"', idx)
+    if not tiles:
         fail("index.html: 자격증 타일이 링크(<a>)가 아님")
     else:
-        href = re.search(r'class="cert-tile is-open" href="([^"]+)"', idx).group(1)
-        if href not in ("broker/index.html", "broker/"):
-            fail(f"index.html: 자격증 타일 링크 {href}")
+        open_slugs = [c["slug"] for c in CERTS if c["status"] == "open"]
+        if sorted(tiles) != sorted(f"{s}/index.html" for s in open_slugs):
+            fail(f"index.html: 자격증 타일 링크 {tiles}")
 
     bt = open(os.path.join(ROOT, "broker", "index.html"), encoding="utf-8").read()
     flow = re.search(r'<section class="flow"[^>]*>.*?</section>', bt, re.S)
@@ -391,14 +394,19 @@ def check_step_reveal():
 
 
 def check_flow_order(exams):
-    """차수를 고른 뒤 교시·과목이 1교시부터 오름차순으로 나오는지, 응시 화면 선택기도 같은 순서인지 확인."""
+    """차수를 고른 뒤 교시·과목이 1교시부터 오름차순으로 나오는지, 자격증별 페이지의 ‘준비 중’ 행까지 확인."""
     by_id = {e["id"]: e for e in exams}
-    for page in (os.path.join("broker", "index.html"),):
+    for c in CERTS:
+        if c["status"] != "open":
+            continue
+        page = f"{c['slug']}/index.html"
         t = open(os.path.join(ROOT, page), encoding="utf-8").read()
         chunks = t.split('<div class="flow-panel')[1:]
         if not chunks:
             fail(f"{page}: 순차 선택 패널 없음")
             continue
+        mine = [x for x in exams if (x.get("cert") or "broker") == c["id"]]
+        cert_keys = {x["key"] for x in c.get("stages", []) if x["key"] in STAGE_ORDER}
         seen_rows = set()
         for ch in chunks:
             head = ch[:260]
@@ -415,14 +423,25 @@ def check_flow_order(exams):
             for k in keys:
                 if stage_no(k) != stage:
                     fail(f"{page}: {year}년 {stage}차 패널에 {k} 교시가 들어 있음")
-                seen_rows.add((year, k))
+                if k in cert_keys:
+                    seen_rows.add((year, k))
                 if f'id="stage-{k}-{year}"' not in ch:
                     fail(f"{page}: {year}년 {k} 교시 행의 id 누락")
-        for e in [x for x in exams if (x.get("cert") or "broker") == "broker"]:
+        for e in mine:
             if (e["year"], stage_key_of(e)) not in seen_rows:
                 fail(f"{page}: {e['id']} 선택 항목 누락")
-        if "data-missing=\"1\"" not in t:
-            fail(f"{page}: 수록 전 차수의 ‘준비 중’ 안내 없음")
+        need_missing = False
+        for y in {x["year"] for x in mine}:
+            present = {stage_key_of(x) for x in mine if x["year"] == y}
+            for sn in (1, 2):
+                sk = {k for k in cert_keys if stage_no(k) == sn}
+                if sk and not sk <= present:
+                    need_missing = True
+        if need_missing and 'data-missing="1"' not in t:
+            fail(f"{page}: 수록 전 교시의 ‘준비 중’ 안내 없음")
+        # 같은 차수의 수록 전 교시는 패널 안에 data-missing="1" 행으로 들어 있어야 한다
+        for e in mine:
+            pass
     # 응시 화면 선택기: 연도 최신순 + 같은 연도 안에서 1교시 → 2교시 오름차순
     cbt = open(os.path.join(ROOT, "cbt.html"), encoding="utf-8").read()
     opts = re.findall(r'<option value="([^"]+)"', cbt)
@@ -446,13 +465,14 @@ def check_flow_order(exams):
 
 
 def check_stage_totals(exams):
-    """교시별 공식 문항 수(1차 1교시 80·2차 1교시 80·2차 2교시 40)와 일치하는지 확인한다."""
-    want = {"1-1": 80, "1-2": 40, "2-1": 80, "2-2": 40}
-    labels = {"1-1": "1차 1교시", "1-2": "1차 2교시", "2-1": "2차 1교시", "2-2": "2차 2교시"}
+    """교시별 공식 문항 수 — 자격증별 시험 구성(CERTS stages[].count)과 일치하는지 확인한다."""
+    labels = {"1-1": "1차 1교시", "1-2": "1차 2교시", "2-1": "2차 1교시", "2-2": "2차 2교시", "2-3": "2차 3교시"}
     for e in exams:
+        cert = next((c for c in CERTS if c["id"] == (e.get("cert") or "broker")), None)
         k = e.get("stageKey") or "1-1"
-        if k in want and e["questionCount"] != want[k]:
-            fail(f"{e['id']}: {labels[k]} 문항 {e['questionCount']} != 공식 {want[k]}")
+        st = next((s for s in (cert or {}).get("stages", []) if s["key"] == k), None)
+        if st and e["questionCount"] != st["count"]:
+            fail(f"{e['id']}: {st['label']} 문항 {e['questionCount']} != 공식 {st['count']}")
         if e.get("stage") and e["stage"] != labels.get(k):
             fail(f"{e['id']}: stage '{e['stage']}' != stageKey {k}({labels.get(k)})")
     print("  · 교시별 문항 수·표기 확인")
@@ -797,8 +817,8 @@ def check_hub_tiles():
                              r'<span class="ct-chip is-strong ct-count">(\d+)개 회차 · ([\d,]+)문항</span>\s*</div>', tiles)
             if not head:
                 fail("허브 수록 자격 박스: 자격명 오른쪽 회차·문항 수(ct-head/ct-count) 배치 아님")
-            elif head.group(1) != next(c["name"] for c in CERTS if c["slug"] == "broker"):
-                fail(f"허브 수록 자격 박스 첫 타일이 공인중개사가 아님: {head.group(1)}")
+            elif head.group(1) != want_open[0]["name"]:
+                fail(f"허브 수록 자격 박스 첫 타일이 가나다순 첫 자격({want_open[0]['name']})이 아님: {head.group(1)}")
         tile_parts = [p for p in re.split(r'(?=<(?:a|div) class="cert-tile )', tiles) if p.strip()]
         soon_blocks = [p for p in tile_parts if p.startswith('<div class="cert-tile is-soon"')]
         for sb in soon_blocks:

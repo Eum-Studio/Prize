@@ -50,14 +50,14 @@ CERTS = [
         "slug": "appraiser",
         "name": "감정평가사",
         "gid": "60",
-        "status": "soon",
+        "status": "open",
         "kind": "국가전문자격",
         "group": "national",
         "host": "한국산업인력공단 Q-Net",
         "headline": ["감정평가사 1차 5과목,", "2차 논술 3교시까지"],
         "lead": "1차는 교시별 객관식 5과목, 2차는 논술 3교시로 나뉩니다. 연도를 고르면 그 해 1차·2차 교시 선택지가 열리고, 수록이 끝난 교시부터 바로 풀 수 있습니다.",
-        "desc": "1차 5과목 200문항과 2차 논술 과목의 기출문제를 CBT 화면으로 순차 제공합니다.",
-        "note": "기출 수록 준비 중",
+        "desc": "감정평가관계법규·회계학 등 1차 5과목 200문항과 2차 논술 과목의 기출문제를 CBT 화면으로 순차 제공합니다.",
+        "note": "2026년 제37회 1차 2교시 80문항 수록", 
         "stages": [
             {"key": "1-1", "label": "1차 1교시", "subjects": "민법(총칙·물권) 40 · 경제학원론 40 · 부동산학원론 40", "count": 120, "minutes": 120},
             {"key": "1-2", "label": "1차 2교시", "subjects": "감정평가관계법규 40 · 회계학 40", "count": 80, "minutes": 80},
@@ -70,6 +70,22 @@ CERTS = [
             {"stage": 2, "label": "2차", "sub": "1·2·3교시 논술"},
         ],
         "pass": "1차는 영어를 제외한 과목에서 과목당 40점 이상·전 과목 평균 60점 이상, 2차는 과목당 40점 이상·평균 60점 이상입니다. 2차는 최소합격인원(2026년 180명) 제도가 있습니다.",
+        "study_points": [
+            {"stage": "1차 1교시", "title": "민법 · 경제학원론 · 부동산학원론",
+             "body": "1차 1교시는 민법(총칙·물권) 40문항, 경제학원론 40문항, 부동산학원론 40문항으로 120문항 120분입니다. 세 과목 모두 계산과 개념을 함께 묻기 때문에, 문제지 전사와 최종정답 대조를 마친 회차부터 차례로 엽니다."},
+            {"stage": "1차 2교시", "title": "감정평가관계법규 · 회계학",
+             "body": "감정평가관계법규는 국토계획법(공간재구조화계획·입체복합구역·개발밀도관리구역·기반시설부담구역), 부동산 가격공시법, 감정평가법, 국유재산법, 건축법, 공간정보법, 부동산등기법, 도시정비법, 동산·채권담보법에서 법령상 숫자·기한·주체를 묻습니다. 회계학은 재무회계(재고자산·유형자산·사채·주당이익·종업원급여·리스·사업결합)와 원가관리회계(CVP·표준원가·종합원가계산)로 나뉘며, 단위와 기간을 통일해 계산 과정을 적는 습관이 점수를 가릅니다."},
+            {"stage": "2차", "title": "감정평가실무 · 감정평가이론 · 감정평가 및 보상법규",
+             "body": "2차는 교시마다 논술 4문항씩 3교시로 치릅니다. 1차 2교시 내용이 2차 이론·실무·보상법규의 바탕이 되므로, 1차 기출로 법령과 회계 기준을 먼저 다져 두는 편이 좋습니다."},
+        ],
+        "faq": [
+            {"q": "감정평가사 1차는 교시가 어떻게 나뉘나요?",
+             "a": "1차 1교시는 민법(총칙·물권) 40문항, 경제학원론 40문항, 부동산학원론 40문항으로 120문항 120분이고, 1차 2교시는 감정평가관계법규 40문항과 회계학 40문항으로 80문항 80분입니다."},
+            {"q": "지금 풀 수 있는 회차는 어디까지인가요?",
+             "a": "2026년 제37회 1차 2교시(감정평가관계법규·회계학 80문항)를 수록했습니다. 1차 1교시와 2차 논술은 문제지 전사와 최종정답 대조를 마친 회차부터 차례로 엽니다."},
+            {"q": "해설에는 무엇이 들어 있나요?",
+             "a": "문항마다 정답인 이유를 한두 줄로 요약하고, 근거 법령·회계기준과 틀린 선지의 핵심 쟁점을 함께 붙였습니다."},
+        ],
     },
     {
         "id": "housing",
@@ -723,9 +739,9 @@ def footer(rel="", exams=None):
     rounds = "".join(
         f'      <a href="{rel}past/{e["id"]}/index.html">{esc(e["label"])} {esc(stage_label(e))}</a>\n'
         for e in exams)
-    specials = "".join(
-        f'      <a href="{rel}past/{e["id"]}/civil.html">제{e["round"]}회 민법</a>\n'
-        for e in exams[:1])
+    broker_first = next((e for e in exams if cert_id(e) == "broker" and stage_key(e) == "1-1"), None)
+    specials = (f'      <a href="{rel}past/{broker_first["id"]}/civil.html">제{broker_first["round"]}회 민법</a>\n'
+                if broker_first else "")
     latest = exams[0]["id"] if exams else "j37-1st"
     cert_links = "".join(
         f'      <a href="{rel}{c["slug"]}/index.html">{esc(c["name"])}</a>\n'
@@ -1082,7 +1098,17 @@ def select_flow(exams, cid="broker", rel="", include_cert=False, anchor="select"
 
     # 3단계 — 차수 (연도를 고른 뒤에 열린다. 수록 여부에 따른 ‘준비 중’ 표시는 flow.js가 채운다.)
     stage_chips = ""
-    for s_no, label, sub in ((1, "1차", "1교시"), (2, "2차", "1·2교시")):
+    for s_no in (1, 2):
+        sks = sorted([s["key"] for s in CERT_BY_ID[cid].get("stages", [])
+                      if stage_no(s["key"]) == s_no and s["key"] in STAGE_ORDER])
+        if sks:
+            sub = STAGE_ROW[sks[0]][:-2] if len(sks) == 1 else (
+                "·".join(STAGE_ROW[k][:-2] for k in sks) + "교시")
+            if len(sks) == 1:
+                sub = STAGE_ROW[sks[0]]
+        else:
+            sub = "1교시" if s_no == 1 else "1·2교시"
+        label = "1차" if s_no == 1 else "2차"
         stage_chips += (f'<button type="button" class="fchip" data-stage-chip data-stage="{s_no}" '
                         f'data-sub="{sub}" aria-pressed="false"'
                         f'><b>{label}</b><span class="fc-sub">{sub}</span></button>')
@@ -1096,12 +1122,16 @@ def select_flow(exams, cid="broker", rel="", include_cert=False, anchor="select"
                        if k in wy["stages"] and stage_no(k) == s_no]
             cls = "flow-panel"  # 노출은 flow.js가 차수 선택 뒤에 켠다
             if present:
-                rows = "".join(stage_row(e, rel) for e in present)
-                # 같은 차수의 남은 교시(2차 2교시)가 아직 없으면 패널 안에 ‘준비 중’ 행을 둔다.
-                for mk in [k for k in ("2-2",) if s_no == 2 and k not in wy["stages"]]:
-                    rows += (f'<div class="stage-row is-missing" id="stage-{mk}-{y}" data-stage-key="{mk}" data-missing="1">'
-                             f'<div class="flow-empty"><h3>{y}년 {s_no}차 {STAGE_ROW[mk]}는 준비 중입니다</h3>'
-                             f'<p>시험문제지 전사와 공단 최종정답 대조를 마친 회차부터 차례로 엽니다.</p></div></div>')
+                # 교시 순서(STAGE_ORDER)대로 수록된 교시는 카드로, 아직 없는 교시는 ‘준비 중’ 행으로 넣는다.
+                cert_stage_keys = {s["key"] for s in CERT_BY_ID[cid].get("stages", []) if s["key"] in STAGE_ORDER}
+                rows = ""
+                for k in [x for x in STAGE_ORDER if stage_no(x) == s_no]:
+                    if k in wy["stages"]:
+                        rows += stage_row(wy["stages"][k], rel)
+                    elif k in cert_stage_keys:
+                        rows += (f'<div class="stage-row is-missing" id="stage-{k}-{y}" data-stage-key="{k}" data-missing="1">'
+                                 f'<div class="flow-empty"><h3>{y}년 {s_no}차 {STAGE_ROW[k]}는 준비 중입니다</h3>'
+                                 f'<p>시험문제지 전사와 공단 최종정답 대조를 마친 회차부터 차례로 엽니다.</p></div></div>')
                 order = " · ".join(f'{STAGE_ROW[stage_key(e)]} {e["questionCount"]}문항' for e in present)
                 total = sum(e["questionCount"] for e in present)
                 tail = f" · 모두 {total}문항" if len(present) > 1 else ""
@@ -1231,6 +1261,10 @@ def hub_page(exams):
     """
     broker = _cert_stats(exams, "broker")
     housing = _cert_stats(exams, "housing")
+    appraiser = _cert_stats(exams, "appraiser")
+    open_certs = [c for c in sorted(CERTS, key=lambda c: c["name"]) if c["status"] == "open"]
+    cert_q_line = ", ".join(f"{c['name']} {_cert_stats(exams, c['id'])['rounds']}개 회차 {_cert_stats(exams, c['id'])['q']}문항"
+                          for c in open_certs)
     total_q = sum(e["questionCount"] for e in exams)
     total_rounds = sum(len({e.get("round") for e in exams if cert_id(e) == c["id"]})
                        for c in CERTS if c["status"] == "open")
@@ -1247,7 +1281,7 @@ def hub_page(exams):
             f"전문자격 {group_n['national']}종·기술자격 {group_n['tech']}종을 "
             f"분류 탭으로 나누어 보여 주고, 자격증을 고르면 그 자격증 기출 화면에서 연도를 고르고 "
             f"이어 차수와 교시·과목을 차례로 골라 풉니다. 지금은 {len(CERTS)}종 가운데 {open_n}종"
-            f"(공인중개사 {broker['rounds']}개 회차 {broker['q']}문항, 주택관리사 {housing['rounds']}개 회차 {housing['q']}문항, 모두 {total_q}문항)을 수록했습니다. "
+            f"({cert_q_line}, 모두 {total_q}문항)을 수록했습니다. "
             "타이머·OMR·자동 채점·문항별 해설·오답노트를 모든 자격증에 똑같이 제공합니다.")
     jsonld = [
         {
@@ -1275,7 +1309,7 @@ def hub_page(exams):
             "@type": "FAQPage",
             "mainEntity": [
                 {"@type": "Question", "name": "어떤 자격증 기출문제를 풀 수 있나요?",
-                 "acceptedAnswer": {"@type": "Answer", "text": f"지금은 공인중개사 {broker['rounds']}개 회차 {broker['q']}문항과 주택관리사 {housing['rounds']}개 회차 {housing['q']}문항, 모두 {total_q}문항을 수록했습니다. 나머지 국가전문자격 {group_n['national']}종은 문제지 전사와 최종정답 대조를 마친 회차부터 차례로 엽니다."}},
+                 "acceptedAnswer": {"@type": "Answer", "text": f"지금은 {cert_q_line}, 모두 {total_q}문항을 수록했습니다. 나머지 자격은 문제지 전사와 최종정답 대조를 마친 회차부터 차례로 엽니다."}},
                 {"@type": "Question", "name": "공인중개사는 몇 교시까지 있나요?",
                  "acceptedAnswer": {"@type": "Answer", "text": "1차 1교시(부동산학개론 40·민법 및 민사특별법 40, 80문항 100분), 2차 1교시(공인중개사법령 및 중개실무 40·부동산공법 40, 80문항 100분), 2차 2교시(부동산공시에 관한 법령 및 부동산 관련 세법 40문항, 50분)입니다."}},
                 {"@type": "Question", "name": "회원가입이나 결제가 필요한가요?",

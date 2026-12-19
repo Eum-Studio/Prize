@@ -27,7 +27,7 @@ except Exception:
 CIRC = ["①", "②", "③", "④", "⑤"]
 STAGE_ORDER = ["1-1", "1-2", "2-1", "2-2"]
 STAGE_LABEL = {"1-1": "1차 1교시", "1-2": "1차 2교시", "2-1": "2차 1교시", "2-2": "2차 2교시"}
-STAGE_ROW = {"1-1": "1교시", "2-1": "1교시", "2-2": "2교시"}
+STAGE_ROW = {"1-1": "1교시", "1-2": "2교시", "2-1": "1교시", "2-2": "2교시"}
 
 OVERLAY = ".mobile-bar, .toast, .modal, .site-header, .exam-dock, .exam-bar"
 
@@ -232,7 +232,7 @@ def main():
                     report.append({"label": f"{vp}/hub/info", "hub": hub})
                     if hub["tiles"] != EXPECT_TILES:
                         problems.append(f"{vp}/hub: 자격증 타일 {hub['tiles']}개({EXPECT_TILES}개 기대)")
-                    if hub["openTiles"] != 2 or hub["openHref"] != "broker/index.html":
+                    if hub["openTiles"] != 3 or hub["openHref"] != "appraiser/index.html":
                         problems.append(f"{vp}/hub: 수록 자격증 타일 링크 {hub['openHref']}")
                     if hub["yearChips"] or hub["stageChips"] or hub["flowBlocks"]:
                         problems.append(f"{vp}/hub: 연도·차수 선택기가 허브에 남아 있음 "
@@ -255,7 +255,7 @@ def main():
                     with pg.expect_navigation():
                         pg.click(".cert-tile.is-open")
                     pg.wait_for_timeout(250)
-                    if not pg.url.rstrip("/").endswith("broker") and not pg.url.rstrip("/").endswith("broker/index.html"):
+                    if not pg.url.rstrip("/").endswith("appraiser") and not pg.url.rstrip("/").endswith("appraiser/index.html"):
                         problems.append(f"{vp}/hub: 타일 클릭 후 이동한 주소 {pg.url}")
                     if pg.evaluate("() => !!document.querySelector('[data-flow]')") is not True:
                         problems.append(f"{vp}/hub: 타일 클릭 후 자격증 페이지의 선택 흐름이 없음")
@@ -355,7 +355,7 @@ def main():
                 pg.close()
                 pg, errs, perrs, bad = open_page(ctx, path)
 
-                # 2026 → 2차: 2차 1교시(제37회)는 수록, 2교시는 ‘준비 중’ 행으로 표시된다
+                # 2026 → 2차: 2차 1교시·2교시 모두 수록되어 두 교시가 차례로 열린다
                 pg.click('[data-year-chip][data-year="2026"]')
                 pg.wait_for_timeout(180)
                 st = audit(pg, f"{vp}/{name}/2026-year", errs, perrs, bad)
@@ -370,12 +370,15 @@ def main():
                         problems.append(f"{vp}/{name}: 2026년 2차 패널 {pn.get('year')}-{pn.get('stage')}")
                     if pn.get("rows") != ["2-1", "2-2"]:
                         problems.append(f"{vp}/{name}: 2026년 2차 교시 행 {pn.get('rows')}")
-                    if pn.get("heads") != ["2차 1교시"]:
+                    if pn.get("heads") != ["2차 1교시", "2차 2교시"]:
                         problems.append(f"{vp}/{name}: 2026년 2차 교시 표시 {pn.get('heads')}")
-                    if not any("exam=j37-2nd&mode=exam" in x for x in (pn.get("starts") or [])):
-                        problems.append(f"{vp}/{name}: 2026년 2차 1교시 시작하기 링크 {pn.get('starts')}")
-                    if "2교시는 준비 중" not in (pn.get("text") or ""):
-                        problems.append(f"{vp}/{name}: 2026년 2차 2교시 준비 중 문구 없음 → {pn.get('text', '')[:60]}")
+                    starts = pn.get("starts") or []
+                    if not any("exam=j37-2nd&mode=exam" in x for x in starts):
+                        problems.append(f"{vp}/{name}: 2026년 2차 1교시 시작하기 링크 {starts}")
+                    if not any("exam=j37-2nd2&mode=exam" in x for x in starts):
+                        problems.append(f"{vp}/{name}: 2026년 2차 2교시 시작하기 링크 {starts}")
+                    if "준비 중" in (pn.get("text") or ""):
+                        problems.append(f"{vp}/{name}: 2026년 2차에 준비 중 문구가 남아 있음")
                 pg.screenshot(path=os.path.join(a.out, f"{vp}_{name}_3-2026-2.png"))
 
                 # 새로고침해도 선택이 유지되는지(해시) — 2026년 2차 선택이 그대로 열린다
@@ -393,6 +396,43 @@ def main():
                     problems.append(f"{vp}/{name}: #stage-2-1 이동 실패")
                 pg3.close()
                 pg.close()
+
+            # 감정평가사 전용 페이지 — 2026 → 1차: 1교시 ‘준비 중’ 행 + 2교시 수록, 2차: 준비 중
+            pg, errs, perrs, bad = open_page(ctx, "/appraiser/")
+            st = audit(pg, f"{vp}/appraiser/default", errs, perrs, bad)
+            if not st:
+                problems.append(f"{vp}/appraiser: 순차 선택 흐름 없음")
+            else:
+                if st["yearChips"] != 1 or st["stageChips"] != 2:
+                    problems.append(f"{vp}/appraiser: 연도/차수 칩 {st['yearChips']}/{st['stageChips']}")
+                if st["stageSubs"] != ["1·2교시", "1·2·3교시"]:
+                    problems.append(f"{vp}/appraiser: 차수 표시 {st['stageSubs']}")
+            pg.click('[data-year-chip][data-year="2026"]')
+            pg.wait_for_timeout(180)
+            pg.click('[data-stage-chip][data-stage="1"]')
+            pg.wait_for_timeout(300)
+            st = audit(pg, f"{vp}/appraiser/2026-1", errs, perrs, bad)
+            if st:
+                pn = st["panel"] or {}
+                if pn.get("rows") != ["1-1", "1-2"]:
+                    problems.append(f"{vp}/appraiser: 2026년 1차 교시 행 {pn.get('rows')}")
+                if pn.get("heads") != ["1차 2교시"]:
+                    problems.append(f"{vp}/appraiser: 2026년 1차 교시 표시 {pn.get('heads')}")
+                if "1차 1교시는 준비 중" not in (pn.get("text") or ""):
+                    problems.append(f"{vp}/appraiser: 1차 1교시 준비 중 문구 없음")
+                starts = pn.get("starts") or []
+                if not any("exam=a37-1st2&mode=exam" in x for x in starts):
+                    problems.append(f"{vp}/appraiser: 1차 2교시 시작하기 링크 {starts}")
+                if pn.get("subs") != ["감정평가관계법규", "회계학"]:
+                    problems.append(f"{vp}/appraiser: 과목 {pn.get('subs')}")
+            pg.screenshot(path=os.path.join(a.out, f"{vp}_appraiser_2026-1.png"))
+            pg.click('[data-stage-chip][data-stage="2"]')
+            pg.wait_for_timeout(280)
+            st = audit(pg, f"{vp}/appraiser/2026-2", errs, perrs, bad)
+            if st and "2026년 2차는 준비 중" not in ((st["panel"] or {}).get("text") or ""):
+                problems.append(f"{vp}/appraiser: 2차 준비 중 패널 문구 없음")
+            pg.screenshot(path=os.path.join(a.out, f"{vp}_appraiser_2026-2.png"))
+            pg.close()
 
             # 응시 화면 — 회차·교시 선택기와 과목 칩 순서
             pg, errs, perrs, bad = open_page(ctx, "/cbt.html?exam=j34-2nd&mode=study")
