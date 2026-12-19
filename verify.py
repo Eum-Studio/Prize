@@ -439,9 +439,6 @@ def check_flow_order(exams):
                     need_missing = True
         if need_missing and 'data-missing="1"' not in t:
             fail(f"{page}: 수록 전 교시의 ‘준비 중’ 안내 없음")
-        # 같은 차수의 수록 전 교시는 패널 안에 data-missing="1" 행으로 들어 있어야 한다
-        for e in mine:
-            pass
     # 응시 화면 선택기: 연도 최신순 + 같은 연도 안에서 1교시 → 2교시 오름차순
     cbt = open(os.path.join(ROOT, "cbt.html"), encoding="utf-8").read()
     opts = re.findall(r'<option value="([^"]+)"', cbt)
