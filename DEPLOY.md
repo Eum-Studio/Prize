@@ -229,3 +229,20 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | 허브(루트) | `sites/root-hub`: 통합 `sitemap.xml` **147 URL**(루트1·Prize82·Blog44·Games20, 142→147), 루트 `index.html` 기출이음 카드·바로가기를 1120문항·신규 회차로 갱신 — `48652b4 chore(hub): 기출이음 12/20 감정평가사 1차 2교시·공인중개사 2차 2교시 5개 URL 반영, 허브 카드 1120문항 갱신 (142→147 URL)` |
 | 라이브 | 모두 **200**: `/Prize/`(수록 자격 3·1120문항), `/Prize/appraiser/`, `/Prize/past/a37-1st2/`·`apprlaw.html`·`accounting.html`, `/Prize/past/j37-2nd2/`·`disclosure.html`, `/Prize/broker/`(j37-2nd2 시작하기 50분), `/Prize/sitemap.xml`, 루트 `sitemap.xml`(147 URL) |
 | IndexNow | 키 `73ba1530b4b331a1c4fd6fd880718d37`로 변경·신규 12개 URL 통보 → HTTP **200** |
+
+## 배포 기록 (2026-12-21) — 2024년 제27회 주택관리사 1차 1교시 80문항 수록 (누적 1200문항)
+
+| 항목 | 결과 |
+|---|---|
+| 커밋 | `feat(data): 2024년 제27회 주택관리사 1차 1교시 80문항 추가 (누적 1200문항, 정답 1200/1200)` (`29bf628`) |
+| 문항 | `h27-1st`(1차 1교시: 회계원리 1~40 · 공동주택시설개론 41~80, 80문항, 100분) = **80문항 신규**, 누적 **1200문항**(18개 회차·교시, 8개 회차·자격) |
+| 출처 | Q-Net 「기출문제 내려받기」 주택관리사(gId 59) 2024년 제27회 1차 문제지(artlSeq 5213488, 1교시 PDF 20면)와 최종정답내역(artlSeq 5213518, A형 1교시 1~80번). 두 게시글 본문 공공누리 "출처표시"(제1유형) 확인 |
+| 판독 | 텍스트 층 글자 간격(3pt 초과)으로 띄어쓰기를 복원하고, 표·도해 문항 17개(2·4·5·6·8·13·17·19·21·24·30·31·32·35·36·37·40)는 구조에 맞게 `stem`·`material`·`choices`를 다시 적음. 정답표는 최종정답 PDF를 300dpi 이미지로 확대 판독해 `verify/official_answers.json`의 `h27-1st`에 전사 |
+| 해설 | 신규 80문항 전부 `unit`·`core`·`basis`·`notes`(선지별 쟁점 5개)·`explain` 작성. 회계원리는 K-IFRS 기준서·개념체계·감사기준서를, 시설개론은 KDS·KCS·KS·소방청 고시(NFPC 608)·수도법 시행규칙·도시가스사업법 시행규칙·건축물방화구조규칙을 근거로 표기 |
+| 표시 | `build.py` 주택관리사 note를 3개 회차(320문항)로 갱신, `about.html`·`README.md` 합산(3자격·8회차·1200문항) 갱신, `verify.py` `ref_ids`에 `h27-1st` 추가, `tools/browser_check.py`에 h27 4화면 추가 |
+| 검증 | `build.py` → `verify.py`: **모두 통과 · 문항 1200개 · 정답 일치 1200/1200** · 내부 링크 7370개 깨짐 0 · sitemap 85 URL · 교시 오름차순(cbt 선택기 18개) · 단계별 노출(시작하기 12개) · JSON-LD 196블록 주소 대조 통과. 경고 3건은 기존(j37-1st·j34-1st·j34-2nd 선지별 쟁점 없음) |
+| 브라우저 | `tools/browser_check.py` **102화면**(390×844·1280×800, 신규 h27 4화면 포함): `{"checked":102,"problems":[]}` — 콘솔 오류 0·겹침 0·가로 넘침 0. `browser_stepflow_check.py` 39상태 `problems: []`. `browser_flow_check.py` `problems: []`. 주택관리사 2024년 흐름 별도 점검(390·1280): 2024 선택 → 1차 패널(1교시 시작하기→`cbt.html?exam=h27-1st`, 2교시는 '준비 중' 행) → 응시 첫 화면 5지선다·콘솔 오류 0·가로 넘침 0. 스크린샷 `/workspace/browser/cbt21/`·`cbt21-step/`·`cbt21-flow/` |
+| 허브 | 주택관리사 타일 `3개 회차 · 320문항`, 허브 통계 `3자격 · 8회차 · 1200문항`, 자격증 페이지 2024년 제27회 1차 1교시 시작하기(100분)·2교시 '준비 중' 행 자동 반영, `sitemap.xml`에 h27 3개 URL 포함 |
+| 라이브 | 모두 **200**: `/Prize/`(1200문항), `/Prize/housing/`, `/Prize/past/h27-1st/`·`accounting.html`·`facility.html`, `/Prize/sitemap.xml`(85 URL), `/Prize/assets/js/data.js`(h27-1st), `/Prize/about.html` |
+| 루트 허브 | `sites/root-hub`: 통합 `sitemap.xml` **152 URL**(루트1·Prize85·Blog46·Games20)에 h27 3개 URL 포함 확인, 루트 `index.html` 기출이음 카드를 1200문항·제27~29회로 갱신 — `2950e7b chore(hub): 기출이음 12/21 주택관리사 제27회 1차 1교시 반영 — 허브 카드 1200문항·제27~29회 갱신 (통합 sitemap 152 URL)` |
+| IndexNow | 키 `73ba1530b4b331a1c4fd6fd880718d37`로 변경·신규 9개 URL 통보(허브·housing·h27 3페이지·about·양쪽 sitemap·루트) → HTTP **200** |
