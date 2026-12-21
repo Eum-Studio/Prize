@@ -261,5 +261,5 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | 브라우저 | `tools/browser_check.py` **108화면**(390×844·1280×800, 신규 h27-1st2 3화면 포함): `{"checked":108,"problems":[]}` — 콘솔 오류 0·겹침 0·가로 넘침 0. `browser_stepflow_check.py` 39상태 `problems: []`. `browser_flow_check.py` `problems: []`. 주택관리사 2024년 흐름 별도 점검(390·1280): 2024 선택 → 1차 패널(1교시·2교시 모두 시작하기, 2교시→`cbt.html?exam=h27-1st2`) → 응시 첫 화면 5지선다·콘솔 오류 0·가로 넘침 0 |
 | 허브 | 주택관리사 타일 `3개 회차 · 360문항`, 허브 통계 `3자격 · 9회차 · 1240문항`, 자격증 페이지 2024년 제27회 1차 1·2교시 시작하기 자동 반영, `sitemap.xml`에 h27-1st2 2개 URL 포함 |
 | 라이브 | `/Prize/`(1240문항), `/Prize/housing/`(360문항), `/Prize/past/h27-1st2/`·`civil.html`, `/Prize/sitemap.xml`(87 URL), `/Prize/assets/js/data.js`(h27-1st2), `/Prize/about.html` — 200 확인 |
-| 루트 허브 | `sites/root-hub`: 통합 `sitemap.xml` 154 URL(Prize87)로 갱신, 루트 `index.html` 기출이음 카드 1240문항·제27~29회 갱신 |
-| IndexNow | 키 `73ba1530b4b331a1c4fd6fd880718d37`로 변경·신규 URL 통보 → HTTP **200** |
+| 루트 허브 | `sites/root-hub`: 통합 `sitemap.xml` **157 URL**(루트1·Prize87·Blog48·Games21)로 갱신(Prize h27-1st2 2개 URL 포함), 루트 `index.html` 기출이음 카드를 1240문항·제27~29회 1차 1·2교시로 갱신 — `5d7765a chore(hub): 기출이음 12/22 주택관리사 제27회 1차 2교시 반영 … (통합 sitemap 157 URL)` |
+| IndexNow | 키 `73ba1530b4b331a1c4fd6fd880718d37`로 변경·신규 9개 URL(루트·통합 sitemap·Prize 허브·sitemap·housing·h27-1st2 2페이지·about·cbt) 통보 → HTTP **200** |
