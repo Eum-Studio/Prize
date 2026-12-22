@@ -296,3 +296,21 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | 검증 | `build.py` → `verify.py`: **모두 통과 · 문항 1360개 · 정답 일치 1360/1360** · 푸터 '기출·해설' 자격증별 링크 93페이지 확인 · OG 썸네일 1200×630·?v=2 메타 확인. `tools/browser_check.py` **122화면**: `{"checked":122,"problems":[]}` (콘솔 오류·가로 넘침·겹침 0) |
 | 라이브 | **200**: `/Prize/`, `about.html`, `cbt.html`, `housing/`, `broker/`, `appraiser/`, `past/h26-1st/`, `assets/img/og.png?v=2`(65,660B, SHA-256 로컬과 일치), `assets/css/site.css`. 라이브 HTML의 `og:image ?v=2`·푸터 자격증별 링크 반영 확인 |
 | 스크린샷 | `browser/og_all_certs_1200x630.png`(새 OG 원본), `browser/og_all_certs_render.png`, `browser/og_preview_chat_m.png`(채팅 미리보기), `browser/footer_by_cert_m.png`·`footer_by_cert_pc.png`(푸터), `footer_by_cert_m_about.png`·`_housing.png`·`_past.png`, `browser/footer_check/`(전후 비교) |
+
+
+## 배포 기록 (2026-12-23) — 2026년 제37회 감정평가사 1차 1교시 120문항 수록 (누적 1480문항)
+
+| 항목 | 결과 |
+|---|---|
+| 커밋 | `feat(data): 2026년 제37회 감정평가사 1차 1교시 120문항 추가 (누적 1480문항, 정답 1480/1480)` (`ddf7cc3`) |
+| 문항 | `a37-1st`(1차 1교시: 민법 1~40·경제학원론 41~80·부동산학원론 81~120, 120문항, 120분) = **120문항 신규**, 누적 **1480문항**(22개 회차·교시, 허브 기준 9개 회차) |
+| 출처 | Q-Net 「기출문제 내려받기」 감정평가사(gId 60) 2026년 제37회 1차 1교시 문제지(artlSeq 5258924, PDF 38면, fileSeq 2253620)와 최종정답(artlSeq 5262739, HWP fileSeq 2256457). 두 게시글 본문 공공누리 "출처표시"(제1유형) 확인. 시행일 2026-04-04 |
+| 판독 | 문제지 PDF 텍스트 층을 공개 문제지 HTML과 정규화 대조해 전사(Q46 보수행렬·Q47 표는 `material`로 수록). 정답표는 최종정답 HWP에 든 과목별 정답 이미지(민법·경제학원론·부동산학원론)를 2배 확대 판독해 `verify/official_answers.json`의 `a37-1st`에 전사(120/120). 공개 문제지 표기 정답과 다른 1문항(1번 — 공개 ④, 공식 ②, 헌법 제76조 긴급명령은 법원이 될 수 없음)은 공식 최종정답 ②를 채택. 52번은 공단이 1~5번 모두를 정답으로 처리한 복수정답(`answers: [1,2,3,4,5]`) |
+| 해설 | 신규 120문항 전부 `unit`·`core`·`basis`(민법 조문·대법원 판례, 경제학원론 이론·수식, 부동산학원론 관계법령·감정평가 규칙·실무기준·계산)·`notes`(선지별 쟁점 5개)·`explain` 작성 |
+| 표시 | `build.py` 감정평가사 note를 1차 1·2교시 200문항으로, `about.html`·`README.md` 합산(감정평가사 200문항, 누적 1480문항), `verify.py` `ref_ids`에 `a37-1st` 추가, `tools/browser_check.py`에 a37-1st 6화면 추가, `tools/browser_stepflow_check.py` 감정평가사 2026년 1차 기대값을 1·2교시 수록 상태로 갱신 |
+| 검증 | `build.py` → `verify.py`: **모두 통과 · 문항 1480개 · 정답 일치 1480/1480** · 내부 링크 6591개 깨짐 0 · sitemap 96 URL · 교시 오름차순(cbt 선택기 22개) · 단계별 노출 통과. 경고 3건은 기존(j37-1st·j34-1st·j34-2nd 선지별 쟁점 없음) |
+| 브라우저 | `tools/browser_check.py` **134화면**(390×844·1280×800, 신규 a37-1st 6화면 포함): `{"checked":134,"problems":[]}` — 콘솔 오류 0·겹침 0·가로 넘침 0. `browser_stepflow_check.py` 39상태 `problems: []`(appraiser 2026·1차 1·2교시 시작하기 → `cbt.html?exam=a37-1st`·`a37-1st2`). `browser_flow_check.py` `problems: []`. 스크린샷 `/workspace/browser/cbt23/`·`cbt23-step/`·`cbt23-flow/` |
+| 허브 | 감정평가사 타일 `1개 회차 · 200문항`, 허브 통계 `3자격 · 9회차 · 1480문항`, `sitemap.xml` 96 URL(a37-1st 4 URL 추가) |
+| 라이브 | `/Prize/`(1480문항), `/Prize/appraiser/`(200문항), `/Prize/past/a37-1st/`·`civil.html`·`economics.html`·`realestate.html`, `/Prize/sitemap.xml`(96 URL), `/Prize/assets/js/data.js`(a37-1st), `/Prize/about.html` — 200 확인 |
+| 루트 허브 | `sites/root-hub`: 통합 `sitemap.xml` 갱신(Prize 96 URL 반영), 루트 `index.html` 기출이음 카드를 1480문항·감정평가사 1차 1·2교시로 갱신, 바로 가기에 `/Prize/past/a37-1st/` 추가 |
+| IndexNow | 키 `73ba1530b4b331a1c4fd6fd880718d37`로 변경·신규 URL(루트·통합 sitemap·Prize 허브·sitemap·appraiser·a37-1st 4페이지·about·cbt) 통보 → HTTP 200 |
