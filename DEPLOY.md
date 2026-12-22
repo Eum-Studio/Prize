@@ -263,3 +263,24 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | 라이브 | `/Prize/`(1240문항), `/Prize/housing/`(360문항), `/Prize/past/h27-1st2/`·`civil.html`, `/Prize/sitemap.xml`(87 URL), `/Prize/assets/js/data.js`(h27-1st2), `/Prize/about.html` — 200 확인 |
 | 루트 허브 | `sites/root-hub`: 통합 `sitemap.xml` **157 URL**(루트1·Prize87·Blog48·Games21)로 갱신(Prize h27-1st2 2개 URL 포함), 루트 `index.html` 기출이음 카드를 1240문항·제27~29회 1차 1·2교시로 갱신 — `5d7765a chore(hub): 기출이음 12/22 주택관리사 제27회 1차 2교시 반영 … (통합 sitemap 157 URL)` |
 | IndexNow | 키 `73ba1530b4b331a1c4fd6fd880718d37`로 변경·신규 9개 URL(루트·통합 sitemap·Prize 허브·sitemap·housing·h27-1st2 2페이지·about·cbt) 통보 → HTTP **200** |
+
+
+## 배포 기록 (2026-12-22) — 2023년 제26회 주택관리사 1차 1·2교시 120문항 수록 (누적 1360문항) + 자격 소개·하단 안내 전체 자격 포괄
+
+| 항목 | 결과 |
+|---|---|
+| 커밋 | `feat(data): 2023년 제26회 주택관리사 1차 1·2교시 120문항 추가 (누적 1360문항, 정답 1360/1360)` (`7121dac`) |
+| 문항 | `h26-1st`(1차 1교시: 회계원리 1~40·공동주택시설개론 41~80, 80문항, 100분) + `h26-1st2`(1차 2교시: 민법 1~40, 40문항, 50분) = **120문항 신규**(2개 교시), 누적 **1360문항**(21개 회차·교시, 허브 기준 9개 회차) |
+| 출처 | Q-Net 「기출문제 내려받기」 주택관리사(gId 59) 2023년 제26회 1차 문제지(artlSeq 5212140, 1교시 PDF 22면·2교시 PDF 13면, A형)와 최종정답내역(artlSeq 5212246, A형 1교시 1~80·2교시 1~40). 두 게시글 본문 공공누리 "출처표시"(제1유형) 확인. 시행일 2023-07-08 |
+| 판독 | 텍스트 층 글자 간격(3pt 초과)으로 띄어쓰기를 복원(`work/qnet/h26/l1.json`→`q1.json`, `l2.json`→`q2.json`). 표·도해 문항 21개(1교시 3·7·9·10·11·13·17·23·26·28·29·32·33·34·35·36·40·54·72·80, 2교시 13)는 원문 구조에 맞게 `stem`·`material`·`choices`를 다시 적었다(`work/qnet/h26/make_data_h26.py`의 `OVERRIDE_1`·`OVERRIDE_2`). 정답표는 최종정답 PDF를 300dpi로 확대 판독해 `verify/official_answers.json`의 `h26-1st`(80)·`h26-1st2`(40)에 전사, 공개 정답표(기추리 2023 정답표)와 120/120 일치 확인 |
+| 해설 | 신규 120문항 전부 `unit`·`core`·`basis`(K-IFRS 기준서·개념체계·민법 조문·판례·KCS/KDS·소방시설법령·수도법 시행규칙 등)·`notes`(선지별 쟁점 5개)·`explain` 작성. 정답표 대조 중 해설 문구가 다른 선지를 가리킨 회계원리 2·18·19·28번은 원문·공식 정답을 다시 확인해 고쳤다 |
+| 표시 | `build.py` 주택관리사 note(제26~29회 1차 1교시 320문항·제26~29회 1차 2교시 160문항), `about.html`·`README.md` 합산(주택관리사 480문항, 누적 1360문항), `verify.py` `ref_ids`에 `h26-1st`·`h26-1st2` 추가, `tools/browser_check.py`에 h26 7화면 추가 |
+| 지시 반영 | 메인 자격 목록 타일 `desc` 32종과 자격증 상세페이지 `headline` 32종을 자격증 공식 소개·시험 시행 목적 한 줄로 정리(수록 3종: 감정평가사 "부동산 가치평가를 위한 자격" / "부동산 가치평가를 위한 감정평가사 기출", 공인중개사 "부동산 중개업을 위한 자격" / "부동산 중개업을 위한 공인중개사 기출", 주택관리사 "공동주택 관리를 위한 자격" / "공동주택 관리를 위한 주택관리사 기출"). 허브 하단 안내를 '공인중개사 교시 구성'에서 '수록 자격 시험 구성'으로 바꾸어 감정평가사·공인중개사·주택관리사 전 교시 표로 확대, FAQ·본문 문단·푸터 브랜드 문구(공공누리 문구 오타 '제 #1유형' → '제1유형(출처표시)')·푸터 회차 링크(자격명 표시)·`cbt.html` 안내 문구를 전체 수록 자격 포괄로 수정, `assets/css/site.css` 푸터 열 너비 조정 |
+| 검증 | `build.py` → `verify.py`: **모두 통과 · 문항 1360개 · 정답 일치 1360/1360** · 내부 링크 8283개 깨짐 0 · sitemap 92 URL · 교시 오름차순(cbt 선택기 21개) · 단계별 노출(시작하기 12개) 통과. 경고 3건은 기존(j37-1st·j34-1st·j34-2nd 선지별 쟁점 없음) |
+| 브라우저 | `tools/browser_check.py` **122화면**(390×844·1280×800, 신규 h26 7화면 포함): `{"checked":122,"problems":[]}` — 콘솔 오류 0·겹침 0·가로 넘침 0. `browser_stepflow_check.py` 39상태 `problems: []`. `browser_flow_check.py` `problems: []`. |
+| 스크린샷 | `browser/cbt26-shots/` — `hub_m_tiles.png`·`hub_pc_tiles.png`(메인 자격 목록 박스), `hub_m_stage_section.png`·`hub_pc_stage_section.png`(하단 '수록 자격 시험 구성'), `hub_pc_bottom.png`(푸터), `housing_m_top.png`·`housing_pc_top.png`(주택관리사 상세 헤드라인), `broker_*.png`·`appraiser_*.png`, `h26-1st_*_top.png` |
+| 허브 | 감정평가사 타일 `1개 회차 · 80문항`, 공인중개사 `4개 회차 · 800문항`, 주택관리사 `4개 회차 · 480문항`, 허브 통계 `3자격 · 9회차 · 1360문항`, `sitemap.xml` 92 URL(h26-1st 3 + h26-1st2 2 추가) |
+| 라이브 | 모두 **200**: `/Prize/`(1360문항), `/Prize/housing/`, `/Prize/past/h26-1st/`·`accounting.html`·`facility.html`, `/Prize/past/h26-1st2/`·`civil.html`, `/Prize/assets/js/data.js`(h26-1st2), `/Prize/about.html`, `/Prize/sitemap.xml`(92 URL, h26 5 URL), `/Prize/cbt.html` |
+| 루트 허브 | `sites/root-hub`: 통합 `sitemap.xml` **162 URL**(루트1·Prize92·Blog48·Games21)로 갱신, 루트 `index.html` 기출이음 카드를 1360문항·제26~29회 1차 1·2교시로 갱신 — `d883ea3 chore(hub): 기출이음 12/22 주택관리사 제26회(2023) 1차 1·2교시 반영 … (통합 sitemap 162 URL)` |
+| IndexNow | 키 `73ba1530b4b331a1c4fd6fd880718d37`로 변경·신규 14개 URL(루트·통합 sitemap·Prize 허브·sitemap·broker·appraiser·housing·h26 5페이지·about·cbt) 통보 → HTTP **200** |
+| 스튜디오 | `mini-app call 37b02b63-def3-4f91-bf42-23e14ee67f41 GET api/load` → `cbt_questions` **1360**·`cbt_verified` **1360**·`rounds` 21·`links` 8283·`verify_ok` true, 목록에 `h26-1st`(80)·`h26-1st2`(40) 자동 반영 확인 |
