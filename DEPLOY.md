@@ -284,3 +284,15 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | 루트 허브 | `sites/root-hub`: 통합 `sitemap.xml` **162 URL**(루트1·Prize92·Blog48·Games21)로 갱신, 루트 `index.html` 기출이음 카드를 1360문항·제26~29회 1차 1·2교시로 갱신 — `d883ea3 chore(hub): 기출이음 12/22 주택관리사 제26회(2023) 1차 1·2교시 반영 … (통합 sitemap 162 URL)` |
 | IndexNow | 키 `73ba1530b4b331a1c4fd6fd880718d37`로 변경·신규 14개 URL(루트·통합 sitemap·Prize 허브·sitemap·broker·appraiser·housing·h26 5페이지·about·cbt) 통보 → HTTP **200** |
 | 스튜디오 | `mini-app call 37b02b63-def3-4f91-bf42-23e14ee67f41 GET api/load` → `cbt_questions` **1360**·`cbt_verified` **1360**·`rounds` 21·`links` 8283·`verify_ok` true, 목록에 `h26-1st`(80)·`h26-1st2`(40) 자동 반영 확인 |
+
+## 배포 기록 (2026-12-22) — 공통 OG 썸네일 전 자격증 포괄 교체 + 하단 푸터 '기출·해설' 자격증별 선택
+
+| 항목 | 결과 |
+|---|---|
+| 커밋 | `7a38a89` `feat(cert-cbt): OG 썸네일 전 자격증 포괄 교체 + 푸터 '기출·해설' 자격증별 선택 링크 개편` |
+| OG 이미지 | `assets/img/og.png`(1200×630, 65,660B) 새로 제작 — `기출이음` / `국가자격 기출문제 CBT` / `공인중개사 · 주택관리사 · 감정평가사 외 다수` / `전문자격 28종 · 기술자격 4종` / `문제·정답·문항별 해설·선지별 검토` / `실전 CBT·자동 채점·오답노트·무료` / `eum-studio.github.io/Prize`. 기존 '공인중개사 1차 기출문제 · 제35·36·37회 240문항' 문구 제거. `tools/make_og.py`를 Pretendard(ExtraBold/Bold/Medium, `tools/fonts/`) 기반으로 갱신 |
+| 캐시 버스팅 | 전 페이지 `og:image`·`twitter:image` → `…/assets/img/og.png?v=2` (`build.py` `OG_VER="2"`), `twitter:title`/`twitter:description`/`twitter:image` 추가, `cbt.html` 공유 메타 추가 |
+| 푸터 | 하단 '기출·해설' 열: 연도·회차 23개 나열 → `감정평가사`/`공인중개사`/`주택관리사` 자격증별 선택 링크(`appraiser/`·`broker/`·`housing/`). '자격증' 열의 중복 자격 링크 정리, 정적 페이지(about/privacy/terms/contact) 푸터·에셋 버전 동기화, `footer-grid` 열 비율 조정(1.5/.85/.75/.8/.95fr), `ASSET_VER="20261222a"` |
+| 검증 | `build.py` → `verify.py`: **모두 통과 · 문항 1360개 · 정답 일치 1360/1360** · 푸터 '기출·해설' 자격증별 링크 93페이지 확인 · OG 썸네일 1200×630·?v=2 메타 확인. `tools/browser_check.py` **122화면**: `{"checked":122,"problems":[]}` (콘솔 오류·가로 넘침·겹침 0) |
+| 라이브 | **200**: `/Prize/`, `about.html`, `cbt.html`, `housing/`, `broker/`, `appraiser/`, `past/h26-1st/`, `assets/img/og.png?v=2`(65,660B, SHA-256 로컬과 일치), `assets/css/site.css`. 라이브 HTML의 `og:image ?v=2`·푸터 자격증별 링크 반영 확인 |
+| 스크린샷 | `browser/og_all_certs_1200x630.png`(새 OG 원본), `browser/og_all_certs_render.png`, `browser/og_preview_chat_m.png`(채팅 미리보기), `browser/footer_by_cert_m.png`·`footer_by_cert_pc.png`(푸터), `footer_by_cert_m_about.png`·`_housing.png`·`_past.png`, `browser/footer_check/`(전후 비교) |
