@@ -397,7 +397,7 @@ def main():
                 pg3.close()
                 pg.close()
 
-            # 감정평가사 전용 페이지 — 2026 → 1차: 1교시 ‘준비 중’ 행 + 2교시 수록, 2차: 준비 중
+            # 감정평가사 전용 페이지 — 2026 → 1차: 1교시·2교시 모두 수록, 2차: 준비 중
             pg, errs, perrs, bad = open_page(ctx, "/appraiser/")
             st = audit(pg, f"{vp}/appraiser/default", errs, perrs, bad)
             if not st:
@@ -416,14 +416,16 @@ def main():
                 pn = st["panel"] or {}
                 if pn.get("rows") != ["1-1", "1-2"]:
                     problems.append(f"{vp}/appraiser: 2026년 1차 교시 행 {pn.get('rows')}")
-                if pn.get("heads") != ["1차 2교시"]:
+                if pn.get("heads") != ["1차 1교시", "1차 2교시"]:
                     problems.append(f"{vp}/appraiser: 2026년 1차 교시 표시 {pn.get('heads')}")
-                if "1차 1교시는 준비 중" not in (pn.get("text") or ""):
-                    problems.append(f"{vp}/appraiser: 1차 1교시 준비 중 문구 없음")
+                if "준비 중" in (pn.get("text") or ""):
+                    problems.append(f"{vp}/appraiser: 1차 수록 교시에 준비 중 문구가 남아 있음")
                 starts = pn.get("starts") or []
+                if not any("exam=a37-1st&mode=exam" in x for x in starts):
+                    problems.append(f"{vp}/appraiser: 1차 1교시 시작하기 링크 {starts}")
                 if not any("exam=a37-1st2&mode=exam" in x for x in starts):
                     problems.append(f"{vp}/appraiser: 1차 2교시 시작하기 링크 {starts}")
-                if pn.get("subs") != ["감정평가관계법규", "회계학"]:
+                if pn.get("subs") != ["민법", "경제학원론", "부동산학원론", "감정평가관계법규", "회계학"]:
                     problems.append(f"{vp}/appraiser: 과목 {pn.get('subs')}")
             pg.screenshot(path=os.path.join(a.out, f"{vp}_appraiser_2026-1.png"))
             pg.click('[data-stage-chip][data-stage="2"]')
