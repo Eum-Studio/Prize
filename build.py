@@ -374,7 +374,9 @@ GTAG_HEAD = ("<!-- Google tag (gtag.js) -->\n"
 KEYWORDS = "기출이음, 자격증 기출문제, 기출문제 CBT, 국가자격 기출, 민간자격 기출, 무료 모의고사, 공인중개사 기출"
 
 # 검색엔진 소유확인 토큰 (발급 후 여기에 넣고 build.py 재실행)
-ASSET_VER = "20261218a"
+ASSET_VER = "20261222a"
+# OG 썸네일 버전 — 카카오톡·SNS 미리보기 캐시를 깨고 새 og.png 로 갱신되도록 og:image URL에 붙인다(2026-12-22).
+OG_VER = "2"
 VERIFY = {
     "google": "-vf8beqqq_z0qIx0wGO8GoXndQF-ZUNi3xJti7qgkY8",
     "naver": "cbdb818aa2982820022f46deac7fc4cd27b72416",
@@ -771,17 +773,15 @@ def header(rel="", active="", exam=None, cert=None):
 
 def footer(rel="", exams=None):
     exams = exams or []
-    open_names = "·".join(c["name"] for c in CERTS if c["status"] == "open")
-    rounds = "".join(
-        f'      <a href="{rel}past/{e["id"]}/index.html">{esc(e["label"])} {esc(cert_name(e))} {esc(stage_label(e))}</a>\n'
-        for e in exams)
-    broker_first = next((e for e in exams if cert_id(e) == "broker" and stage_key(e) == "1-1"), None)
-    specials = (f'      <a href="{rel}past/{broker_first["id"]}/civil.html">제{broker_first["round"]}회 민법</a>\n'
-                if broker_first else "")
-    latest = exams[0]["id"] if exams else "j37-1st"
+    open_certs = [c for c in CERTS if c["status"] == "open"]
+    open_names = "·".join(c["name"] for c in open_certs)
+    # 2026-12-22 사용자 지시 — 하단 푸터의 '기출·해설'은 연도·회차를 길게 나열하지 않고
+    # 수록 중인 자격증별로 골라 들어가도록 한다(자격증 전용 페이지에서 연도·차수를 고른다).
+    # '자격증' 열은 분류·전체 목록 안내만 두어 같은 자격증 링크가 겹치지 않게 한다.
     cert_links = "".join(
         f'      <a href="{rel}{c["slug"]}/index.html">{esc(c["name"])}</a>\n'
-        for c in CERTS if c["status"] == "open")
+        for c in open_certs)
+    latest = exams[0]["id"] if exams else "j37-1st"
     group_links_f = "".join(
         f'      <a href="{rel}index.html#certs">{esc(GROUP_LABEL[g])} {sum(1 for c in CERTS if c["group"] == g)}종</a>\n'
         for g in GROUP_ORDER)
@@ -791,14 +791,14 @@ def footer(rel="", exams=None):
       <small>{open_names} 기출문제를 실제 CBT 화면으로 풀고, 문항별 해설과 오답노트로 복습하는 학습 사이트입니다. 시험문제지와 정답은 한국산업인력공단 Q-Net의 공공누리 제1유형(출처표시) 자료를 이용했습니다.</small></div>
     <div><h4>자격증</h4>
       <a href="{rel}index.html">자격증 선택</a>
-{group_links_f}{cert_links}    </div>
+{group_links_f}    </div>
     <div><h4>문제 풀이</h4>
       <a href="{rel}cbt.html?exam={latest}&amp;mode=exam">실전 모의고사</a>
       <a href="{rel}cbt.html?exam={latest}&amp;mode=study">학습 모드</a>
       <a href="{rel}wrong/index.html">오답노트</a>
       <a href="{rel}cbt.html?exam={latest}&amp;mode=bookmarks">북마크</a></div>
     <div><h4>기출·해설</h4>
-{rounds}{specials}    </div>
+{cert_links}    </div>
     <div><h4>안내</h4>
       <a href="{rel}about.html">사이트 소개</a>
       <a href="{rel}privacy.html">개인정보처리방침</a>
@@ -823,7 +823,7 @@ def page(title, desc, body, rel="", active="", jsonld=None, canonical="", exams=
     if jsonld:
         items = jsonld if isinstance(jsonld, list) else [jsonld]
         ld = "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + "</script>\n" for x in items)
-    ogimg = f"{BASE_URL}/assets/img/og.png"
+    ogimg = f"{BASE_URL}/assets/img/og.png?v={OG_VER}"
     return f"""<!DOCTYPE html>
 <html lang="ko" data-theme="light">
 <head>
@@ -839,6 +839,9 @@ def page(title, desc, body, rel="", active="", jsonld=None, canonical="", exams=
 <meta property="og:image" content="{ogimg}">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{ogimg}">
 {ADSENSE_HEAD}{can}{ld}</head>
 <body>
 <a class="skip" href="#main">본문으로 바로 가기</a>
@@ -2115,7 +2118,15 @@ def cbt_page(exams):
 <meta name="robots" content="noindex,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{SITE}">
+<meta property="og:url" content="{BASE_URL}/cbt.html">
 <meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:image" content="{BASE_URL}/assets/img/og.png?v={OG_VER}">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{BASE_URL}/assets/img/og.png?v={OG_VER}">
 </head>
 <body class="cbt">
 <a class="skip" href="#questionArea">문제로 바로 가기</a>
@@ -2154,14 +2165,16 @@ Sitemap: {BASE_URL}/sitemap.xml
 """)
 
 
-def sync_static_pages():
-    """정적 페이지(소개·약관·방침·문의)의 상단 메뉴를 새 메뉴로 맞춘다.
+def sync_static_pages(exams=None):
+    """정적 페이지(소개·약관·방침·문의)의 상단 메뉴와 하단 푸터를 새 구조로 맞춘다.
 
     이 네 페이지는 build.py가 본문을 만들지 않고 손으로 관리되므로, 배포 직전에
-    헤더 안의 nav 블록과 nav.js 참조만 같춰 준다(본문은 그대로 둔다).
+    헤더 안의 nav 블록·nav.js 참조·하단 푸터(자격증별 '기출·해설')·og:image 버전만
+    같춰 준다(본문은 그대로 둔다).
     """
     pages = (("about.html", "about"), ("privacy.html", ""),
              ("terms.html", ""), ("contact.html", ""))
+    footer_block = footer("./", exams or []).split("</footer>")[0] + "</footer>"
     for name, active in pages:
         path = os.path.join(ROOT, name)
         if not os.path.exists(path):
@@ -2174,12 +2187,22 @@ def sync_static_pages():
             print("warn: nav 를 찾지 못함 —", name)
         text = text.replace('href="./cbt.html?exam=j37-1st&amp;mode=wrong">오답노트',
                             'href="./wrong/index.html">오답노트')
+        text, fn = re.subn(r'<footer class="site-footer">[\s\S]*?</footer>',
+                           lambda m: footer_block, text, count=1)
+        if fn != 1:
+            print("warn: footer 를 찾지 못함 —", name)
+        text = re.sub(r'(property="og:image" content="[^"]*assets/img/og\.png)(?:\?v=\d+)?"',
+                      lambda m: m.group(1) + f'?v={OG_VER}"', text)
+        text = re.sub(r'(assets/css/site\.css)\?v=[^"]+',
+                      lambda m: f'{m.group(1)}?v={ASSET_VER}', text)
+        text = re.sub(r'(assets/js/nav\.js)\?v=[^"]+',
+                      lambda m: f'{m.group(1)}?v={ASSET_VER}', text)
         if "assets/js/nav.js" not in text:
             text = text.replace("</body>",
                                 f'<script src="./assets/js/nav.js?v={ASSET_VER}" defer></script>\n</body>')
         with open(path, "w", encoding="utf-8") as f:
             f.write(text)
-        print("synced nav", name)
+        print("synced nav+footer", name)
 
 
 def main():
@@ -2204,7 +2227,7 @@ def main():
         for s in e["subjects"]:
             subject_page(e, s, exams)
     sitemap(exams)
-    sync_static_pages()
+    sync_static_pages(exams)
     print("done. BASE_URL =", BASE_URL, "| exams:", [e["id"] for e in exams])
 
 

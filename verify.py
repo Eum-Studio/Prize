@@ -961,6 +961,60 @@ def check_wrong_page():
     print("  · 오답노트 페이지(기록 읽기·필터·풀이 진입·빈 상태) 확인")
 
 
+def check_footer_by_cert():
+    """하단 푸터 '기출·해설'은 연도·회차 나열 대신 자격증별 선택 링크만 둔다(2026-12-22 사용자 지시)."""
+    open_certs = [c for c in CERTS if c["status"] == "open"]
+    want = [c["name"] for c in open_certs]
+    checked = 0
+    for path in iter_html():
+        t = open(path, encoding="utf-8").read()
+        m = re.search(r'<h4>기출·해설</h4>([\s\S]*?)</div>', t)
+        if not m:
+            continue
+        checked += 1
+        block = m.group(1)
+        rel = os.path.relpath(path, ROOT)
+        if "past/" in block or re.search(r"제\d+회", block):
+            fail(f"푸터 기출·해설에 연도·회차 링크가 남음: {rel}")
+        labels = re.findall(r'>([^<>]+)</a>', block)
+        hrefs = re.findall(r'href="([^"]+)"', block)
+        if labels != want:
+            fail(f"푸터 기출·해설이 자격증별 링크가 아님: {rel} → {labels}")
+            continue
+        for h, c in zip(hrefs, open_certs):
+            if not h.endswith(f"{c['slug']}/index.html"):
+                fail(f"푸터 기출·해설 링크가 {c['slug']}/ 가 아님: {rel} → {h}")
+    print(f"  · 푸터 '기출·해설' 자격증별 선택 링크 확인({checked}페이지)")
+
+
+def check_og_image():
+    """공통 OG 썸네일이 모든 자격증을 포괄하는 새 파일인지, 캐시 버스팅 쿼리가 붙었는지 확인한다."""
+    og_ver = getattr(_build, "OG_VER", "")
+    want = f"{BASE_URL}/assets/img/og.png?v={og_ver}"
+    og_file = os.path.join(ROOT, "assets", "img", "og.png")
+    if not os.path.exists(og_file):
+        fail("OG 이미지 파일 없음: assets/img/og.png")
+    else:
+        try:
+            from PIL import Image
+            w, h = Image.open(og_file).size
+            if (w, h) != (1200, 630):
+                fail(f"OG 이미지 크기 {w}×{h} (1200×630 아님)")
+        except Exception as e:  # pragma: no cover
+            warn(f"OG 이미지 크기 확인 불가: {e}")
+    for path in iter_html():
+        rel = os.path.relpath(path, ROOT)
+        if rel == "404.html":
+            continue
+        t = open(path, encoding="utf-8").read()
+        m = re.search(r'<meta property="og:image" content="([^"]*)"', t)
+        if not m:
+            fail(f"og:image 없음: {rel}")
+        elif m.group(1) != want:
+            fail(f"og:image 불일치: {rel} → {m.group(1)}")
+    print(f"  · OG 썸네일(1200×630·캐시 버스팅 ?v={og_ver}) 메타 확인")
+
+
 def main():
     global BASE_URL
     if "--base" in sys.argv:
@@ -992,6 +1046,8 @@ def main():
     check_counts_in_html(exams)
     check_stage_totals(exams)
     check_no_claim()
+    check_footer_by_cert()
+    check_og_image()
     print()
     if warns:
         print("경고", len(warns), "건")
