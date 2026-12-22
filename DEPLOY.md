@@ -312,5 +312,5 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | 브라우저 | `tools/browser_check.py` **134화면**(390×844·1280×800, 신규 a37-1st 6화면 포함): `{"checked":134,"problems":[]}` — 콘솔 오류 0·겹침 0·가로 넘침 0. `browser_stepflow_check.py` 39상태 `problems: []`(appraiser 2026·1차 1·2교시 시작하기 → `cbt.html?exam=a37-1st`·`a37-1st2`). `browser_flow_check.py` `problems: []`. 스크린샷 `/workspace/browser/cbt23/`·`cbt23-step/`·`cbt23-flow/` |
 | 허브 | 감정평가사 타일 `1개 회차 · 200문항`, 허브 통계 `3자격 · 9회차 · 1480문항`, `sitemap.xml` 96 URL(a37-1st 4 URL 추가) |
 | 라이브 | `/Prize/`(1480문항), `/Prize/appraiser/`(200문항), `/Prize/past/a37-1st/`·`civil.html`·`economics.html`·`realestate.html`, `/Prize/sitemap.xml`(96 URL), `/Prize/assets/js/data.js`(a37-1st), `/Prize/about.html` — 200 확인 |
-| 루트 허브 | `sites/root-hub`: 통합 `sitemap.xml` 갱신(Prize 96 URL 반영), 루트 `index.html` 기출이음 카드를 1480문항·감정평가사 1차 1·2교시로 갱신, 바로 가기에 `/Prize/past/a37-1st/` 추가 |
-| IndexNow | 키 `73ba1530b4b331a1c4fd6fd880718d37`로 변경·신규 URL(루트·통합 sitemap·Prize 허브·sitemap·appraiser·a37-1st 4페이지·about·cbt) 통보 → HTTP 200 |
+| 루트 허브 | `sites/root-hub`: 통합 `sitemap.xml` **168 URL**(루트1·Prize96·Blog50·Games21)로 갱신(Prize a37-1st 4 URL 포함), 루트 `index.html` 기출이음 카드를 `1480문항·감정평가사(제37회 1차 1·2교시)`로 갱신·바로 가기에 `/Prize/past/a37-1st/` 추가 — `4dba987 chore(hub): 기출이음 12/23 감정평가사 제37회 1차 1교시 반영 — 허브 카드 1480문항·1차 1·2교시 갱신 (통합 sitemap 168 URL)` |
+| IndexNow | 키 `73ba1530b4b331a1c4fd6fd880718d37`로 변경·신규 11개 URL(루트·통합 sitemap·Prize 허브·sitemap·appraiser·a37-1st 4페이지·about·cbt) 통보 → HTTP **200** |
