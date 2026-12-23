@@ -589,6 +589,14 @@ def check_jsonld():
             return os.path.join(ROOT, rel, "index.html")
         return os.path.join(ROOT, _upref.unquote(rel.split("?")[0]))
 
+    def is_noindex(path):
+        """색인 제외(noindex)로 선언한 페이지는 사이트맵에 없는 것이 정상이다."""
+        try:
+            with open(path, encoding="utf-8") as f:
+                return 'name="robots" content="noindex' in f.read(4000)
+        except OSError:
+            return False
+
     def walk(node, rel_path, out):
         if isinstance(node, dict):
             for k, v in node.items():
@@ -621,7 +629,8 @@ def check_jsonld():
                     fail(f"JSON-LD 사이트 밖 URL({rel}): {key}={url}")
                 elif not os.path.exists(target):
                     fail(f"JSON-LD URL이 없는 페이지를 가리킴({rel}): {url}")
-                elif url not in locs and not any(x in url for x in ("cbt.html", "/wrong/")):
+                elif (url not in locs and not any(x in url for x in ("cbt.html", "/wrong/"))
+                      and not is_noindex(target)):
                     fail(f"JSON-LD URL이 sitemap에 없음({rel}): {url}")
             # 페이지 종류 객체의 url == canonical
             objs = data if isinstance(data, list) else [data]
@@ -887,8 +896,15 @@ def check_cert_pages():
             fail(f"{slug}/index.html: 시험 구성 안내 없음")
         if c["group"] != "public" and ("data-flow" not in t or 'data-year-chip' not in t):
             fail(f"{slug}/index.html: 연도·회차 선택 영역 없음")
-        if f"<loc>{BASE_URL}/{slug}/</loc>" not in sm:
-            fail(f"sitemap에 {slug}/ 누락")
+        if c["status"] == "open":
+            if f"<loc>{BASE_URL}/{slug}/</loc>" not in sm:
+                fail(f"sitemap에 {slug}/ 누락")
+        else:
+            # 수록 전 자격 안내 페이지는 noindex,follow로 두고 사이트맵에서 뺀다(2026-12-23).
+            if f"<loc>{BASE_URL}/{slug}/</loc>" in sm:
+                fail(f"sitemap에 수록 전 자격 {slug}/ 포함(색인 제외 대상)")
+            if 'name="robots" content="noindex,follow"' not in t:
+                fail(f"{slug}/index.html: 수록 전 자격은 noindex,follow 여야 함")
         if f'rel="canonical" href="{BASE_URL}/{slug}/"' not in t:
             fail(f"{slug}/index.html: canonical 불일치")
         if c.get("stages") and 'class="stage-table"' not in t:

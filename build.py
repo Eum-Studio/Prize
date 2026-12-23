@@ -817,7 +817,7 @@ def footer(rel="", exams=None):
 <script src="{rel}assets/js/ads.js?v={ASSET_VER}" defer></script>"""
 
 
-def page(title, desc, body, rel="", active="", jsonld=None, canonical="", exams=None, extra_head="", ogtype="article", cert=None):
+def page(title, desc, body, rel="", active="", jsonld=None, canonical="", exams=None, extra_head="", ogtype="article", cert=None, robots="index,follow"):
     can = f'<link rel="canonical" href="{BASE_URL}/{canonical}">\n' 
     ld = ""
     if jsonld:
@@ -830,7 +830,7 @@ def page(title, desc, body, rel="", active="", jsonld=None, canonical="", exams=
 {head_common(rel, extra_head)}<title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <meta name="keywords" content="{KEYWORDS}">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="{robots}">
 <meta property="og:type" content="{ogtype}">
 <meta property="og:site_name" content="{SITE}">
 <meta property="og:url" content="{BASE_URL}/{canonical}">
@@ -984,17 +984,23 @@ def round_page(exam, exams):
     title = brand_title(f"{exam['label']} {cname} {track} 기출문제·정답·해설 ({exam['questionCount']}문항)")
     desc = (f"{exam['label']} {cname} {stage} {exam['questionCount']}문항({subject_line(exam)})의 문제, 정답표, 문항별 해설과 CBT 풀이를 제공합니다. "
             f"공식 문제지·최종정답 대조, 공공누리 제1유형 출처표시. {SITE} 무료 기출문제.")
+    faq_plain = [
+        {"q": f"{exam['label']} {cname} {track} 합격 기준은?",
+         "a": (cert_of(exam).get("pass") or "과목별 100점 만점으로 환산해 각 과목 40점 이상, 평균 60점 이상이면 합격입니다. 한 과목이라도 40점 미만이면 불합격입니다.")},
+        {"q": f"{exam['label']} 기출문제와 정답의 출처는?",
+         "a": "한국산업인력공단 Q-Net에 공개된 시험문제지와 최종정답이며, 공공누리 제1유형(출처표시) 조건으로 이용했습니다."},
+        {"q": f"{exam['label']} {stage}는 몇 문항이고 시간은 얼마인가요?",
+         "a": f"{subject_line(exam)}, 모두 {exam['questionCount']}문항이며 시험 시간은 {exam['durationMin']}분입니다."},
+    ]
+    faq_html = "<h2>자주 묻는 질문</h2>" + "".join(
+        f'<p><b>{esc(x["q"])}</b> {esc(x["a"])}</p>' for x in faq_plain)
     jsonld = [
         {
             "@context": "https://schema.org",
             "@type": "FAQPage",
             "mainEntity": [
-                {"@type": "Question", "name": f"{exam['label']} {cname} {track} 합격 기준은?",
-                 "acceptedAnswer": {"@type": "Answer", "text": (cert_of(exam).get("pass") or "과목별 100점 만점으로 환산해 각 과목 40점 이상, 평균 60점 이상이면 합격입니다. 한 과목이라도 40점 미만이면 불합격입니다.")}},
-                {"@type": "Question", "name": f"{exam['label']} 기출문제와 정답의 출처는?",
-                 "acceptedAnswer": {"@type": "Answer", "text": "한국산업인력공단 Q-Net에 공개된 시험문제지와 최종정답이며, 공공누리 제1유형(출처표시) 조건으로 이용했습니다."}},
-                {"@type": "Question", "name": f"{exam['label']} {stage}는 몇 문항이고 시간은 얼마인가요?",
-                 "acceptedAnswer": {"@type": "Answer", "text": f"{subject_line(exam)}, 모두 {exam['questionCount']}문항이며 시험 시간은 {exam['durationMin']}분입니다."}},
+                {"@type": "Question", "name": x["q"],
+                 "acceptedAnswer": {"@type": "Answer", "text": x["a"]}} for x in faq_plain
             ],
         },
         {
@@ -1043,6 +1049,7 @@ def round_page(exam, exams):
     <p>{exam['label']} {stage}는 {esc(subject_line(exam))}으로 구성됩니다. {exam.get('trend') or '최근 회차의 출제 경향과 반복되는 단원을 확인하며 학습하세요.'}</p>
     <h2>출처 및 이용 조건</h2>
     <p>시험문제지와 최종정답은 한국산업인력공단 Q-Net(공공누리 제1유형) 자료를 사용했습니다. 이 사이트는 공단의 공식 서비스가 아니며, 공단이 보증하거나 후원하지 않습니다.</p>
+    {faq_html}
   </div>
   <div class="partner-slot" data-partner="books" data-title="{cname} 수험서·용품 추천"><div class="ad-inner">광고 영역</div></div>
   <div class="ad-slot" data-ad="bottom"><div class="ad-inner">광고 영역</div></div>
@@ -1349,12 +1356,12 @@ def hub_page(exams):
             "@context": "https://schema.org",
             "@type": "FAQPage",
             "mainEntity": [
-                {"@type": "Question", "name": "어떤 자격증 기출문제를 풀 수 있나요?",
-                 "acceptedAnswer": {"@type": "Answer", "text": f"지금은 {cert_q_line}, 모두 {total_q}문항을 수록했습니다. 나머지 자격은 문제지 전사와 최종정답 대조를 마친 회차부터 차례로 엽니다."}},
-                {"@type": "Question", "name": "자격증마다 교시는 어떻게 나뉘나요?",
-                 "acceptedAnswer": {"@type": "Answer", "text": "공인중개사는 1차 1교시(부동산학개론 40·민법 및 민사특별법 40, 80문항 100분), 2차 1교시(공인중개사법령 및 중개실무 40·부동산공법 40, 80문항 100분), 2차 2교시(부동산공시에 관한 법령 및 부동산 관련 세법 40문항, 50분)입니다. 주택관리사는 1차 1교시(회계원리 40·공동주택시설개론 40, 80문항 100분), 1차 2교시(민법 40문항, 50분), 2차 1교시(관계법규·관리실무 80문항, 100분)입니다. 감정평가사는 1차 1교시 120문항 120분, 1차 2교시 80문항 80분, 2차 논술 3교시입니다."}},
-                {"@type": "Question", "name": "회원가입이나 결제가 필요한가요?",
-                 "acceptedAnswer": {"@type": "Answer", "text": "아니요. 모든 문제와 해설은 무료이고 오답노트·북마크는 브라우저에만 저장됩니다."}},
+                {"@type": "Question", "name": "다른 자격증은 언제 열리나요?",
+                 "acceptedAnswer": {"@type": "Answer", "text": f"국가전문자격 {group_n['national']}종은 문제지 전사와 공단 최종정답 대조를 마친 교시부터 차례로 엽니다. 국가기술자격 {group_n['tech']}종은 출제기준에 맞춘 자체 문제로 준비합니다. 자세한 준비 현황은 각 자격 페이지에서 확인할 수 있습니다."}},
+                {"@type": "Question", "name": "정답은 어떻게 확인했나요?",
+                 "acceptedAnswer": {"@type": "Answer", "text": "한국산업인력공단 Q-Net의 시험문제지와 최종정답을 문항별로 대조했습니다. 복수정답으로 처리된 문항도 그대로 반영합니다."}},
+                {"@type": "Question", "name": "저작권 문제는 없나요?",
+                 "acceptedAnswer": {"@type": "Answer", "text": "수록한 기출문제는 한국산업인력공단 Q-Net의 시험문제지를 바탕으로 하며, 출처를 표시하고 해설은 이 사이트가 직접 작성했습니다."}},
             ],
         },
     ]
@@ -1537,6 +1544,10 @@ def broker_page(exams, cert=None):
   <p>정답을 고른 뒤에는 ① 정답인 이유 한두 줄, ② 근거 법령 조항이나 판례 요지, ③ 다른 선지가 왜 틀렸는지 순서로 봅니다. 더 자세한 설명이 필요할 때만 ‘해설 자세히 보기’를 펼치면 되므로, 80문항을 한 번에 복습해도 스크롤이 길어지지 않습니다.</p>
   <h2>출처 및 이용 조건</h2>
   <p>시험문제지와 최종정답은 한국산업인력공단 Q-Net(공공누리 제1유형) 자료를 사용했습니다. 이 사이트는 공단의 공식 서비스가 아니며, 공단이 보증하거나 후원하지 않습니다.</p>
+  <h2>자주 묻는 질문</h2>
+  <p><b>공인중개사 2차는 교시가 어떻게 나뉘나요?</b> 2차 1교시는 공인중개사법령 및 중개실무 40문항과 부동산공법 40문항으로 80문항 100분이고, 2차 2교시는 부동산공시에 관한 법령 및 부동산 관련 세법 40문항으로 50분입니다.</p>
+  <p><b>교시를 따로 풀 수 있나요?</b> 네. 연도를 고르면 차수 선택지가 열리고, 차수까지 고르면 그 차수의 교시가 1교시부터 차례로 나오며 교시마다 ‘시작하기’ 버튼이 붙습니다. 시작하기는 실전 모의고사, 교시 안의 과목을 누르면 그 과목만 학습 모드로 풉니다.</p>
+  <p><b>해설에는 무엇이 들어 있나요?</b> 문항마다 정답인 이유를 한두 줄로 요약하고, 근거 법령 조항이나 판례 요지, 틀린 선지의 핵심 쟁점을 함께 붙였습니다.</p>
 </div></section>
 </main>"""
     write("broker/index.html", page(title, desc, body, rel="../", active="past", jsonld=jsonld,
@@ -1599,6 +1610,8 @@ def open_cert_page(exams, cert):
             "mainEntity": [{"@type": "Question", "name": q["q"],
                             "acceptedAnswer": {"@type": "Answer", "text": q["a"]}} for q in faq],
         })
+    faq_html = ("<h2>자주 묻는 질문</h2>" + "".join(
+        f'<p><b>{esc(q["q"])}</b> {esc(q["a"])}</p>' for q in faq)) if faq else ""
     pass_html = f"<p>{esc(cert['pass'])}</p>" if cert.get("pass") else ""
     body = f"""<main id="main">
 <section class="hero"><div class="wrap hero-grid">
@@ -1655,6 +1668,7 @@ def open_cert_page(exams, cert):
   <p>정답을 고른 뒤에는 ① 정답인 이유 한두 줄, ② 근거 법령 조항이나 판례 요지, ③ 다른 선지가 왜 틀렸는지 순서로 봅니다. 더 자세한 설명이 필요할 때만 ‘해설 자세히 보기’를 펼치면 됩니다.</p>
   <h2>출처 및 이용 조건</h2>
   <p>시험문제지와 최종정답은 한국산업인력공단 Q-Net의 공개 자료를 사용했습니다. 이 사이트는 공단의 공식 서비스가 아니며, 공단이 보증하거나 후원하지 않습니다.</p>
+  {faq_html}
 </div></section>
 </main>"""
     write(f"{slug}/index.html", page(title, desc, body, rel="../", active="past", jsonld=jsonld,
@@ -1863,6 +1877,15 @@ def soon_cert_page(exams, cert):
                      "수록이 끝나면 이 화면에서 연도와 차수를 골라 풀 수 있습니다.")
         actions = ('<a class="btn btn-primary" href="#select">연도 → 차수 고르기</a>'
                    '<a class="btn btn-ghost" href="#exam">시험 구성 보기</a>')
+    faq_plain = [
+        {"q": f"{cert['name']} 기출문제는 공개되어 있나요?",
+         "a": (f"{cert['host']} 자료실에 최근 회차 시험문제지와 최종정답이 공개되어 있고, 이용 조건은 공공누리 제1유형(출처표시)입니다."
+               if license_line else cert.get("block", "기출 공개·이용 조건을 확인 중입니다."))},
+        {"q": f"{cert['name']} 기출문제는 언제 풀 수 있나요?",
+         "a": "문제지 전사와 최종정답 대조를 마친 회차부터 이 화면에서 연도·차수를 골라 바로 풉니다."},
+    ]
+    faq_html = "<h2>자주 묻는 질문</h2>" + "".join(
+        f'<p><b>{esc(q["q"])}</b> {esc(q["a"])}</p>' for q in faq_plain)
     title = brand_title(f"{cert['name']} 기출문제 — 기출 공개 현황·이용 조건 안내")
     desc = (f"{SITE} {cert['name']}({kind}) 기출문제 안내 페이지입니다. {esc(cert.get('lead', ''))} "
             f"시행기관: {cert['host']}.")
@@ -1888,12 +1911,8 @@ def soon_cert_page(exams, cert):
             "@context": "https://schema.org",
             "@type": "FAQPage",
             "mainEntity": [
-                {"@type": "Question", "name": f"{cert['name']} 기출문제는 공개되어 있나요?",
-                 "acceptedAnswer": {"@type": "Answer", "text": (
-                     f"{cert['host']} 자료실에 최근 회차 시험문제지와 최종정답이 공개되어 있고, 이용 조건은 공공누리 제1유형(출처표시)입니다."
-                     if license_line else cert.get("block", "기출 공개·이용 조건을 확인 중입니다."))}},
-                {"@type": "Question", "name": f"{cert['name']} 기출문제는 언제 풀 수 있나요?",
-                 "acceptedAnswer": {"@type": "Answer", "text": "문제지 전사와 최종정답 대조를 마친 회차부터 이 화면에서 연도·차수를 골라 바로 풉니다."}},
+                {"@type": "Question", "name": q["q"],
+                 "acceptedAnswer": {"@type": "Answer", "text": q["a"]}} for q in faq_plain
             ],
         },
     ]
@@ -1941,11 +1960,12 @@ def soon_cert_page(exams, cert):
   <div class="stage-siblings" style="margin-top:8px"><span>{esc(kind)}</span>{group_links}</div>
   <div class="stage-siblings" style="margin-top:6px"><span>분류별 전체 보기</span>{group_nav}</div>
   <p style="margin-top:12px"><a href="../index.html">자격증 전체 보기</a></p>
+  {faq_html}
 </div></section>
 </main>"""
     write(f"{slug}/index.html",
           page(title, desc, body, rel="../", active="past", jsonld=jsonld,
-               canonical=f"{slug}/", exams=exams, cert=cert["id"]))
+               canonical=f"{slug}/", exams=exams, cert=cert["id"], robots="noindex,follow"))
 
 
 def wrong_page(exams):
@@ -2146,7 +2166,10 @@ def sitemap(exams):
     today = datetime.date.today().isoformat()
     urls = [("", "1.0")]
     for c in CERTS:
-        urls.append((f"{c['slug']}/", "0.95" if c["status"] == "open" else "0.6"))
+        if c["status"] != "open":
+            # 수록 전 자격의 안내 페이지는 noindex,follow로 두고 사이트맵에서 뺀다(2026-12-23).
+            continue
+        urls.append((f"{c['slug']}/", "0.95"))
     urls += [("about.html", "0.5"), ("privacy.html", "0.3"), ("terms.html", "0.3"), ("contact.html", "0.4")]
     for e in exams:
         urls.append((f"past/{e['id']}/", "0.9"))
