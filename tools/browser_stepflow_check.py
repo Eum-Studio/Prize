@@ -232,7 +232,7 @@ def main():
                     report.append({"label": f"{vp}/hub/info", "hub": hub})
                     if hub["tiles"] != EXPECT_TILES:
                         problems.append(f"{vp}/hub: 자격증 타일 {hub['tiles']}개({EXPECT_TILES}개 기대)")
-                    if hub["openTiles"] != 3 or hub["openHref"] != "appraiser/index.html":
+                    if hub["openTiles"] != 4 or hub["openHref"] != "appraiser/index.html":
                         problems.append(f"{vp}/hub: 수록 자격증 타일 링크 {hub['openHref']}")
                     if hub["yearChips"] or hub["stageChips"] or hub["flowBlocks"]:
                         problems.append(f"{vp}/hub: 연도·차수 선택기가 허브에 남아 있음 "
@@ -434,6 +434,45 @@ def main():
             if st and "2026년 2차는 준비 중" not in ((st["panel"] or {}).get("text") or ""):
                 problems.append(f"{vp}/appraiser: 2차 준비 중 패널 문구 없음")
             pg.screenshot(path=os.path.join(a.out, f"{vp}_appraiser_2026-2.png"))
+            pg.close()
+
+            # 세무사 전용 페이지 — 2026 → 1차: 1교시 수록 · 2교시 준비 중, 2차: 준비 중
+            pg, errs, perrs, bad = open_page(ctx, "/taxacct/")
+            st = audit(pg, f"{vp}/taxacct/default", errs, perrs, bad)
+            if not st:
+                problems.append(f"{vp}/taxacct: 순차 선택 흐름 없음")
+            else:
+                if st["yearChips"] != 1 or st["stageChips"] != 2:
+                    problems.append(f"{vp}/taxacct: 연도/차수 칩 {st['yearChips']}/{st['stageChips']}")
+                if st["stageSubs"] != ["1·2교시", "1·2교시"]:
+                    problems.append(f"{vp}/taxacct: 차수 표시 {st['stageSubs']}")
+            pg.click('[data-year-chip][data-year="2026"]')
+            pg.wait_for_timeout(180)
+            pg.click('[data-stage-chip][data-stage="1"]')
+            pg.wait_for_timeout(300)
+            st = audit(pg, f"{vp}/taxacct/2026-1", errs, perrs, bad)
+            if st:
+                pn = st["panel"] or {}
+                if pn.get("rows") != ["1-1", "1-2"]:
+                    problems.append(f"{vp}/taxacct: 2026년 1차 교시 행 {pn.get('rows')}")
+                if pn.get("heads") != ["1차 1교시"]:
+                    problems.append(f"{vp}/taxacct: 2026년 1차 교시 표시 {pn.get('heads')}")
+                if "준비 중" not in (pn.get("text") or ""):
+                    problems.append(f"{vp}/taxacct: 1차 2교시 준비 중 문구 없음")
+                starts = pn.get("starts") or []
+                if not any("exam=t63-1st&mode=exam" in x for x in starts):
+                    problems.append(f"{vp}/taxacct: 1차 1교시 시작하기 링크 {starts}")
+                if pn.get("subs") != ["재정학", "세법학개론"]:
+                    problems.append(f"{vp}/taxacct: 과목 {pn.get('subs')}")
+                if pn.get("metas") != ["40문항 · 1교시 1과목", "40문항 · 1교시 2과목"]:
+                    problems.append(f"{vp}/taxacct: 과목 메타 {pn.get('metas')}")
+            pg.screenshot(path=os.path.join(a.out, f"{vp}_taxacct_2026-1.png"))
+            pg.click('[data-stage-chip][data-stage="2"]')
+            pg.wait_for_timeout(280)
+            st = audit(pg, f"{vp}/taxacct/2026-2", errs, perrs, bad)
+            if st and "2026년 2차는 준비 중" not in ((st["panel"] or {}).get("text") or ""):
+                problems.append(f"{vp}/taxacct: 2차 준비 중 패널 문구 없음")
+            pg.screenshot(path=os.path.join(a.out, f"{vp}_taxacct_2026-2.png"))
             pg.close()
 
             # 응시 화면 — 회차·교시 선택기와 과목 칩 순서
