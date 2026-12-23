@@ -326,3 +326,20 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | 검증 | `build.py --base https://eum-studio.github.io/Prize` → `verify.py`: **모두 통과 · 문항 1480개 · 정답 일치 1480/1480** (경고 3건 기존) · 내부 링크 깨짐 0 · FAQPage/JSON-LD 유지. Playwright 390·1280px: `index`·`broker`·`housing`·`appraiser` 콘솔 0·가로 넘침 0·JSON-LD(FAQPage 포함) 정상 |
 | 라이브 | `/Prize/`·`/Prize/broker/`·`/Prize/housing/`·`/Prize/appraiser/` HTTP 200, 4곳 링크 반영 확인 · 링크 대상 Blog 글·카테고리·Games 200 |
 | IndexNow | 변경 4 URL 포함 72 URL + Blog 홈 2 URL 통보 → HTTP **200** |
+
+
+## 배포 기록 (2026-12-24) — 2026년 제63회 세무사 1차 1교시 80문항 수록 (누적 1560문항)
+
+| 항목 | 결과 |
+|---|---|
+| 커밋 | `304e927` `feat(data): 2026년 제63회 세무사 1차 1교시 80문항 추가 (누적 1560문항, 정답 1560/1560)` |
+| 문항 | `t63-1st`(1차 1교시: 재정학 1~40·세법학개론 41~80, 80문항, 80분) = **80문항 신규**, 누적 **1560문항**(23개 회차·교시, 허브 기준 10개 회차) |
+| 자격증 | **세무사**(`taxacct`, Q-Net gId 22) 첫 수록 — `build.py` `CERTS`에서 `soon`→`open`(1차 1교시·1차 2교시 구성, 2차 논술 안내), 전용 페이지 `/Prize/taxacct/` 신규(연도→차수→교시 선택, 1차 2교시·2차는 ‘준비 중’ 행), 허브 타일 `1개 회차 · 80문항`, 상단 메뉴 ‘세무사’ `수록 중`으로 전환, `sitemap.xml`에 `/taxacct/` 추가 |
+| 출처 | Q-Net 「기출문제 내려받기」 세무사(gId 22) 2026년 제63회 세무사 1차시험 문제지(artlSeq 5261524, zip fileSeq 2255815 — 1교시 PDF 32면 포함)와 최종정답(artlSeq 5272129, PDF fileSeq 2264618, A형 정답표 이미지 2면). 두 게시글 본문 공공누리 "출처표시"(제1유형) 확인. 시행일 2026-04-25 |
+| 판독 | 문제지 PDF 텍스트 층에서 글자 좌표 간격으로 띄어쓰기를 복원해 전사하고, 수식·기호 문항(2·6·22·23·26·28·30번)은 공개 문항 이미지로 확인했다. 표 문항(52·53·61~64·76~78)은 원문 구조에 맞게 `material`로 구조화했다. 정답표는 최종정답 PDF의 A형 정답표 이미지(재정학 1~40·세법학개론 41~80)를 2배 확대 판독해 `verify/official_answers.json`의 `t63-1st`에 전사(80/80). 14번은 공단이 ③·⑤를, 53번은 ①~⑤ 모두를 정답으로 인정한 복수정답 문항이라 그대로 반영(`answers`) |
+| 해설 | 신규 80문항 전부 `unit`·`core`·`basis`(재정학 이론·계산, 국세기본법·국세징수법·조세범처벌법·소득세법·법인세법·부가가치세법·국제조세조정에 관한 법률 조문·시행령)·`notes`(선지별 쟁점 5개)·`explain` 작성 |
+| 표시 | `build.py` 세무사 전용 항목(stages·rounds·pass·study_points·faq) 신설, `about.html`·`contact.html`·`README.md` 합산(세무사 80문항, 누적 1560문항, 자격증 4종), `verify.py` `ref_ids`에 `t63-1st` 추가, `tools/browser_check.py`에 t63-1st 6화면 추가, `tools/browser_stepflow_check.py`에 세무사 2026년 흐름(1차 1교시 수록·1차 2교시 준비 중·2차 준비 중) 추가·허브 수록 타일 4개로 갱신 |
+| 검증 | `build.py --base https://eum-studio.github.io/Prize` → `verify.py`: **모두 통과 · 문항 1560개 · 정답 일치 1560/1560** · 내부 링크 6872개 깨짐 0 · sitemap 71 URL · 교시 오름차순(cbt 선택기 23개) · 단계별 노출 통과. 경고 3건은 기존(j37-1st·j34-1st·j34-2nd 선지별 쟁점 없음) |
+| 브라우저 | `tools/browser_check.py` **146화면**(390×844·1280×800, 신규 taxacct·t63-1st 6화면 포함): `{"checked":146,"problems":[]}` — 콘솔 오류 0·겹침 0·가로 넘침 0. `browser_stepflow_check.py` **48상태** `problems: []`(세무사 2026 → 1차 1교시 시작하기 → `cbt.html?exam=t63-1st&mode=exam`, 1차 2교시·2차 ‘준비 중’). 스크린샷 `/workspace/browser/cbt24/`·`cbt24-step/` |
+| 라이브 | `/Prize/`(1560문항·세무사 1개 회차 80문항), `/Prize/taxacct/`(2026년 제63회 1차 1교시), `/Prize/past/t63-1st/`·`publicfinance.html`·`taxlaw.html`(문항 40개), `/Prize/sitemap.xml`(71 URL·t63-1st 3 URL), `/Prize/assets/js/data.js`(t63-1st), `/Prize/about.html`(1560문항), `/Prize/cbt.html?exam=t63-1st&mode=exam` — 200 확인 |
+| 루트 허브 | 이번 작업에서는 `sites/root-hub/`를 건드리지 않음(계획대로 main이 통합 sitemap·IndexNow 일괄 갱신) |
