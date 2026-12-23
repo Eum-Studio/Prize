@@ -7,6 +7,7 @@
 BASE_URL 은 배포 도메인이 정해지면 --base 로 넘기거나 아래 기본값을 바꾼다.
 """
 import json, os, sys, html, datetime, re
+from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE_URL = "https://eum-studio.github.io/Prize"
@@ -15,6 +16,22 @@ CIRC = ["①", "②", "③", "④", "⑤"]
 SITE = "기출이음"
 BLOG_URL = "https://eum-studio.github.io/Blog/"
 BLOG_NAME = "기준이음"
+
+
+def blog_post_url(slug):
+    """기준이음 글 URL — 한글 슬러그를 퍼센트 인코딩해 날리고 표기를 통일한다."""
+    return f"{BLOG_URL}posts/{quote(slug + '.html', safe='')}"
+
+
+# 자격증 허브 하단 '시험 준비' 블록 — 수록 중인 자격에만 기준이음 글로 잇는다(2026-12-23).
+CERT_PREP_BLOCKS = {
+    "housing": (f"{BLOG_URL}category/realestate.html",
+                "주택·전세·청약 기초 정보(기준이음)",
+                "주택관리사 시험과 함께 알아 두면 좋은 주택·전세·청약 제도는 기준이음의 {link}에서 정리합니다."),
+    "appraiser": (blog_post_url("망각곡선-복습-간격-공부법"),
+                  "시험 직전 복습 간격 설계",
+                  "시험 직전에는 복습 간격을 정리해 두면 좋습니다. 기준이음의 {link}를 참고하세요."),
+}
 YOUTUBE_URL = "https://www.youtube.com/channel/UCwHVXyWldxmwQq6mH-HA8TQ"
 YOUTUBE_NAME = "피치"
 # 검색엔진·포털에서 함께 잡히도록 하는 보조 명칭
@@ -1414,6 +1431,7 @@ def hub_page(exams):
     <article class="card"><div class="row"><span class="chip">1</span></div><h3>실전과 같은 응시 화면</h3><p>교시별 문항 수와 시간에 맞춘 타이머, OMR 답안지, 자동 채점, 과락 판정까지 실제 시험 흐름대로 풀어 봅니다.</p></article>
     <article class="card"><div class="row"><span class="chip">2</span></div><h3>핵심 이유 · 근거 · 오답 쟁점</h3><p>해설은 한두 줄 핵심 이유를 먼저 보여 주고, 근거 법령 조항과 판례 요지, 틀린 선지의 쟁점을 태그로 붙여 한눈에 읽히게 정리했습니다.</p></article>
     <article class="card"><div class="row"><span class="chip">3</span></div><h3>오답노트 · 단원 통계</h3><p>틀린 문항은 자동으로 쌓이고, 단원별 정답률로 다음에 풀 회차와 과목 순서를 정할 수 있습니다.</p></article>
+    <article class="card"><div class="row"><span class="chip">4</span></div><h3>쉬어 가기 · 하루이음</h3><p>집중이 끊길 때 머리를 식히는 무료 미니게임 20종입니다. <a href="https://eum-studio.github.io/Games/" target="_blank" rel="noopener">공부 사이 쉬어 가기: 하루이음 미니게임</a></p></article>
   </div>
 </div></section>
 
@@ -1549,6 +1567,11 @@ def broker_page(exams, cert=None):
   <p><b>교시를 따로 풀 수 있나요?</b> 네. 연도를 고르면 차수 선택지가 열리고, 차수까지 고르면 그 차수의 교시가 1교시부터 차례로 나오며 교시마다 ‘시작하기’ 버튼이 붙습니다. 시작하기는 실전 모의고사, 교시 안의 과목을 누르면 그 과목만 학습 모드로 풉니다.</p>
   <p><b>해설에는 무엇이 들어 있나요?</b> 문항마다 정답인 이유를 한두 줄로 요약하고, 근거 법령 조항이나 판례 요지, 틀린 선지의 핵심 쟁점을 함께 붙였습니다.</p>
 </div></section>
+
+<section><div class="wrap prose">
+  <h2>시험 준비 — 함께 보면 좋은 글</h2>
+  <p>공인중개사 1차 과목과 합격기준, 2027년 준비 순서는 기준이음의 <a href="{blog_post_url("공인중개사-1차-시험-과목-합격기준")}" target="_blank" rel="noopener">공인중개사 1차 과목·합격기준과 2027년 준비 순서</a>에 정리했습니다.</p>
+</div></section>
 </main>"""
     write("broker/index.html", page(title, desc, body, rel="../", active="past", jsonld=jsonld,
                                    canonical="broker/", exams=exams, cert="broker"))
@@ -1613,6 +1636,14 @@ def open_cert_page(exams, cert):
     faq_html = ("<h2>자주 묻는 질문</h2>" + "".join(
         f'<p><b>{esc(q["q"])}</b> {esc(q["a"])}</p>' for q in faq)) if faq else ""
     pass_html = f"<p>{esc(cert['pass'])}</p>" if cert.get("pass") else ""
+    prep = CERT_PREP_BLOCKS.get(cert["id"])
+    prep_html = ""
+    if prep:
+        link = f'<a href="{prep[0]}" target="_blank" rel="noopener">{prep[1]}</a>'
+        prep_html = ('<section><div class="wrap prose">'
+                     '<h2>시험 준비 — 함께 보면 좋은 글</h2>'
+                     f'<p>{prep[2].format(link=link)}</p>'
+                     '</div></section>')
     body = f"""<main id="main">
 <section class="hero"><div class="wrap hero-grid">
   <div>
@@ -1670,6 +1701,7 @@ def open_cert_page(exams, cert):
   <p>시험문제지와 최종정답은 한국산업인력공단 Q-Net의 공개 자료를 사용했습니다. 이 사이트는 공단의 공식 서비스가 아니며, 공단이 보증하거나 후원하지 않습니다.</p>
   {faq_html}
 </div></section>
+{prep_html}
 </main>"""
     write(f"{slug}/index.html", page(title, desc, body, rel="../", active="past", jsonld=jsonld,
                                      canonical=f"{slug}/", exams=exams, cert=cert["id"]))
