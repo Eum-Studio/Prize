@@ -314,3 +314,15 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | 라이브 | `/Prize/`(1480문항), `/Prize/appraiser/`(200문항), `/Prize/past/a37-1st/`·`civil.html`·`economics.html`·`realestate.html`, `/Prize/sitemap.xml`(96 URL), `/Prize/assets/js/data.js`(a37-1st), `/Prize/about.html` — 200 확인 |
 | 루트 허브 | `sites/root-hub`: 통합 `sitemap.xml` **168 URL**(루트1·Prize96·Blog50·Games21)로 갱신(Prize a37-1st 4 URL 포함), 루트 `index.html` 기출이음 카드를 `1480문항·감정평가사(제37회 1차 1·2교시)`로 갱신·바로 가기에 `/Prize/past/a37-1st/` 추가 — `4dba987 chore(hub): 기출이음 12/23 감정평가사 제37회 1차 1교시 반영 — 허브 카드 1480문항·1차 1·2교시 갱신 (통합 sitemap 168 URL)` |
 | IndexNow | 키 `73ba1530b4b331a1c4fd6fd880718d37`로 변경·신규 11개 URL(루트·통합 sitemap·Prize 허브·sitemap·appraiser·a37-1st 4페이지·about·cbt) 통보 → HTTP **200** |
+
+
+## 배포 기록 (2026-12-23) — SEO·CTR 교차 내부링크: 기출이음 허브·자격 페이지 → 기준이음·하루이음
+
+| 항목 | 결과 |
+|---|---|
+| 커밋 | `62ca82d` (`feat(seo,links): 기출이음 허브·자격 페이지에서 기준이음 글·하루이음으로 가는 교차 내부링크 4곳 추가`) |
+| 추가 링크 | `/Prize/` '기출이음에서 하는 일' 4번 카드 → 하루이음(`https://eum-studio.github.io/Games/`, 앵커 `공부 사이 쉬어 가기: 하루이음 미니게임`) · `/Prize/broker/` 하단 '시험 준비' → 기준이음 `공인중개사 1차 시험, 과목·합격기준과 2027년 준비 순서` 글 · `/Prize/housing/` 하단 → `/Blog/category/realestate.html` · `/Prize/appraiser/` 하단 → `/Blog/posts/망각곡선-복습-간격-공부법.html` |
+| 코드 | `build.py`: `blog_post_url()`(한글 슬러그 퍼센트 인코딩)·`CERT_PREP_BLOCKS` 신설, `hub_page`·`broker_page`·`open_cert_page`에 블록 삽입(재빌드 시 유지). 수록 전 자격 페이지에는 링크를 넣지 않음(noindex 정책 유지) |
+| 검증 | `build.py --base https://eum-studio.github.io/Prize` → `verify.py`: **모두 통과 · 문항 1480개 · 정답 일치 1480/1480** (경고 3건 기존) · 내부 링크 깨짐 0 · FAQPage/JSON-LD 유지. Playwright 390·1280px: `index`·`broker`·`housing`·`appraiser` 콘솔 0·가로 넘침 0·JSON-LD(FAQPage 포함) 정상 |
+| 라이브 | `/Prize/`·`/Prize/broker/`·`/Prize/housing/`·`/Prize/appraiser/` HTTP 200, 4곳 링크 반영 확인 · 링크 대상 Blog 글·카테고리·Games 200 |
+| IndexNow | 변경 4 URL 포함 72 URL + Blog 홈 2 URL 통보 → HTTP **200** |
