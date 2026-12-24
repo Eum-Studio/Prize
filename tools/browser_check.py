@@ -89,6 +89,11 @@ PAGES = [
     ("past-h26-1st2", "/past/h26-1st2/"),
     ("past-h26-1st2-civil", "/past/h26-1st2/civil.html"),
     ("cbt-h26-1st2-exam", "/cbt.html?exam=h26-1st2&mode=exam"),
+    ("past-h25-1st", "/past/h25-1st/"),
+    ("past-h25-1st-accounting", "/past/h25-1st/accounting.html"),
+    ("past-h25-1st-facility", "/past/h25-1st/facility.html"),
+    ("cbt-h25-1st-study", "/cbt.html?exam=h25-1st&mode=study"),
+    ("cbt-h25-1st-exam", "/cbt.html?exam=h25-1st&mode=exam"),
     ("cbt-j35-2nd-exam", "/cbt.html?exam=j35-2nd&mode=exam"),
 ]
 
