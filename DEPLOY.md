@@ -343,3 +343,20 @@ write("index.html", page(title, desc, body, jsonld=jsonld, canonical="", exams=e
 | 브라우저 | `tools/browser_check.py` **146화면**(390×844·1280×800, 신규 taxacct·t63-1st 6화면 포함): `{"checked":146,"problems":[]}` — 콘솔 오류 0·겹침 0·가로 넘침 0. `browser_stepflow_check.py` **48상태** `problems: []`(세무사 2026 → 1차 1교시 시작하기 → `cbt.html?exam=t63-1st&mode=exam`, 1차 2교시·2차 ‘준비 중’). 스크린샷 `/workspace/browser/cbt24/`·`cbt24-step/` |
 | 라이브 | `/Prize/`(1560문항·세무사 1개 회차 80문항), `/Prize/taxacct/`(2026년 제63회 1차 1교시), `/Prize/past/t63-1st/`·`publicfinance.html`·`taxlaw.html`(문항 40개), `/Prize/sitemap.xml`(71 URL·t63-1st 3 URL), `/Prize/assets/js/data.js`(t63-1st), `/Prize/about.html`(1560문항), `/Prize/cbt.html?exam=t63-1st&mode=exam` — 200 확인 |
 | 루트 허브 | 이번 작업에서는 `sites/root-hub/`를 건드리지 않음(계획대로 main이 통합 sitemap·IndexNow 일괄 갱신) |
+
+
+## 배포 기록 (2026-12-25) — 2022년 제25회 주택관리사 1차 1교시 80문항 추가 (누적 1640문항)
+
+| 항목 | 결과 |
+|---|---|
+| 커밋 | `7be1394` `feat(data): 2022년 제25회 주택관리사 1차 1교시 80문항 추가 (누적 1640문항, 정답 1640/1640)` (로컬 커밋 — GitHub 인증 만료로 push 보류) |
+| 문항 | `h25-1st`(1차 1교시: 회계원리 1~40·공동주택시설개론 41~80, 80문항, 100분) = **80문항 신규**, 누적 **1640문항**(24개 회차·교시, 허브 기준 11개 회차) |
+| 자격증 | 주택관리사 미수록 회차 **2022년 제25회** 추가 — 주택관리사 560문항(제25~29회 1차 1교시 400문항, 제26~29회 1차 2교시 160문항), 허브 타일 `5개 회차 · 560문항`, `sitemap.xml` 74 URL(h25-1st 3 URL 추가) |
+| 출처 | Q-Net 「기출문제 내려받기」 주택관리사보(gId 59) 2022년 제25회 주택관리사보 1차 시험 문제지(artlSeq 5210636, PDF fileSeq 2203828 — 1교시 22면, A형)와 최종정답(artlSeq 5211110, PDF fileSeq 2205003 — A형 정답표 이미지 1면). 두 게시글 본문 공공누리 "출처표시"(제1유형) 확인. 시행일 2022-07-09 |
+| 판독 | 문제지 PDF 텍스트 층에서 글자 좌표 간격(0.33배 초과)으로 띄어쓰기를 복원하고 줄 단위로 전사(`work/qnet/h25/dump.py` → `h25_q1_dump.txt`). 표·자료 문항(9·10·12·15·21·22·24·27·30·32·33·34·35·36·37·39·40·41·46·53·56·57·62·65·71·74번)은 원문 구조대로 `material`로 정리. 정답표는 최종정답 PDF의 A형 정답표 이미지를 2배 확대 판독해 `verify/official_answers.json`의 `h25-1st`에 전사(80/80). 복수정답·전항 정답 없음(단일 정답 80문항) |
+| 해설 | 신규 80문항 전부 `unit`·`core`·`basis`(K-IFRS 기준서·개념체계, KDS/KCS, 건축물의 설비기준 등에 관한 규칙, 지능형 홈네트워크 설비 설치 및 기술기준, 소방시설법 시행규칙·화재안전기술기준, 층간소음 규칙, 도시가스사업법 시행규칙)·`notes`(선지별 쟁점 5개)·`explain` 작성 |
+| 표시 | `build.py` 주택관리사 note를 제25~29회 1차 1교시 400문항으로 갱신, `about.html`·`contact.html`·`README.md` 합산(주택관리사 560문항, 누적 1640문항), `verify.py` `ref_ids`에 `h25-1st` 추가, `tools/browser_check.py`에 h25-1st 5화면 추가 |
+| 검증 | `build.py --base https://eum-studio.github.io/Prize` → `verify.py`: **모두 통과 · 문항 1640개 · 정답 일치 1640/1640** · 내부 링크 7098개 깨짐 0 · sitemap 74 URL · 교시 오름차순(cbt 선택기 24개) · 단계별 노출 통과. 경고 3건은 기존(j37-1st·j34-1st·j34-2nd 선지별 쟁점 없음) |
+| 브라우저 | `tools/browser_check.py` **156화면**(390×844·1280×800, 신규 h25-1st 5화면 포함): `{"checked":156,"problems":[]}` — 콘솔 오류 0·겹침 0·가로 넘침 0. `browser_stepflow_check.py` **48상태** `problems: []`. 스크린샷 `/workspace/browser/cbt25/`·`cbt25-step/` |
+| 푸시 | `git push origin HEAD:main` 실패 — `403`(GitHub 재인증 필요). 로컬 커밋 `7be1394`까지 완료, 푸시·라이브 200 확인은 인증 복구 후 진행 |
+| 루트 허브 | 이번 작업에서는 `sites/root-hub/`를 건드리지 않음(main이 통합 sitemap·IndexNow 일괄 갱신) |
