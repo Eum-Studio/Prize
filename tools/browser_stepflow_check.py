@@ -163,6 +163,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     exams = load_exams(root)
     by_id = {e["id"]: e for e in exams}
+    expect_years = len({str(x.get("year")) for x in exams if (x.get("cert") or "broker") == "broker"})
     problems, report = [], []
 
     def stage_key(e):
@@ -267,8 +268,8 @@ def main():
                 if not st:
                     problems.append(f"{vp}/{name}: 순차 선택 흐름 없음")
                 else:
-                    if st["yearChips"] != 4:
-                        problems.append(f"{vp}/{name}: 연도 선택지 {st['yearChips']}개(4개 기대)")
+                    if st["yearChips"] != expect_years:
+                        problems.append(f"{vp}/{name}: 연도 선택지 {st['yearChips']}개({expect_years}개 기대)")
                     if st["stageChips"] != 2:
                         problems.append(f"{vp}/{name}: 차수 선택지 {st['stageChips']}개(2개 기대)")
                     if st["yearOn"] or st["stageOn"]:

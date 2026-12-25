@@ -94,7 +94,7 @@ PAGES = [
     ("past-h25-1st-facility", "/past/h25-1st/facility.html"),
     ("cbt-h25-1st-study", "/cbt.html?exam=h25-1st&mode=study"),
     ("cbt-h25-1st-exam", "/cbt.html?exam=h25-1st&mode=exam"),
-    ("cbt-j35-2nd-exam", "/cbt.html?exam=j35-2nd&mode=exam"),
+    ("past-j33-1st", "/past/j33-1st/"), ("past-j33-1st-realestate", "/past/j33-1st/realestate.html"), ("past-j33-1st-civil", "/past/j33-1st/civil.html"), ("cbt-j33-1st-study", "/cbt.html?exam=j33-1st&mode=study"), ("cbt-j33-1st-exam", "/cbt.html?exam=j33-1st&mode=exam"), ("cbt-j35-2nd-exam", "/cbt.html?exam=j35-2nd&mode=exam"),
 ]
 
 # 고정 오버레이는 스크롤 내용 위에 떠 있는 것이 정상이므로 겹침 계산에서 제외하고,
